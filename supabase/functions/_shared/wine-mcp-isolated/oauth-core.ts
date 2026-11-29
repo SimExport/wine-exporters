@@ -49,9 +49,34 @@ export function bearer(req: Request) {
   if (!/^Bearer [^\s]+$/i.test(value)) throw new OAuthError("invalid_token", 401);
   return value.slice(7);
 }
+// Fetch only these fixed official metadata URLs; no arbitrary URL or redirect.
+const officialCimd = new Set(["https://chatgpt.com/oauth/codex/client.json","https://chatgpt.com/oauth/client.json","https://claude.ai/oauth/mcp-oauth-client-metadata","https://claude.ai/oauth/claude-code-client-metadata"]);
+const additionalClients = new Set(["https://claude.ai/oauth/mcp-oauth-client-metadata","https://claude.ai/oauth/claude-code-client-metadata","wineexporters-claude-pilot","wineexporters-cursor-pilot"]);
+async function validateOfficialCimd(id:string, target:string){
+  if(!id.startsWith("https://"))return; // existing pre-registered pilot client
+  if(!officialCimd.has(id))throw new OAuthError("unauthorized_client");
+  try{
+    const response=await fetch(id,{redirect:"error",signal:AbortSignal.timeout(7000),headers:{Accept:"application/json"}});
+    if(!response.ok)throw Error();
+    const raw=await response.text();if(raw.length>16384)throw Error();
+    const meta=JSON.parse(raw);
+    if(meta.client_id!==id||!Array.isArray(meta.redirect_uris)||!Array.isArray(meta.grant_types)||!meta.grant_types.includes("authorization_code")||
+      !(meta.token_endpoint_auth_method==="none"||meta.token_endpoint_auth_methods_supported?.includes("none")))throw Error();
+    const u=new URL(target);
+    const native=id==="https://chatgpt.com/oauth/codex/client.json"||id==="https://claude.ai/oauth/claude-code-client-metadata";
+    if(native){
+      if(!/^http:\/\/(127\.0\.0\.1|localhost):[0-9]{1,5}\/callback$/.test(target)||u.username||u.password||u.search||u.hash)throw Error();
+      const normalized="http://"+u.hostname+"/callback";
+      if(!meta.redirect_uris.includes(normalized))throw Error();
+    }else {
+      const expected=id==="https://claude.ai/oauth/mcp-oauth-client-metadata"?"https://claude.ai/api/mcp/auth_callback":"https://chatgpt.com/connector_platform_oauth_redirect";
+      if(!meta.redirect_uris.includes(target)||target!==expected)throw Error();
+    }
+  }catch{throw new OAuthError("unauthorized_client");}
+}
 export function authorizationMetadata(config: Config){
   const endpoints=config.endpointBase||config.issuer;
-  return {issuer:config.issuer,authorization_response_iss_parameter_supported:true,
+  return {issuer:config.issuer,authorization_response_iss_parameter_supported:true,client_id_metadata_document_supported:true,
     authorization_endpoint:endpoints+'/authorize',token_endpoint:endpoints+'/token',revocation_endpoint:endpoints+'/revoke',
     response_types_supported:['code'],grant_types_supported:['authorization_code','refresh_token'],code_challenge_methods_supported:['S256'],
     token_endpoint_auth_methods_supported:['none'],revocation_endpoint_auth_methods_supported:['none'],scopes_supported:SCOPES};
@@ -89,9 +114,15 @@ export function createBroker(config: Config, store: Store, identity: Identity) {
         if (one(p, "response_type") !== "code" || one(p, "code_challenge_method") !== "S256") throw new OAuthError("invalid_request");
         const challenge = one(p, "code_challenge"), state = one(p, "state");
         if (!opaque.test(challenge) || state.length > 1024) throw new OAuthError("invalid_request");
-        if (one(p, "resource") !== config.resource) throw new OAuthError("invalid_target");
-        const scopes = one(p, "scope").split(" ");
+        const clientId=one(p,"client_id");
+        // Some legacy OAuth clients omit resource or scope. Only newly registered clients
+        // may omit them; the broker serves exactly one resource and explicit consent is mandatory.
+        const requestedResource=one(p,"resource",!additionalClients.has(clientId));
+        if(requestedResource && requestedResource!==config.resource)throw new OAuthError("invalid_target");
+        const scopeValue=one(p,"scope",!additionalClients.has(clientId),1024);
+        const scopes=scopeValue.trim()?scopeValue.trim().split(/ +/):[...SCOPES];
         if (new Set(scopes).size !== scopes.length || scopes.some(s => !SCOPES.includes(s as any))) throw new OAuthError("invalid_scope");
+        await validateOfficialCimd(one(p,"client_id"),one(p,"redirect_uri"));
         const request = random(), binding = random();
         // The DB validates enabled, pre-registered client and exact redirect URI before any redirect.
         const result = await store("pending", { request_hash: await hash(request), binding_hash: await hash(binding),
@@ -133,8 +164,8 @@ export function createBroker(config: Config, store: Store, identity: Identity) {
         if (req.headers.has("authorization")) throw new OAuthError("invalid_client", 401);
         const grant = one(p, "grant_type");
         if (grant !== "authorization_code" && grant !== "refresh_token") throw new OAuthError("unsupported_grant_type");
-        allowedKeys(p, grant === "authorization_code" ? ["grant_type","client_id","code","redirect_uri","resource","code_verifier"] : ["grant_type","client_id","refresh_token","resource"]);
-        const requestedResource = one(p, "resource", grant === "authorization_code");
+        allowedKeys(p, grant === "authorization_code" ? ["grant_type","client_id","code","redirect_uri","resource","code_verifier"] : ["grant_type","client_id","refresh_token","resource","scope"]);
+        const requestedResource = one(p, "resource", grant === "authorization_code" && !additionalClients.has(one(p,"client_id")));
         if (requestedResource && requestedResource !== config.resource) throw new OAuthError("invalid_target");
         const token = "wemcp_" + random(), refresh = "wermcp_" + random();
         const common = { client_id: one(p,"client_id"), resource: config.resource, token_hash: await hash(token), new_refresh_hash: await hash(refresh) };
@@ -146,7 +177,10 @@ export function createBroker(config: Config, store: Store, identity: Identity) {
         } else {
           const old = one(p,"refresh_token");
           if (!/^wermcp_[A-Za-z0-9_-]{43}$/.test(old)) throw new OAuthError("invalid_grant");
-          result = await store("refresh",{...common,refresh_hash:await hash(old)});
+          const rawScope=one(p,"scope",false,1024);
+          const requested=rawScope.trim()?rawScope.trim().split(/ +/):undefined;
+          if(requested&&(new Set(requested).size!==requested.length||requested.some(s=>!SCOPES.includes(s as any))))throw new OAuthError("invalid_scope");
+          result = await store("refresh",{...common,refresh_hash:await hash(old),...(requested?{requested_scopes:requested}:{})});
         }
         if (!result) throw new OAuthError("invalid_grant");
         return json({access_token:token,refresh_token:refresh,token_type:"Bearer",expires_in:TOKEN_TTL,scope:result.scopes.join(" ")});
@@ -168,6 +202,8 @@ export function createBroker(config: Config, store: Store, identity: Identity) {
       throw new OAuthError("invalid_request", 404);
     } catch (e) {
       // Never log request bodies, token values, cookies, SQL errors or credentials.
+      // Diagnostic category only: never log client identifiers, URLs, token values, request bodies or cookies.
+      if(path==="/token")console.info(JSON.stringify({event:"wine_mcp_token_failure",category:e instanceof OAuthError?e.code:"temporarily_unavailable"}));
       return json({ error: e instanceof OAuthError ? e.code : "temporarily_unavailable" }, e instanceof OAuthError ? e.status : 503, cors);
     }
   };
