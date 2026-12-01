@@ -90,7 +90,7 @@ export function estateFacts(estate: Estate) {
 export function buildPrompt(req: DraftRequest, opportunity: Opportunity, estate: Estate) {
   const fr = req.locale === "fr";
   const kind = req.type === "importer"
-    ? "une demande d'achat publiée par un importateur (la réponse est transmise à l'acheteur par l'équipe WineExporters)"
+    ? "une demande d'achat publiée par un importateur"
     : "un appel d'offres publié (la réponse est adressée à l'agent en charge de l'appel d'offres)";
   const system = [
     "Tu aides un domaine viticole à préparer un premier e-mail de réponse à " + kind + ".",
@@ -120,9 +120,9 @@ export function parseDraft(raw: unknown): { subject: string; body: string } | nu
 }
 
 export async function handleDraftRequest(userId: string | null, raw: unknown, deps: Deps): Promise<Result> {
-  // A missing AI key is reported first so the deployment can be checked without a session or an AI call.
-  if (!deps.aiConfigured) return { status: 503, body: { error: "not_configured" } };
+  // Authentication first: an unauthenticated caller learns nothing about the configuration.
   if (!userId) return { status: 401, body: { error: "unauthorized" } };
+  if (!deps.aiConfigured) return { status: 503, body: { error: "not_configured" } };
   const req = parseRequest(raw);
   if (!req) return { status: 400, body: { error: "invalid_request" } };
 

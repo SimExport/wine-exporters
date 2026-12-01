@@ -138,3 +138,21 @@ test('AI output must be a plain subject and body', () => {
   assert.deepEqual(parseDraft('{"subject":" A  b ","body":"x\\r\\ny "}'), { subject: 'A b', body: 'x\ny' });
   for (const bad of [null, 'nope', {}, { subject: 'a' }, { subject: 1, body: 'b' }, { subject: ' ', body: 'b' }]) assert.equal(parseDraft(bad), null);
 });
+
+test('authentication is checked before the AI configuration', async () => {
+  const s = server(); s.control.aiConfigured = false;
+  assert.deepEqual(await handleDraftRequest(null, body(), s.deps(USER)), { status: 401, body: { error: 'unauthorized' } });
+  assert.equal((await handleDraftRequest(USER, body(), s.deps(USER))).status, 503);
+  assert.deepEqual(s.calls, { ai: 0, opportunity: 0, claim: 0, estate: 0 });
+});
+
+test('the importer prompt never claims the reply is relayed, whatever the recipient', () => {
+  for (const recipient of ['buyer@nordicwines.example', 'contact@exportvins.fr']) {
+    const opportunity = { recipient, facts: importerFacts({ company_name: 'Nordic Wines', country: 'Norway' }, 'fr') };
+    const { system, user } = buildPrompt({ type: 'importer', id: OPP, locale: 'fr' }, opportunity, { profile: { domain_name: 'Domaine Test' }, wines: [] });
+    assert.match(system, /une demande d'achat publiée par un importateur\./);
+    assert.doesNotMatch(system + user, /WineExporters|transmis|relay|relai|intermédiaire/i);
+    assert.equal(opportunity.recipient, recipient);
+    assert.equal((system + user).includes(recipient), false);
+  }
+});

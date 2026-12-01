@@ -202,7 +202,11 @@ export class DraftController {
       try {
         await this.repo.save(this.key, draftId, subject, body);
       } catch {
-        if (this.disposed) return false;
+        if (this.disposed) {
+          // Closed meanwhile: the newest text gets its own single attempt, after the failed older one.
+          if (this.state.subject !== subject || this.state.body !== body) continue;
+          return false;
+        }
         this.set({ save: 'error' });
         return false;
       }
@@ -210,14 +214,20 @@ export class DraftController {
     }
   }
 
-  /** Leaving (close, account or opportunity switch): pending edits still go to this controller's own draft. */
+  /**
+   * Leaving (close, account or opportunity switch): state notifications stop, and pending edits still go to
+   * this controller's own draft through the same one-at-a-time save, so an older write in flight cannot land last.
+   */
   dispose() {
     if (this.disposed) return;
-    const { subject, body } = this.state;
-    const unsaved = this.state.save === 'dirty' && this.draftId;
+    const unsaved = this.state.save === 'dirty' && !!this.draftId;
     this.cancelTimer?.();
+    this.cancelTimer = null;
     this.disposed = true;
-    if (unsaved) void this.repo.save(this.key, this.draftId!, subject, body).catch(() => undefined);
+    // A save in flight already re-sends the latest text when it finishes; otherwise start the final one.
+    if (unsaved && !this.saving) {
+      this.saving = this.runSave().catch(() => false).finally(() => { this.saving = null; });
+    }
   }
 }
 

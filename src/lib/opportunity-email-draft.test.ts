@@ -145,6 +145,43 @@ describe('opportunity email draft', () => {
     expect(f.store.get(f.k(A))?.body).toBe('dernier mot'); expect(f.calls.generate).toBe(0);
   });
 
+  test('closing while an older save is still running writes the newest edit last, one write at a time', async () => {
+    const f = fakeRepo({ [`${A.userId}:importer:${A.id}`]: { id: 'd1', subject: 'S', body: 'B' } });
+    const gates: (() => void)[] = []; let active = 0; let maxActive = 0;
+    f.repo.save = async (key, id, subject, body) => {
+      f.calls.save.push(body); active++; maxActive = Math.max(maxActive, active);
+      await new Promise<void>(r => gates.push(r));
+      active--; f.store.set(f.k(key), { id, subject, body });
+    };
+    const { c, states } = make(f.repo);
+    await c.start();
+    c.edit({ body: 'ancien' }); void c.flush();          // older write starts and stays pending
+    c.edit({ body: 'plus récent' });                     // newer edit while it runs
+    const seen = states.length;
+    c.dispose();
+    expect(f.calls.save).toEqual(['ancien']);            // no second write started alongside the first
+    gates.shift()!(); await tick(); await tick();
+    expect(f.calls.save).toEqual(['ancien', 'plus récent']);
+    gates.shift()!(); await tick(); await tick();
+    expect(f.store.get(f.k(A))?.body).toBe('plus récent');
+    expect(maxActive).toBe(1); expect(gates.length).toBe(0);
+    expect(states.length).toBe(seen);                    // disposed: no further notifications
+  });
+
+  test('closing after the older save fails still attempts the newest edit once', async () => {
+    const f = fakeRepo({ [`${A.userId}:importer:${A.id}`]: { id: 'd1', subject: 'S', body: 'B' } });
+    let fail!: (e: Error) => void; let n = 0;
+    f.repo.save = async (key, id, subject, body) => {
+      f.calls.save.push(body);
+      if (++n === 1) await new Promise<void>((_, rej) => { fail = rej; });
+      f.store.set(f.k(key), { id, subject, body });
+    };
+    const { c } = make(f.repo);
+    await c.start(); c.edit({ body: 'ancien' }); void c.flush(); c.edit({ body: 'plus récent' }); c.dispose();
+    fail(new Error('offline')); await tick(); await tick();
+    expect(f.calls.save).toEqual(['ancien', 'plus récent']); expect(f.store.get(f.k(A))?.body).toBe('plus récent');
+  });
+
   test('invalid ids or types never reach the server', async () => {
     const f = fakeRepo();
     for (const bad of [{ ...A, id: 'nope' }, { ...A, type: 'campaign' as never }, { ...A, userId: '' }]) {
