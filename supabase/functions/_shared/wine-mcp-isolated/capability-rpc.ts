@@ -12,3 +12,4 @@ export function capabilityRpc(kind: Capability,base: string,key: string,request:
   return await res.json();
  };
 }
+

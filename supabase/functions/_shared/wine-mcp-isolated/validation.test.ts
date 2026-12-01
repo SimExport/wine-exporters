@@ -71,8 +71,8 @@ Deno.test("OAuth broker: actual HTTP handlers, PKCE, binding, code exchange, den
  const denied=await broker(form("/decision",{request:id,approve:"no"},{Origin:website,Cookie:again.headers.get("Set-Cookie")!.split(";")[0]}));
  const deniedCallback=new URL(denied.headers.get("Location")!);assert(deniedCallback.searchParams.get("error")==="access_denied"&&deniedCallback.searchParams.get("iss")===website);
 });
-Deno.test("Disabled release is fail-closed; fixed public issuer",async()=>{
- assert(LINKING_RELEASE_APPROVED===false);
+Deno.test("Subscriber release approved; disabled broker stays closed; fixed public issuer",async()=>{
+ assert(LINKING_RELEASE_APPROVED===true);
  const c=publicConfig((k)=>k==="SUPABASE_URL"?"https://project.supabase.co":undefined);
  assert(c.issuer===website&&c.resource.endsWith("/wineexporters-mcp-isolated"));
  const broker=createBroker({...config,enabled:false},async()=>{throw Error("unexpected store call")},async()=>{throw Error("unexpected identity")});

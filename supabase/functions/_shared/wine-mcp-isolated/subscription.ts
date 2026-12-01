@@ -23,3 +23,4 @@ export async function activeSubscription(account: { email: string; stripe_custom
   return list.data.some((s: any) => s.status === "active" && s.customer === id && !s.pause_collection
     && Array.isArray(s.items?.data) && !s.items.has_more && s.items.data.some((i: any) => eligibleProducts.has(i.price?.product)));
 }
+

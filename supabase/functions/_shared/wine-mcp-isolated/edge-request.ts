@@ -7,3 +7,4 @@ export function publicFunctionRequest(req:Request,slug:string,canonicalBase:stri
  }
  return new Request(canonicalBase+suffix+u.search,req);
 }
+
