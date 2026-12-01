@@ -12,7 +12,7 @@ test('Julien Orosquette review is published on the landing page', () => {
   const julien = landingTestimonials.find((t) => t.author === 'Julien Orosquette');
   assert.ok(julien, 'Julien Orosquette testimonial is missing');
   assert.equal(julien!.quote, JULIEN_QUOTE);
-  assert.equal(julien!.role, 'Export Manager · Utilisateur WineExporters');
+  assert.equal(julien!.domain, 'Château La Grave');
 });
 
 test('every landing testimonial has a non-empty verbatim and an author', () => {
@@ -27,13 +27,12 @@ const ALEXANDRE_QUOTE =
   "Je trouve que votre site est très bien conçu, notamment en ce qui concerne la partie CRM, que je trouve particulièrement réussie.";
 
 test('Alexandre Pipilis review is published on the landing page', () => {
-  const alexandre = landingTestimonials.find(
-    (t) => t.author === 'Alexandre Pipilis, Domaine Giroud',
-  );
+  const alexandre = landingTestimonials.find((t) => t.author === 'Alexandre Pipilis');
   assert.ok(alexandre, 'Alexandre Pipilis testimonial is missing');
   assert.equal(alexandre!.quote, ALEXANDRE_QUOTE);
   // Added last, so the four previously live reviews keep their order.
-  assert.equal(landingTestimonials[landingTestimonials.length - 1]!.author, 'Alexandre Pipilis, Domaine Giroud');
+  assert.equal(landingTestimonials[landingTestimonials.length - 1]!.author, 'Alexandre Pipilis');
+  assert.match(alexandre!.domain, /^Domaine Giroud/);
 });
 
 test('no testimonial is invented: authors stay distinct and quotes are not duplicated', () => {
@@ -55,7 +54,7 @@ test('first card spans the full width, last card closes an odd row', () => {
 
 test('the published list keeps the previously live reviews', () => {
   const authors = landingTestimonials.map((t) => t.author);
-  assert.ok(authors.includes('Marie Rouanet, Domaine Saint-Cels'));
-  assert.ok(authors.includes('Mathilde, vigneronne en Alsace'));
-  assert.ok(authors.includes('Arnaud, vigneron à Pessac-Léognan'));
+  assert.ok(authors.includes('Marie Rouanet'));
+  assert.ok(authors.includes('Mathilde Pauma'));
+  assert.ok(authors.includes('Arnaud Thomassin'));
 });
