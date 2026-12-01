@@ -102,3 +102,6 @@ verify_jwt = false
 
 [functions.wineexporters-mcp-isolated]
 verify_jwt = false
+
+[functions.opportunity-email-draft]
+verify_jwt = false

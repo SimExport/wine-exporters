@@ -5,10 +5,10 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { Mail, Phone, MapPin, Plus, CheckCircle2, Eye, Archive, ArchiveRestore, Search, RotateCcw, Send, ShieldCheck, Sparkles, Info, AlertTriangle } from 'lucide-react';
+import { Mail, Phone, MapPin, Plus, CheckCircle2, Eye, Archive, ArchiveRestore, Search, RotateCcw, ShieldCheck, Sparkles, Info, AlertTriangle } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { canonicalCountry, countryLabel, splitMulti, buildOptions, matchesFilters, hasActiveFilters, EMPTY_FILTERS, isMediatedEmail, buildMailto, type FilterState, type FilterableItem } from '@/lib/opportunity-filters';
+import { canonicalCountry, countryLabel, splitMulti, buildOptions, matchesFilters, hasActiveFilters, EMPTY_FILTERS, isMediatedEmail, type FilterState, type FilterableItem } from '@/lib/opportunity-filters';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
@@ -21,6 +21,7 @@ import { cleanBuyerRequirements } from '@/lib/opportunity-display';
 import { TenderFilters, TenderPagination } from '@/components/TenderFilters';
 import { matchCautions, matchKey, matchReasons, orderByRecommendation, parseMatchesResponse, recommendationIndex, selectRecommended, type OpportunityMatch, type RecommendedCategory } from '@/lib/opportunity-matches';
 import { EMPTY_TENDER_FILTERS, TENDER_PAGE_SIZE, fetchAllTenderPages, filterTenders, tenderDeadlineLabel, tenderDeadlineState, tenderFilterOptions, tenderMarketLabel, tenderPage, type TenderFilters as TenderFilterState } from '@/lib/tender-discovery';
+import { OpportunityEmailDraft, type OpportunityEmailDraftHandle } from '@/components/opportunities/OpportunityEmailDraft';
 import { pageContaining, parseOpportunityDeepLink, resolveOpportunityDeepLink } from '@/lib/opportunity-deep-link';
 
 const MATCH_BADGE: Record<RecommendedCategory, string> = {
@@ -432,13 +433,9 @@ export default function Opportunities() {
   const fTenders = (rows: TenderRequest[]) => rows.filter(t => matchesFilters(tenderItem(t), filters));
   const changeTab = (v: string) => { setTab(v); setFilters(f => ({ ...EMPTY_FILTERS, q: f.q })); };
 
-  const mailtoFor = (c: NonNullable<typeof contactDialog>) => {
-    if (c.kind === 'importer') {
-      const need = [pick(c.data, 'wine_styles'), pick(c.data, 'origins')].filter(Boolean).join(', ');
-      return buildMailto(c.data.email, ui('mailSubjectImporter', { company: c.data.company_name }), ui('mailBody', { need: need ? ` (${need})` : '' }));
-    }
-    const need = [pick(c.data, 'category'), pick(c.data, 'designation_origin')].filter(Boolean).join(', ');
-    return buildMailto(c.data.agent?.email ?? '', ui('mailSubjectTender', { reference: c.data.reference }), ui('mailBody', { need: ` – ${c.data.reference}${need ? ` (${need})` : ''}` }));
+  const draftRef = useRef<OpportunityEmailDraftHandle>(null);
+  const closeContact = async () => {
+    if (!draftRef.current || await draftRef.current.requestClose()) setContactDialog(null);
   };
 
   const importersPartition = partitionOpportunities(importers, 'importer', archivedKeys);
@@ -803,8 +800,8 @@ export default function Opportunities() {
         {tr('opportunitiesPage.commissionNotice')}
       </div>
 
-      <Dialog open={!!contactDialog} onOpenChange={(o) => !o && setContactDialog(null)}>
-        <DialogContent>
+      <Dialog open={!!contactDialog} onOpenChange={(o) => { if (!o) void closeContact(); }}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto">
           {contactDialog?.kind === 'importer' && (
             <>
               <DialogHeader>
@@ -845,13 +842,15 @@ export default function Opportunities() {
               </div>
             </>
           )}
-          {contactDialog && (contactDialog.kind === 'importer' ? contactDialog.data.email : contactDialog.data.agent?.email) && (
-            <div className="space-y-1.5 border-t pt-3">
-              <Button asChild className="w-full gap-2 text-sm">
-                <a href={mailtoFor(contactDialog)} onClick={() => toast({ title: ui('preparedToast'), description: ui('preparedToastDesc') })}><Send className="h-4 w-4" />{ui('prepareEmail')}</a>
-              </Button>
-              <p className="text-[13px] text-muted-foreground">{ui('prepareHintFull')}</p>
-            </div>
+          {contactDialog && userId && (contactDialog.kind === 'importer' || contactDialog.data.agent) && (
+            <OpportunityEmailDraft
+              ref={draftRef}
+              key={`${userId}:${contactDialog.kind}:${contactDialog.data.id}`}
+              userId={userId}
+              type={contactDialog.kind}
+              opportunityId={contactDialog.data.id}
+              recipient={(contactDialog.kind === 'importer' ? contactDialog.data.email : contactDialog.data.agent?.email) ?? ''}
+            />
           )}
         </DialogContent>
       </Dialog>

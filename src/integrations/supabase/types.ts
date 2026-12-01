@@ -1791,6 +1791,52 @@ export type Database = {
         }
         Relationships: []
       }
+      opportunity_email_drafts: {
+        Row: {
+          claim_token: string | null
+          claimed_at: string | null
+          created_at: string
+          email_body: string
+          email_subject: string
+          id: string
+          locale: string | null
+          opportunity_id: string
+          opportunity_type: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          claim_token?: string | null
+          claimed_at?: string | null
+          created_at?: string
+          email_body?: string
+          email_subject?: string
+          id?: string
+          locale?: string | null
+          opportunity_id: string
+          opportunity_type: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          claim_token?: string | null
+          claimed_at?: string | null
+          created_at?: string
+          email_body?: string
+          email_subject?: string
+          id?: string
+          locale?: string | null
+          opportunity_id?: string
+          opportunity_type?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       opportunity_notification_batches: {
         Row: {
           accepted_at: string | null
@@ -3368,6 +3414,10 @@ export type Database = {
           isOneToOne: false
           isSetofReturn: true
         }
+      }
+      claim_opportunity_email_draft: {
+        Args: { _id: string; _locale: string; _type: string; _user_id: string }
+        Returns: Json
       }
       claim_opportunity_notification_batch: {
         Args: { _operation: string }
