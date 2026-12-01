@@ -28,6 +28,7 @@ export type Database = {
           mission_name: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           domain_name?: string | null
@@ -67,6 +68,7 @@ export type Database = {
           status: string
           type: string
         }
+        ComputedFields: never
         Insert: {
           admin_comment?: string | null
           assignee?: string | null
@@ -102,19 +104,20 @@ export type Database = {
           key: string
           updated_at: string
           updated_by: string | null
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
           updated_by?: string | null
-          value?: Json
+          value?: NonNullable<Json>
         }
         Update: {
           key?: string
           updated_at?: string
           updated_by?: string | null
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -129,6 +132,7 @@ export type Database = {
           phone: string | null
           source: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           domain_name: string
@@ -162,6 +166,7 @@ export type Database = {
           last_verified_at: string | null
           source_url: string | null
         }
+        ComputedFields: never
         Insert: {
           buyer_contact_id: string
           confidence?: string
@@ -203,6 +208,7 @@ export type Database = {
           source_url: string
           verified_at: string
         }
+        ComputedFields: never
         Insert: {
           buyer_contact_id: string
           confidence?: string
@@ -247,6 +253,7 @@ export type Database = {
           linkedin_url: string | null
           source_url: string | null
         }
+        ComputedFields: never
         Insert: {
           business_email?: string | null
           business_phone?: string | null
@@ -292,7 +299,7 @@ export type Database = {
           company_type: string | null
           confidence: string
           country: string
-          decision_makers: Json
+          decision_makers: NonNullable<Json>
           description_fr: string | null
           direct_import_status: string
           distribution_channels: string[] | null
@@ -303,6 +310,7 @@ export type Database = {
           wine_origins: string[] | null
           wine_styles: string[] | null
         }
+        ComputedFields: never
         Insert: {
           additional_emails?: string[] | null
           buyer_contact_id: string
@@ -311,7 +319,7 @@ export type Database = {
           company_type?: string | null
           confidence?: string
           country: string
-          decision_makers?: Json
+          decision_makers?: NonNullable<Json>
           description_fr?: string | null
           direct_import_status?: string
           distribution_channels?: string[] | null
@@ -330,7 +338,7 @@ export type Database = {
           company_type?: string | null
           confidence?: string
           country?: string
-          decision_makers?: Json
+          decision_makers?: NonNullable<Json>
           description_fr?: string | null
           direct_import_status?: string
           distribution_channels?: string[] | null
@@ -361,6 +369,7 @@ export type Database = {
           outcome: string
           source_urls: string[]
         }
+        ComputedFields: never
         Insert: {
           batch: string
           buyer_contact_id: string
@@ -413,6 +422,7 @@ export type Database = {
           wine_specialties: string[]
           wine_styles: string[]
         }
+        ComputedFields: never
         Insert: {
           buyer_contact_id: string
           commercial_notes?: string | null
@@ -495,6 +505,7 @@ export type Database = {
           vat_number: string | null
           website_url: string | null
         }
+        ComputedFields: never
         Insert: {
           Address?: string | null
           city?: string | null
@@ -564,6 +575,7 @@ export type Database = {
           source_record_id: string | null
           vat_number: string | null
         }
+        ComputedFields: never
         Insert: {
           batch_id: string
           company_name?: string | null
@@ -626,6 +638,7 @@ export type Database = {
           status: string
           subject: string | null
         }
+        ComputedFields: never
         Insert: {
           bcc?: string | null
           campaign_id?: string | null
@@ -660,6 +673,7 @@ export type Database = {
           payload: Json | null
           type: string
         }
+        ComputedFields: never
         Insert: {
           campaign_id: string
           created_at?: string
@@ -687,21 +701,22 @@ export type Database = {
       campaign_excluded_contacts: {
         Row: {
           campaign_id: string
-          contact_data: Json
+          contact_data: NonNullable<Json>
           excluded_at: string
           exclusion_reason: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           campaign_id: string
-          contact_data: Json
+          contact_data: NonNullable<Json>
           excluded_at?: string
           exclusion_reason: string
           id: string
         }
         Update: {
           campaign_id?: string
-          contact_data?: Json
+          contact_data?: NonNullable<Json>
           excluded_at?: string
           exclusion_reason?: string
           id?: string
@@ -719,6 +734,7 @@ export type Database = {
       campaign_interested_contacts: {
         Row: {
           added_to_crm_by: string[]
+          bdd_enrichment_checked_at: string | null
           campaign_id: string
           company_name: string
           contact_name: string | null
@@ -734,8 +750,10 @@ export type Database = {
           score: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           added_to_crm_by?: string[]
+          bdd_enrichment_checked_at?: string | null
           campaign_id: string
           company_name: string
           contact_name?: string | null
@@ -753,6 +771,7 @@ export type Database = {
         }
         Update: {
           added_to_crm_by?: string[]
+          bdd_enrichment_checked_at?: string | null
           campaign_id?: string
           company_name?: string
           contact_name?: string | null
@@ -790,6 +809,7 @@ export type Database = {
           notified_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           campaign_name: string
           created_at?: string
@@ -834,6 +854,7 @@ export type Database = {
           sync_process_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           campaign_id: string
@@ -889,6 +910,7 @@ export type Database = {
           expires_at: string
           token: string
         }
+        ComputedFields: never
         Insert: {
           campaign_id: string
           created_at?: string
@@ -924,6 +946,7 @@ export type Database = {
           state: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           approved_at?: string
           approved_by?: string | null
@@ -1014,6 +1037,7 @@ export type Database = {
           validation_requested_at: string | null
           volume_band: string | null
         }
+        ComputedFields: never
         Insert: {
           admin_reviewer?: string | null
           audience_estimate?: number | null
@@ -1163,6 +1187,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           annual_volume?: string | null
           consent?: boolean
@@ -1198,42 +1223,43 @@ export type Database = {
           country_code: string
           created_at: string
           demand_notes: string | null
-          faq: Json
+          faq: NonNullable<Json>
           h1: string
           how_to_approach: string | null
           id: string
           importer_types: string | null
           intro: string
-          key_figures: Json
+          key_figures: NonNullable<Json>
           language: string
           market_overview: string
           meta_description: string | null
           meta_title: string | null
           published_at: string | null
           related_article_slugs: string[]
-          sources: Json
+          sources: NonNullable<Json>
           status: string
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           country_code: string
           created_at?: string
           demand_notes?: string | null
-          faq?: Json
+          faq?: NonNullable<Json>
           h1: string
           how_to_approach?: string | null
           id?: string
           importer_types?: string | null
           intro: string
-          key_figures?: Json
+          key_figures?: NonNullable<Json>
           language?: string
           market_overview: string
           meta_description?: string | null
           meta_title?: string | null
           published_at?: string | null
           related_article_slugs?: string[]
-          sources?: Json
+          sources?: NonNullable<Json>
           status?: string
           updated_at?: string
           updated_by?: string | null
@@ -1242,20 +1268,20 @@ export type Database = {
           country_code?: string
           created_at?: string
           demand_notes?: string | null
-          faq?: Json
+          faq?: NonNullable<Json>
           h1?: string
           how_to_approach?: string | null
           id?: string
           importer_types?: string | null
           intro?: string
-          key_figures?: Json
+          key_figures?: NonNullable<Json>
           language?: string
           market_overview?: string
           meta_description?: string | null
           meta_title?: string | null
           published_at?: string | null
           related_article_slugs?: string[]
-          sources?: Json
+          sources?: NonNullable<Json>
           status?: string
           updated_at?: string
           updated_by?: string | null
@@ -1280,6 +1306,7 @@ export type Database = {
           user_id: string
           vintage: number | null
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string
@@ -1331,6 +1358,7 @@ export type Database = {
           status: string
           total_rows: number
         }
+        ComputedFields: never
         Insert: {
           committed_at?: string | null
           country: string
@@ -1385,6 +1413,7 @@ export type Database = {
           volume: string | null
           wine_styles: string
         }
+        ComputedFields: never
         Insert: {
           company_name: string
           consent_direct_contact?: boolean
@@ -1465,6 +1494,7 @@ export type Database = {
           wine_styles_en: string | null
           wine_styles_fr: string | null
         }
+        ComputedFields: never
         Insert: {
           company_name: string
           country?: string | null
@@ -1566,6 +1596,7 @@ export type Database = {
           updated_at: string
           website_url: string | null
         }
+        ComputedFields: never
         Insert: {
           address_line1?: string | null
           address_line2?: string | null
@@ -1711,6 +1742,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           credit?: string | null
@@ -1744,6 +1776,7 @@ export type Database = {
           opportunity_type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           opportunity_id: string
@@ -1771,6 +1804,7 @@ export type Database = {
           state: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           attempted_at?: string | null
@@ -1817,6 +1851,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           created_at?: string
@@ -1853,6 +1888,7 @@ export type Database = {
           state: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           batch_id?: string | null
@@ -1900,6 +1936,7 @@ export type Database = {
           user_id: string
           viewed_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           opportunity_id: string
@@ -1925,6 +1962,7 @@ export type Database = {
           position: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           color?: string | null
           created_at?: string
@@ -1980,6 +2018,7 @@ export type Database = {
           wine_colors: string[] | null
           wine_types: string[] | null
         }
+        ComputedFields: never
         Insert: {
           aoc?: string | null
           avoid_markets?: string | null
@@ -2083,6 +2122,7 @@ export type Database = {
           winery_location: string | null
           winery_name: string | null
         }
+        ComputedFields: never
         Insert: {
           additional_context?: string | null
           admin_notification_error?: string | null
@@ -2149,6 +2189,7 @@ export type Database = {
           lead_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -2180,6 +2221,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           feature_id: string
@@ -2204,6 +2246,7 @@ export type Database = {
           updated_at: string
           wine_id: string | null
         }
+        ComputedFields: never
         Insert: {
           comment?: string | null
           created_at?: string
@@ -2250,7 +2293,7 @@ export type Database = {
           created_at: string
           cta_type: string | null
           excerpt: string | null
-          faq: Json
+          faq: NonNullable<Json>
           featured_image: string | null
           focus_keyword: string | null
           id: string
@@ -2269,6 +2312,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           author?: string | null
           canonical_url?: string | null
@@ -2279,7 +2323,7 @@ export type Database = {
           created_at?: string
           cta_type?: string | null
           excerpt?: string | null
-          faq?: Json
+          faq?: NonNullable<Json>
           featured_image?: string | null
           focus_keyword?: string | null
           id?: string
@@ -2308,7 +2352,7 @@ export type Database = {
           created_at?: string
           cta_type?: string | null
           excerpt?: string | null
-          faq?: Json
+          faq?: NonNullable<Json>
           featured_image?: string | null
           focus_keyword?: string | null
           id?: string
@@ -2352,6 +2396,7 @@ export type Database = {
           validated_at: string | null
           validated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           admin_note?: string | null
           archived_at?: string | null
@@ -2411,6 +2456,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           created_at?: string
@@ -2448,6 +2494,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string
@@ -2499,6 +2546,7 @@ export type Database = {
           technical_message: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           alert_attempts?: number
           alert_error?: string | null
@@ -2568,6 +2616,7 @@ export type Database = {
           phone: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           company: string
@@ -2618,6 +2667,7 @@ export type Database = {
           style_profile_fr: string | null
           vintage: string | null
         }
+        ComputedFields: never
         Insert: {
           agent_id?: string | null
           available_volume?: string | null
@@ -2693,6 +2743,7 @@ export type Database = {
           updated_at: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           campaign_credits?: number
           export_credits?: number
@@ -2735,6 +2786,7 @@ export type Database = {
           user_id: string
           welcome_dismissed_at: string | null
         }
+        ComputedFields: never
         Insert: {
           activated_at?: string | null
           created_at?: string
@@ -2782,6 +2834,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -2814,6 +2867,7 @@ export type Database = {
           weekly_importer_emails_enabled: boolean
           weekly_opportunity_emails_enabled: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           daily_digest_enabled?: boolean
@@ -2850,6 +2904,98 @@ export type Database = {
         }
         Relationships: []
       }
+      we_campaign_buyer_links: {
+        Row: {
+          buyer_contact_id: string
+          campaign_contact_id: string
+          linked_at: string
+          match_method: string
+        }
+        ComputedFields: never
+        Insert: {
+          buyer_contact_id: string
+          campaign_contact_id: string
+          linked_at?: string
+          match_method: string
+        }
+        Update: {
+          buyer_contact_id?: string
+          campaign_contact_id?: string
+          linked_at?: string
+          match_method?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "we_campaign_buyer_links_buyer_contact_id_fkey"
+            columns: ["buyer_contact_id"]
+            isOneToOne: false
+            referencedRelation: "buyer_contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "we_campaign_buyer_links_campaign_contact_id_fkey"
+            columns: ["campaign_contact_id"]
+            isOneToOne: true
+            referencedRelation: "campaign_interested_contacts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      we_late_form_jobs: {
+        Row: {
+          attempts: number
+          buyer_contact_id: string | null
+          contact_id: string
+          created_at: string
+          finished_at: string | null
+          lease_token: string | null
+          lease_until: string | null
+          next_attempt_at: string
+          outcome: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          buyer_contact_id?: string | null
+          contact_id: string
+          created_at?: string
+          finished_at?: string | null
+          lease_token?: string | null
+          lease_until?: string | null
+          next_attempt_at?: string
+          outcome?: string | null
+          status?: string
+        }
+        Update: {
+          attempts?: number
+          buyer_contact_id?: string | null
+          contact_id?: string
+          created_at?: string
+          finished_at?: string | null
+          lease_token?: string | null
+          lease_until?: string | null
+          next_attempt_at?: string
+          outcome?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "we_late_form_jobs_buyer_contact_id_fkey"
+            columns: ["buyer_contact_id"]
+            isOneToOne: false
+            referencedRelation: "buyer_contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "we_late_form_jobs_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: true
+            referencedRelation: "campaign_interested_contacts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       weekly_importer_notification_logs: {
         Row: {
           created_at: string
@@ -2861,6 +3007,7 @@ export type Database = {
           user_id: string
           week_start: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error_message?: string | null
@@ -2899,6 +3046,7 @@ export type Database = {
           week_start: string
           wine_id: string | null
         }
+        ComputedFields: never
         Insert: {
           buyer_contact_id: string
           contacted_at?: string | null
@@ -2961,6 +3109,7 @@ export type Database = {
           user_id: string
           week_start: string
         }
+        ComputedFields: never
         Insert: {
           opportunity_id: string
           opportunity_type: string
@@ -2988,6 +3137,7 @@ export type Database = {
           user_id: string
           week_start: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error_message?: string | null
@@ -3029,6 +3179,7 @@ export type Database = {
           user_id: string
           vintages: number[] | null
         }
+        ComputedFields: never
         Insert: {
           appellation?: string | null
           awards?: string | null
@@ -3073,7 +3224,7 @@ export type Database = {
     }
     Functions: {
       activate_exportvins_trial: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           activated_at: string | null
           created_at: string
@@ -3125,7 +3276,10 @@ export type Database = {
         }
       }
       approve_campaign_for_queue: { Args: { _id: string }; Returns: string }
-      auto_queue_pending_campaigns: { Args: never; Returns: number }
+      auto_queue_pending_campaigns: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       campaign_html_is_valid: {
         Args: { _campaign_id: string; _html: string }
         Returns: boolean
@@ -3174,7 +3328,7 @@ export type Database = {
         Returns: string
       }
       claim_campaign_send: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           approved_at: string
           approved_by: string | null
@@ -3219,20 +3373,44 @@ export type Database = {
         Args: { _operation: string }
         Returns: Json
       }
-      consume_campaign_credit: { Args: never; Returns: number }
+      consume_campaign_credit: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       consume_export_credits: { Args: { _count: number }; Returns: number }
-      consume_search_credit: { Args: never; Returns: number }
+      consume_search_credit: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       crm_access_level: { Args: { _user_id: string }; Returns: string }
-      dismiss_exportvins_welcome: { Args: never; Returns: undefined }
+      dismiss_exportvins_welcome: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       dispatch_campaign_results: {
         Args: { _daily?: boolean }
         Returns: undefined
       }
-      dispatch_campaign_send_queue: { Args: never; Returns: undefined }
-      dispatch_campaign_send_queue_if_due: { Args: never; Returns: undefined }
-      dispatch_system_monitor: { Args: never; Returns: undefined }
-      dispatch_weekly_importer_notifications: { Args: never; Returns: number }
-      ensure_export_credits_reset: { Args: never; Returns: undefined }
+      dispatch_campaign_send_queue: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      dispatch_campaign_send_queue_if_due: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      dispatch_system_monitor: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      dispatch_weekly_importer_notifications: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      ensure_export_credits_reset: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       finalize_campaign_contact_quality: {
         Args: { _campaign_id: string; _minimum_score?: number }
         Returns: {
@@ -3250,7 +3428,7 @@ export type Database = {
         Returns: undefined
       }
       get_campaign_market_counts: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           country: string
           usable_email_count: number
@@ -3264,9 +3442,12 @@ export type Database = {
           producer_name: string
         }[]
       }
-      get_campaign_queue_secret: { Args: never; Returns: string }
+      get_campaign_queue_secret: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       get_enriched_country_counts: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           country: string
           enriched_count: number
@@ -3293,7 +3474,7 @@ export type Database = {
         Returns: Json
       }
       get_my_campaign_send_slots: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           campaign_id: string
           scheduled_at: string
@@ -3303,13 +3484,16 @@ export type Database = {
       get_subscription_tier: { Args: { _user_id: string }; Returns: string }
       get_user_role: { Args: { uid: string }; Returns: string }
       get_users_emails_for_admin: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           email: string
           user_id: string
         }[]
       }
-      get_weekly_importer_secret: { Args: never; Returns: string }
+      get_weekly_importer_secret: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       has_campaign_editor_access: {
         Args: { _user_id: string }
         Returns: boolean
@@ -3337,7 +3521,10 @@ export type Database = {
         Args: { _country: string }
         Returns: string
       }
-      opportunity_notification_summary: { Args: never; Returns: Json }
+      opportunity_notification_summary: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       reallocate_campaign_send_slots: {
         Args: { _allow_due: boolean; _now: string }
         Returns: number
@@ -3572,6 +3759,30 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      we_campaign_buyer_context: {
+        Args: { _company?: string; _country?: string; _email: string }
+        Returns: Json
+      }
+      we_campaign_buyer_context_for_contact: {
+        Args: { _contact_id: string }
+        Returns: Json
+      }
+      we_claim_late_form_job: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          attempts: number
+          contact_id: string
+          lease_token: string
+        }[]
+      }
+      we_create_campaign_buyer_from_public_facts: {
+        Args: { _contact_id: string; _country: string; _facts: Json }
+        Returns: string
+      }
+      we_merge_campaign_buyer_facts: {
+        Args: { _buyer_id: string; _contact_id: string; _facts: Json }
+        Returns: Json
+      }
       we_opportunity_digest_candidates: {
         Args: { p_user_id: string }
         Returns: {
@@ -3604,6 +3815,14 @@ export type Database = {
           source_scope: string
         }[]
       }
+      wineexporters_mcp_broker_capability: {
+        Args: { _operation: string; _request: Json }
+        Returns: Json
+      }
+      wineexporters_mcp_resource_capability: {
+        Args: { _operation: string; _request: Json }
+        Returns: Json
+      }
       wx_arr_union: { Args: { a: string[]; b: string[] }; Returns: string[] }
       wx_claim_deep: {
         Args: { p_batch: string; p_limit?: number; p_top_markets?: number }
@@ -3624,7 +3843,7 @@ export type Database = {
       }
       wx_jarr: { Args: { j: Json }; Returns: string[] }
       wx_market_demand: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           campaigns: number
           market: string
