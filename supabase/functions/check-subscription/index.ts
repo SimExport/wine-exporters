@@ -12,6 +12,19 @@ const logStep = (step: string, details?: any) => {
   console.log(`[CHECK-SUBSCRIPTION] ${step}${detailsStr}`);
 };
 
+// Stripe Basil exposes billing periods on subscription items.
+function resolveSubscriptionEnd(subscription: Stripe.Subscription): string | null {
+  const validTimestamp = (value: unknown): value is number =>
+    typeof value === "number" && Number.isFinite(value) && value > 0 &&
+    Number.isFinite(new Date(value * 1000).getTime());
+  const itemEnds = (subscription.items?.data ?? [])
+    .map(item => item.current_period_end)
+    .filter(validTimestamp);
+  const legacyEnd = (subscription as Stripe.Subscription & { current_period_end?: number }).current_period_end;
+  const end = itemEnds.length > 0 ? Math.min(...itemEnds) : legacyEnd;
+  return validTimestamp(end) ? new Date(end * 1000).toISOString() : null;
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -66,35 +79,36 @@ serve(async (req) => {
     });
 
     const hasActiveSub = subscriptions.data.length > 0;
-    let subscriptionPlan = null;
-    let subscriptionEnd = null;
+    let subscriptionPlan: string | null = null;
+    let subscriptionEnd: string | null = null;
 
     if (hasActiveSub) {
       const subscription = subscriptions.data[0];
-      subscriptionEnd = new Date(subscription.current_period_end * 1000).toISOString();
-      subscriptionPlan = "monthly"; // Aligné avec le webhook Stripe
+      subscriptionEnd = resolveSubscriptionEnd(subscription);
+      if (subscriptionEnd === null) logStep("Subscription period unavailable", { subscriptionId: subscription.id });
+      subscriptionPlan = "monthly"; // Existing response contract
       logStep("Active subscription found", { 
         subscriptionId: subscription.id, 
         endDate: subscriptionEnd,
         plan: subscriptionPlan
       });
 
-      // Récupérer le profil pour conserver campaigns_remaining s'il est déjà > 0
-      const { data: existingProfile } = await supabaseClient
+      // Entitlements are managed by the credit system, not by subscription checks.
+      // Preserve an existing paid plan rather than rewriting it on every page load.
+      const { data: existingProfile, error: profileError } = await supabaseClient
         .from('profiles')
-        .select('campaigns_remaining')
+        .select('subscription_plan')
         .eq('user_id', user.id)
         .maybeSingle();
-
-      const nextCampaigns = Math.max(existingProfile?.campaigns_remaining ?? 0, 1);
-
+      if (profileError) throw new Error(`Profile lookup failed: ${profileError.message}`);
+      const storedPlan = existingProfile?.subscription_plan;
+      const profilePatch = {
+        stripe_customer_id: customerId,
+        ...((storedPlan === 'paid' || storedPlan === 'monthly') ? {} : { subscription_plan: subscriptionPlan }),
+      };
       const { error: updateError } = await supabaseClient
         .from('profiles')
-        .update({
-          subscription_plan: subscriptionPlan,
-          stripe_customer_id: customerId,
-          campaigns_remaining: nextCampaigns,
-        })
+        .update(profilePatch)
         .eq('user_id', user.id);
 
       if (updateError) {
