@@ -3044,9 +3044,13 @@ export type Database = {
       }
       weekly_importer_notification_logs: {
         Row: {
+          attempts: number
           created_at: string
           error_message: string | null
+          first_attempt_at: string | null
           id: string
+          lease_token: string | null
+          payload: Json | null
           resend_id: string | null
           status: string
           updated_at: string
@@ -3055,9 +3059,13 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          attempts?: number
           created_at?: string
           error_message?: string | null
+          first_attempt_at?: string | null
           id?: string
+          lease_token?: string | null
+          payload?: Json | null
           resend_id?: string | null
           status?: string
           updated_at?: string
@@ -3065,9 +3073,13 @@ export type Database = {
           week_start: string
         }
         Update: {
+          attempts?: number
           created_at?: string
           error_message?: string | null
+          first_attempt_at?: string | null
           id?: string
+          lease_token?: string | null
+          payload?: Json | null
           resend_id?: string | null
           status?: string
           updated_at?: string
@@ -3085,6 +3097,7 @@ export type Database = {
           email_subject: string | null
           id: string
           opportunity_id: string | null
+          publish_at: string | null
           reason: string
           status: string
           updated_at: string
@@ -3101,6 +3114,7 @@ export type Database = {
           email_subject?: string | null
           id?: string
           opportunity_id?: string | null
+          publish_at?: never
           reason: string
           status?: string
           updated_at?: string
@@ -3116,6 +3130,7 @@ export type Database = {
           email_subject?: string | null
           id?: string
           opportunity_id?: string | null
+          publish_at?: never
           reason?: string
           status?: string
           updated_at?: string
@@ -3174,9 +3189,13 @@ export type Database = {
       }
       weekly_opportunity_digest_logs: {
         Row: {
+          attempts: number
           created_at: string
           error_message: string | null
+          first_attempt_at: string | null
           id: string
+          lease_token: string | null
+          payload: Json | null
           resend_id: string | null
           status: string
           updated_at: string
@@ -3185,9 +3204,13 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          attempts?: number
           created_at?: string
           error_message?: string | null
+          first_attempt_at?: string | null
           id?: string
+          lease_token?: string | null
+          payload?: Json | null
           resend_id?: string | null
           status?: string
           updated_at?: string
@@ -3195,10 +3218,66 @@ export type Database = {
           week_start: string
         }
         Update: {
+          attempts?: number
           created_at?: string
           error_message?: string | null
+          first_attempt_at?: string | null
           id?: string
+          lease_token?: string | null
+          payload?: Json | null
           resend_id?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+          week_start?: string
+        }
+        Relationships: []
+      }
+      weekly_workflow_jobs: {
+        Row: {
+          attempts: number
+          created_at: string
+          duration_ms: number | null
+          id: string
+          kind: string
+          last_error: string | null
+          lease_token: string | null
+          lease_until: string | null
+          next_attempt_at: string
+          result: Json | null
+          status: string
+          updated_at: string
+          user_id: string
+          week_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          created_at?: string
+          duration_ms?: number | null
+          id?: string
+          kind: string
+          last_error?: string | null
+          lease_token?: string | null
+          lease_until?: string | null
+          next_attempt_at?: string
+          result?: Json | null
+          status?: string
+          updated_at?: string
+          user_id: string
+          week_start: string
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          duration_ms?: number | null
+          id?: string
+          kind?: string
+          last_error?: string | null
+          lease_token?: string | null
+          lease_until?: string | null
+          next_attempt_at?: string
+          result?: Json | null
           status?: string
           updated_at?: string
           user_id?: string
@@ -3423,6 +3502,35 @@ export type Database = {
         Args: { _operation: string }
         Returns: Json
       }
+      claim_weekly_email: {
+        Args: { _kind: string; _payload: Json; _user: string; _week: string }
+        Returns: Json
+      }
+      claim_weekly_work: {
+        Args: { _kind?: string; _user?: string; _week?: string }
+        Returns: {
+          attempts: number
+          created_at: string
+          duration_ms: number | null
+          id: string
+          kind: string
+          last_error: string | null
+          lease_token: string | null
+          lease_until: string | null
+          next_attempt_at: string
+          result: Json | null
+          status: string
+          updated_at: string
+          user_id: string
+          week_start: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "weekly_workflow_jobs"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       consume_campaign_credit: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -3476,6 +3584,28 @@ export type Database = {
           _state: string
         }
         Returns: undefined
+      }
+      finish_weekly_email: {
+        Args: {
+          _error: string
+          _id: string
+          _kind: string
+          _resend_id: string
+          _status: string
+          _token: string
+        }
+        Returns: boolean
+      }
+      finish_weekly_work: {
+        Args: {
+          _duration: number
+          _error: string
+          _id: string
+          _result: Json
+          _status: string
+          _token: string
+        }
+        Returns: boolean
       }
       get_campaign_market_counts: {
         Args: Record<PropertyKey, never>
@@ -3809,6 +3939,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      validate_weekly_digest_items: {
+        Args: { _items: Json; _user: string }
+        Returns: Json
+      }
       we_campaign_buyer_context: {
         Args: { _company?: string; _country?: string; _email: string }
         Returns: Json
@@ -3865,6 +3999,7 @@ export type Database = {
           source_scope: string
         }[]
       }
+      weekly_workflow_tick: { Args: { _mode?: string }; Returns: number }
       wineexporters_mcp_broker_capability: {
         Args: { _operation: string; _request: Json }
         Returns: Json
