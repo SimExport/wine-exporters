@@ -105,3 +105,13 @@ verify_jwt = false
 
 [functions.opportunity-email-draft]
 verify_jwt = false
+
+# Weekly endpoints validate the internal Vault secret; importer UI actions validate the user's session.
+[functions.weekly-importer-recommendations]
+verify_jwt = false
+
+[functions.we-opportunity-weekly]
+verify_jwt = false
+
+[functions.weekly-workflows]
+verify_jwt = false
