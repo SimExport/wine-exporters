@@ -15,7 +15,7 @@ Deno.serve(async(req:Request)=>{
      reserved++;
      const jobs=must(await db.rpc('claim_weekly_work',{_kind:body.mode==='delivery'?'delivery':'prepare'}));
      const job=jobs?.[0]; if(!job)break;
-     const at=Date.now(); let status='retry',result:any=null,error:string|null=null;
+     const at=Date.now(); let status='retry',result:any=null,error:string|null=null; let responseReceived=false;
      try {
        const slug=job.kind.startsWith('importer_')?'weekly-importer-recommendations':'we-opportunity-weekly';
        const action=['importer_generate','opportunity_match'].includes(job.kind)?'prepare_user':'notify_user';
@@ -24,6 +24,7 @@ Deno.serve(async(req:Request)=>{
          body:JSON.stringify({action,user_id:job.user_id,week_start:job.week_start,job_id:job.id,lease_token:job.lease_token}),
          signal:AbortSignal.timeout(110_000),
        });
+       responseReceived=true;
        result=await response.json();
        if(!response.ok)throw new Error('HTTP '+response.status+' '+JSON.stringify(result));
        if(job.kind==='importer_generate') {
@@ -31,8 +32,8 @@ Deno.serve(async(req:Request)=>{
          status=result.count>=5?'done':'retry';
        }else status=result.status==='needs_review'?'needs_review':result.status==='retry'?'retry':'done';
      }catch(e){error=String(e).slice(0,400);}
-     // Keep the lease on transport timeout: the remote invocation may still be stopping.
-     if(!error?.includes('TimeoutError'))must(await db.rpc('finish_weekly_work',{_id:job.id,_token:job.lease_token,_status:status,_result:result,_error:error,_duration:Date.now()-at}));
+     // Keep the lease on any transport failure: the remote invocation may still be stopping.
+     if(responseReceived)must(await db.rpc('finish_weekly_work',{_id:job.id,_token:job.lease_token,_status:status,_result:result,_error:error,_duration:Date.now()-at}));
      if(body.mode==='delivery')await new Promise(r=>setTimeout(r,600));
      outcomes.push({id:job.id,kind:job.kind,status,error,duration_ms:Date.now()-at});
    }
