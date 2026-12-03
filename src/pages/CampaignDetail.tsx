@@ -7,8 +7,9 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { CampaignStatusBanner } from '@/components/CampaignStatusBanner';
-import { ArrowLeft, Globe, Wine, FileText, Calendar, Target } from 'lucide-react';
+import { ArrowLeft, Globe, Wine, FileText, Calendar, Target, Info } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { useTranslation } from 'react-i18next';
 import { formatDateTime } from '@/lib/format';
@@ -525,7 +526,19 @@ const CampaignDetail = () => {
                 </p>
               </div>
               <div>
-                <h5 className="font-medium text-sm">{t('campaigns.detail.interestedClicksLabel')}</h5>
+                <h5 className="flex items-center gap-1.5 font-medium text-sm">
+                  {t('campaigns.detail.interestedClicksLabel')}
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button type="button" variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground" aria-label={t('campaigns.detail.interestedClicksHelp')}>
+                        <Info className="h-3.5 w-3.5" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent className="max-w-xs">
+                      {t('campaigns.detail.interestedClicksHelp')}
+                    </TooltipContent>
+                  </Tooltip>
+                </h5>
                 <p className="text-2xl font-bold">
                   {campaign.stats_clicks != null ? campaign.stats_clicks : '—'}
                   {campaign.stats_clicks != null && campaign.audience_estimate

@@ -1506,9 +1506,11 @@
       "prospectsLabel": "Prospects qualifiés trouvés",
       "openRateLabel": "Ouvertures uniques",
       "interestedClicksLabel": "Clics uniques",
+      "interestedClicksHelp": "Statistique globale de la campagne. Tous les clics ne correspondent pas à des prospects qualifiés.",
       "viewProspects": "Voir les prospects",
       "noteCard": "Note à l'équipe",
       "interestedContactsCard": "Prospects qualifiés",
+      "qualificationNote": "Seuls les prospects retenus après qualification, en fonction de leur pertinence pour votre domaine et vos vins, apparaissent dans cette liste.",
       "interestedContacts": {
         "company": "Société",
         "contact": "Contact",

@@ -1506,9 +1506,11 @@
       "prospectsLabel": "Qualified prospects found",
       "openRateLabel": "Unique opens",
       "interestedClicksLabel": "Unique clicks",
+      "interestedClicksHelp": "Overall campaign metric. Not every click corresponds to a qualified prospect.",
       "viewProspects": "View prospects",
       "noteCard": "Note to the team",
       "interestedContactsCard": "Qualified prospects",
+      "qualificationNote": "Only prospects selected after qualification, based on their relevance to your winery and wines, appear in this list.",
       "interestedContacts": {
         "company": "Company",
         "contact": "Contact",
