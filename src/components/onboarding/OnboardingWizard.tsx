@@ -1,3 +1,4 @@
+import { BrandLogo } from "@/components/BrandLogo";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -68,21 +69,20 @@ export function OnboardingWizard({ open, onClose, onComplete, initialStep = 0 }:
   const back = () => setStep(s => Math.max(s - 1, 0));
 
   return (
-    <div className="fixed inset-0 z-[100] bg-background/95 backdrop-blur-sm overflow-y-auto">
+    <div className="fixed inset-0 z-[100] bg-[#F6EFE4] overflow-y-auto">
       <div className="min-h-screen flex flex-col relative">
         {/* Top progress */}
-        <div className="sticky top-0 z-10 border-b bg-background/80 backdrop-blur">
+        <div className="sticky top-0 z-10 border-b border-[#6E252C] bg-[#59191F] text-white">
           <div className="max-w-3xl mx-auto px-6 py-4">
-            <div className="flex items-center justify-between mb-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3 pr-7">
               <div className="flex items-center gap-2">
-                <Grape className="h-5 w-5 text-primary" />
-                <span className="text-sm font-semibold">{t("onboarding.brand")}</span>
+                <BrandLogo variant="whiteTransparent" className="h-8 w-auto max-w-[160px]" />
               </div>
-              <span className="text-xs text-muted-foreground tabular-nums">
+              <span className="text-[13px] font-semibold text-white tabular-nums">
                 {t("onboarding.stepCounter", { current: step + 1, total: totalSteps })}
               </span>
             </div>
-            <Progress value={progress} className="h-1.5" />
+            <Progress value={progress} className="h-2 bg-[#6E252C] [&>div]:bg-[#C8F031]" />
           </div>
         </div>
 
@@ -108,7 +108,7 @@ export function OnboardingWizard({ open, onClose, onComplete, initialStep = 0 }:
             <button
               onClick={dismiss}
               disabled={busy}
-              className="text-xs text-muted-foreground hover:text-foreground underline-offset-4 hover:underline disabled:opacity-50"
+              className="text-[14px] text-muted-foreground hover:text-foreground underline-offset-4 hover:underline disabled:opacity-50"
             >
               {t("onboarding.skip")}
             </button>
@@ -132,7 +132,7 @@ export function OnboardingWizard({ open, onClose, onComplete, initialStep = 0 }:
         <button
           onClick={dismiss}
           disabled={busy}
-          className="absolute top-4 right-4 p-2 rounded-md hover:bg-muted text-muted-foreground"
+          className="absolute z-20 top-3 right-3 p-2 rounded-lg hover:bg-[#6E252C] text-white"
           aria-label={t("common.close")}
         >
           <X className="h-4 w-4" />
@@ -153,18 +153,18 @@ function StepWelcome() {
   ];
   return (
     <div className="text-center space-y-8">
-      <div className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 mx-auto">
+      <div className="inline-flex h-16 w-16 items-center justify-center rounded-[20px] bg-[#EEF9C8] mx-auto">
         <Sparkles className="h-7 w-7 text-primary" />
       </div>
       <div className="space-y-3">
-        <h1 className="text-3xl md:text-4xl font-bold tracking-tight">{t("onboarding.welcome.title")}</h1>
+        <h1 className="font-display text-[34px] md:text-[44px] font-extrabold tracking-tight">{t("onboarding.welcome.title")}</h1>
         <p className="text-muted-foreground text-lg max-w-md mx-auto">{t("onboarding.welcome.subtitle")}</p>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-2xl mx-auto text-left">
         {promises.map((p, i) => (
-          <div key={i} className="rounded-xl border bg-card p-5 flex flex-col gap-3">
-            <div className="text-3xl" aria-hidden>{p.emoji}</div>
-            <p className="text-sm font-medium text-foreground/90 leading-snug">{p.label}</p>
+          <div key={i} className="rounded-[24px] border bg-card p-5 flex flex-col gap-3">
+            <div className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-[#C8F031] text-[#2A0D10]" aria-hidden><p.icon className="h-6 w-6" /></div>
+            <p className="text-[15px] font-medium text-foreground leading-relaxed">{p.label}</p>
           </div>
         ))}
       </div>
@@ -182,25 +182,25 @@ function StepCampaignFlow() {
   return (
     <div className="space-y-7">
       <header className="text-center">
-        <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 mb-3">
+        <div className="inline-flex h-14 w-14 items-center justify-center rounded-[20px] bg-[#EEF9C8] mb-3">
           <Megaphone className="h-6 w-6 text-primary" />
         </div>
-        <h2 className="text-2xl md:text-3xl font-bold tracking-tight">{t("onboarding.campaign.title")}</h2>
+        <h2 className="font-display text-[28px] md:text-[36px] font-extrabold tracking-tight">{t("onboarding.campaign.title")}</h2>
         <p className="text-muted-foreground mt-2 max-w-md mx-auto">{t("onboarding.campaign.subtitle")}</p>
       </header>
 
       <ol className="space-y-3">
         {steps.map((s, i) => (
-          <li key={i} className="rounded-xl border bg-card p-5 flex gap-4 items-start">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold text-sm">
+          <li key={i} className="rounded-[24px] border bg-card p-5 flex gap-4 items-start">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#C8F031] text-[#2A0D10] font-bold text-base">
               {i + 1}
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-1">
                 <s.icon className="h-4 w-4 text-primary" />
-                <p className="font-semibold text-foreground">{s.title}</p>
+                <p className="font-display text-[19px] font-bold text-primary">{s.title}</p>
               </div>
-              <p className="text-sm text-muted-foreground leading-relaxed">{s.desc}</p>
+              <p className="text-[15px] text-muted-foreground leading-relaxed">{s.desc}</p>
             </div>
           </li>
         ))}
@@ -213,17 +213,17 @@ function StepCRM() {
   const { t } = useTranslation();
   const statuses = [
     { label: t("onboarding.crm.st1"), color: "bg-muted text-foreground" },
-    { label: t("onboarding.crm.st2"), color: "bg-blue-500/10 text-blue-600 dark:text-blue-400" },
-    { label: t("onboarding.crm.st3"), color: "bg-amber-500/10 text-amber-600 dark:text-amber-400" },
-    { label: t("onboarding.crm.st4"), color: "bg-green-500/10 text-green-600 dark:text-green-400" },
+    { label: t("onboarding.crm.st2"), color: "bg-[#DDEBFF] text-[#1B4A8A]" },
+    { label: t("onboarding.crm.st3"), color: "bg-[#FBE3D4] text-[#9A2A08]" },
+    { label: t("onboarding.crm.st4"), color: "bg-[#EEF9C8] text-[#3E5406]" },
   ];
   return (
     <div className="space-y-7">
       <header className="text-center">
-        <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 mb-3">
+        <div className="inline-flex h-14 w-14 items-center justify-center rounded-[20px] bg-[#EEF9C8] mb-3">
           <KanbanSquare className="h-6 w-6 text-primary" />
         </div>
-        <h2 className="text-2xl md:text-3xl font-bold tracking-tight">{t("onboarding.crm.title")}</h2>
+        <h2 className="font-display text-[28px] md:text-[36px] font-extrabold tracking-tight">{t("onboarding.crm.title")}</h2>
         <p className="text-muted-foreground mt-2 max-w-md mx-auto">{t("onboarding.crm.subtitle")}</p>
       </header>
 
@@ -233,10 +233,10 @@ function StepCRM() {
           <Badge variant="secondary" className="gap-1.5"><KanbanSquare className="h-3 w-3" />{t("onboarding.crm.kanban")}</Badge>
           <Badge variant="outline" className="gap-1.5"><List className="h-3 w-3" />{t("onboarding.crm.list")}</Badge>
         </div>
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {statuses.map((s, i) => (
             <div key={i} className="rounded-lg bg-muted/40 p-2 space-y-2">
-              <div className={`text-[10px] font-semibold uppercase tracking-wide rounded px-1.5 py-0.5 ${s.color}`}>
+              <div className={`font-display text-[13px] font-bold rounded-lg px-2 py-2 ${s.color}`}>
                 {s.label}
               </div>
               <div className="space-y-1.5">
@@ -253,11 +253,11 @@ function StepCRM() {
       </div>
 
       <div>
-        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">{t("onboarding.crm.statusesLabel")}</p>
+        <p className="text-[13px] font-semibold text-muted-foreground mb-2">{t("onboarding.crm.statusesLabel")}</p>
         <div className="flex flex-wrap items-center gap-2">
           {statuses.map((s, i) => (
             <div key={i} className="flex items-center gap-2">
-              <span className={`text-xs font-medium rounded px-2 py-0.5 ${s.color}`}>{s.label}</span>
+              <span className={`text-[12px] font-bold rounded-full px-3 py-1 ${s.color}`}>{s.label}</span>
               {i < statuses.length - 1 && <ArrowRight className="h-3 w-3 text-muted-foreground" />}
             </div>
           ))}
@@ -278,15 +278,15 @@ function StepProfile({ busy, onGo, onLater }: { busy: boolean; onGo: () => void;
   return (
     <div className="space-y-7">
       <header className="text-center">
-        <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 mb-3">
+        <div className="inline-flex h-14 w-14 items-center justify-center rounded-[20px] bg-[#EEF9C8] mb-3">
           <UserCircle2 className="h-6 w-6 text-primary" />
         </div>
-        <h2 className="text-2xl md:text-3xl font-bold tracking-tight">{t("onboarding.profile.title")}</h2>
+        <h2 className="font-display text-[28px] md:text-[36px] font-extrabold tracking-tight">{t("onboarding.profile.title")}</h2>
         <p className="text-muted-foreground mt-2 max-w-md mx-auto">{t("onboarding.profile.subtitle")}</p>
       </header>
 
       <div className="rounded-2xl border bg-card p-6 space-y-3">
-        <p className="text-sm font-medium text-foreground">{t("onboarding.profile.fillIntro")}</p>
+        <p className="text-[15px] font-medium text-foreground">{t("onboarding.profile.fillIntro")}</p>
         <ul className="space-y-2">
           {items.map((it, i) => (
             <li key={i} className="flex items-start gap-2 text-sm text-foreground/90">
@@ -305,7 +305,7 @@ function StepProfile({ busy, onGo, onLater }: { busy: boolean; onGo: () => void;
         <button
           onClick={onLater}
           disabled={busy}
-          className="text-xs text-muted-foreground hover:text-foreground underline-offset-4 hover:underline disabled:opacity-50"
+          className="text-[14px] text-muted-foreground hover:text-foreground underline-offset-4 hover:underline disabled:opacity-50"
         >
           {t("onboarding.profile.later")}
         </button>
