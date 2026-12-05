@@ -106,7 +106,7 @@ const BigStats = ({
           </p>
         </FadeIn>
       }
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="we-home-stat-grid grid gap-4 sm:grid-cols-3">
         {items.map((s, i) => (
         <FadeIn key={s.value} delay={i * 0.1}>
           <div className="we-home-stat text-center">
@@ -139,11 +139,11 @@ const pillarsConfig = [
 
 /* ─── Pillar mockups (real React components, hardcoded data) ─── */
 const MOCK_IMPORTERS = [
-  { name: "Vinos del Mundo", country: "Espagne", flag: "🇪🇸", type: "Rouge", status: "Nouveau", tone: "bg-blue-500/10 text-blue-600 dark:text-blue-400" },
-  { name: "Tokyo Wine Co.", country: "Japon", flag: "🇯🇵", type: "Blanc", status: "Actif", tone: "bg-green-500/10 text-green-600 dark:text-green-400" },
-  { name: "Nordic Cellars", country: "Suède", flag: "🇸🇪", type: "Rosé", status: "Actif", tone: "bg-green-500/10 text-green-600 dark:text-green-400" },
-  { name: "Atlantic Imports", country: "USA", flag: "🇺🇸", type: "Rouge", status: "Nouveau", tone: "bg-blue-500/10 text-blue-600 dark:text-blue-400" },
-  { name: "Berlin Vintage", country: "Allemagne", flag: "🇩🇪", type: "Pétillant", status: "Contacté", tone: "bg-amber-500/10 text-amber-600 dark:text-amber-400" },
+  { name: "Vinos del Mundo", country: "Espagne", flag: "🇪🇸", type: "Rouge", status: "Nouveau", tone: "bg-[#DDEBFF] text-[#1B4A8A]" },
+  { name: "Tokyo Wine Co.", country: "Japon", flag: "🇯🇵", type: "Blanc", status: "Actif", tone: "bg-[#EEF9C8] text-[#3E5406]" },
+  { name: "Nordic Cellars", country: "Suède", flag: "🇸🇪", type: "Rosé", status: "Actif", tone: "bg-[#EEF9C8] text-[#3E5406]" },
+  { name: "Atlantic Imports", country: "USA", flag: "🇺🇸", type: "Rouge", status: "Nouveau", tone: "bg-[#DDEBFF] text-[#1B4A8A]" },
+  { name: "Berlin Vintage", country: "Allemagne", flag: "🇩🇪", type: "Pétillant", status: "Contacté", tone: "bg-[#FFF1C9] text-[#7A5300]" },
 ];
 
 const ImportersMock = () => (
@@ -175,12 +175,12 @@ const ImportersMock = () => (
         >
           <div className="col-span-5 font-medium truncate">{imp.name}</div>
           <div className="col-span-3 hidden sm:flex items-center gap-1.5 text-muted-foreground">
-            <span>{imp.flag}</span>
+            <CountryFlag emoji={imp.flag} />
             <span className="truncate">{imp.country}</span>
           </div>
           <div className="col-span-2 hidden sm:block text-muted-foreground">{imp.type}</div>
           <div className="col-span-7 sm:col-span-2 text-right">
-            <span className={`inline-block text-[10px] font-semibold rounded px-2 py-0.5 ${imp.tone}`}>
+            <span className={`inline-block text-[10px] font-semibold rounded-full px-2 py-0.5 ${imp.tone}`}>
               {imp.status}
             </span>
           </div>
@@ -195,7 +195,7 @@ const MOCK_CAMPAIGNS = [
     title: "Export Premium — Asie",
     markets: ["🇯🇵 Japon", "🇸🇬 Singapour", "🇰🇷 Corée"],
     status: "Active",
-    statusTone: "bg-green-500/10 text-green-600 dark:text-green-400",
+    statusTone: "bg-[#EEF9C8] text-[#3E5406]",
     progress: 78,
     contacted: "18 importateurs contactés",
   },
@@ -203,7 +203,7 @@ const MOCK_CAMPAIGNS = [
     title: "Bio & Biodynamie — Europe du Nord",
     markets: ["🇸🇪 Suède", "🇩🇰 Danemark", "🇳🇱 Pays-Bas"],
     status: "En cours",
-    statusTone: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
+    statusTone: "bg-[#FFF1C9] text-[#7A5300]",
     progress: 45,
     contacted: "7 importateurs contactés",
   },
@@ -231,7 +231,7 @@ const CampaignsMock = () => (
             </div>
             <p className="font-semibold truncate">{c.title}</p>
           </div>
-          <span className={`shrink-0 text-[10px] font-semibold rounded px-2 py-0.5 ${c.statusTone}`}>
+          <span className={`shrink-0 text-[10px] font-semibold rounded-full px-2 py-0.5 ${c.statusTone}`}>
             {c.status}
           </span>
         </div>
@@ -259,9 +259,9 @@ const CampaignsMock = () => (
 
 const KANBAN_STATUSES = [
   { label: "Contacté", tone: "bg-muted text-foreground", cards: [{ name: "Vinos del Mundo", flag: "🇪🇸" }, { name: "Berlin Vintage", flag: "🇩🇪" }] },
-  { label: "Intéressé", tone: "bg-blue-500/10 text-blue-600 dark:text-blue-400", cards: [{ name: "Tokyo Wine Co.", flag: "🇯🇵" }, { name: "Nordic Cellars", flag: "🇸🇪" }] },
-  { label: "Négociation", tone: "bg-amber-500/10 text-amber-600 dark:text-amber-400", cards: [{ name: "Atlantic Imports", flag: "🇺🇸" }] },
-  { label: "Converti", tone: "bg-green-500/10 text-green-600 dark:text-green-400", cards: [{ name: "London Cellars", flag: "🇬🇧" }] },
+  { label: "Intéressé", tone: "bg-[#DDEBFF] text-[#1B4A8A]", cards: [{ name: "Tokyo Wine Co.", flag: "🇯🇵" }, { name: "Nordic Cellars", flag: "🇸🇪" }] },
+  { label: "Négociation", tone: "bg-[#FFF1C9] text-[#7A5300]", cards: [{ name: "Atlantic Imports", flag: "🇺🇸" }] },
+  { label: "Converti", tone: "bg-[#EEF9C8] text-[#3E5406]", cards: [{ name: "London Cellars", flag: "🇬🇧" }] },
 ];
 
 const PipelineMock = () => (
@@ -280,7 +280,7 @@ const PipelineMock = () => (
             {s.cards.map((c, j) => (
               <div key={j} className="rounded-md bg-card border p-2 text-xs">
                 <div className="flex items-center gap-1.5">
-                  <span aria-hidden>{c.flag}</span>
+                  <CountryFlag emoji={c.flag} />
                   <span className="font-medium truncate">{c.name}</span>
                 </div>
               </div>
@@ -293,9 +293,9 @@ const PipelineMock = () => (
 );
 
 const MOCK_OPPORTUNITIES = [
-  { title: "Recherche de vins rouges bio", country: "Allemagne", flag: "🇩🇪", type: "Demande directe", tone: "bg-blue-500/10 text-blue-600 dark:text-blue-400", volume: "6 000 bouteilles / an" },
-  { title: "Appel d'offres — Crémant & effervescents", country: "Canada", flag: "🇨🇦", type: "Appel d'offres", tone: "bg-amber-500/10 text-amber-600 dark:text-amber-400", volume: "Monopole provincial" },
-  { title: "Importateur cherche Bordeaux AOC", country: "Japon", flag: "🇯🇵", type: "Demande directe", tone: "bg-blue-500/10 text-blue-600 dark:text-blue-400", volume: "Référencement CHR" },
+  { title: "Recherche de vins rouges bio", country: "Allemagne", flag: "🇩🇪", type: "Demande directe", tone: "bg-[#DDEBFF] text-[#1B4A8A]", volume: "6 000 bouteilles / an" },
+  { title: "Appel d'offres — Crémant & effervescents", country: "Canada", flag: "🇨🇦", type: "Appel d'offres", tone: "bg-[#FFF1C9] text-[#7A5300]", volume: "Monopole provincial" },
+  { title: "Importateur cherche Bordeaux AOC", country: "Japon", flag: "🇯🇵", type: "Demande directe", tone: "bg-[#DDEBFF] text-[#1B4A8A]", volume: "Référencement CHR" },
 ];
 
 const OpportunitiesMock = () => (
@@ -312,7 +312,7 @@ const OpportunitiesMock = () => (
         <div key={i} className={`p-4 space-y-2 ${i >= 2 ? "hidden sm:block" : ""}`}>
           <div className="flex items-start justify-between gap-3">
             <p className="font-medium text-sm leading-snug">{o.title}</p>
-            <span className={`shrink-0 text-[10px] font-semibold rounded px-2 py-0.5 ${o.tone}`}>{o.type}</span>
+            <span className={`shrink-0 text-[10px] font-semibold rounded-full px-2 py-0.5 ${o.tone}`}>{o.type}</span>
           </div>
           <div className="flex items-center gap-3 text-xs text-muted-foreground">
             <span className="flex items-center gap-1.5"><CountryFlag emoji={o.flag} />{o.country}</span>
@@ -530,7 +530,7 @@ const LandingPage = () => {
           </FadeIn>
           <div className="grid md:grid-cols-3 gap-8">
             {painPointsConfig.map((p, i) => <FadeIn key={p.id} delay={i * 0.1}>
-                <Card className="h-full border-border bg-card transition-all duration-200 hover:shadow-lg hover:-translate-y-1">
+                <Card className="h-full border-border bg-card transition-all duration-200 hover:shadow-[0_10px_24px_rgba(89,25,31,.14)] hover:-translate-y-[3px]">
                   <CardContent className="p-8">
                     <div className="h-12 w-12 rounded-xl bg-destructive/10 flex items-center justify-center mb-5">
                       <p.icon className="h-6 w-6 text-destructive" />
@@ -686,7 +686,7 @@ const LandingPage = () => {
         </div>
       </section>
       <div className="bg-primary pb-24 sm:pb-28 -mt-10 flex justify-center px-6">
-        <VideoCtaButton label={t("landing.hero.ctaVideo")}  />
+        <VideoCtaButton label={t("landing.hero.ctaVideo")} />
       </div>
 
       {/* ── 5. TARIFS ── */}
