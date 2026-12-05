@@ -1,0 +1,21 @@
+name: Email V2 validation (no sends)
+on:
+  push:
+    branches:
+      - email-redesign-v2
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  email-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Pure renderer tests (no network permission)
+        run: deno test supabase/functions/_shared/email-brand.test.ts
