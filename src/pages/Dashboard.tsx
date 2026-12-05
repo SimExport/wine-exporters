@@ -202,7 +202,7 @@ const Dashboard = () => {
             <Send className="h-5 w-5" />
             <h2 className="font-display text-[26px] font-bold leading-tight">{cards[1].badge}</h2>
             <p className="font-semibold">{cards[1].title}</p>
-            <p className="text-sm leading-snug text-[#F6EFE4]">{cards[1].desc}</p>
+            <p className="text-sm leading-snug text-[#F6EFE4] break-words">{errors.campaigns ? t('dashboardPage.hub.loadError') : shownCampaign ? shownCampaign.name : cards[1].desc}</p>
             <span className="mt-auto inline-flex items-center gap-1 pt-2 text-sm font-bold">{cards[1].cta} <ArrowRight className="h-4 w-4" /></span>
           </Link>
         </section>
@@ -232,9 +232,9 @@ const Dashboard = () => {
 
         <EnrichmentActivityCard />
 
-        {/* 2x2 action cards */}
+        {/* Remaining shortcuts — campaign and CRM already have a prominent panel. */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-          {cards.map((c) => {
+          {cards.filter(c => c.key !== 'campaign' && c.key !== 'pipeline').map((c) => {
             const Icon = c.icon;
             return (
               <div key={c.key} className="we-interactive-card rounded-[22px] border border-border bg-card p-5 flex flex-col">
