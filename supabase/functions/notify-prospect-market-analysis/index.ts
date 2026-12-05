@@ -1,3 +1,4 @@
+import { EMAIL_CTA_STYLE, EMAIL_LOGO } from "../_shared/email-brand.ts";
 // Notification interne (usage administratif) envoyée à l'équipe WineExporters
 // lorsqu'une analyse de marché prospect est terminée avec succès.
 // Jamais envoyée au prospect.
@@ -71,8 +72,8 @@ function row(label: string, value: string): string {
   if (!value) return "";
   return `
     <tr>
-      <td style="padding: 6px 12px 6px 0; color: #7a6f66; font-size: 13px; vertical-align: top; white-space: nowrap;">${esc(label)}</td>
-      <td style="padding: 6px 0; color: #2b2422; font-size: 14px;">${esc(value)}</td>
+      <td style="padding: 6px 12px 6px 0; color: #6B4A4D; font-size: 13px; vertical-align: top; white-space: nowrap;">${esc(label)}</td>
+      <td style="padding: 6px 0; color: #2A0D10; font-size: 14px;">${esc(value)}</td>
     </tr>`;
 }
 
@@ -148,13 +149,13 @@ Deno.serve(async (req) => {
   ].join("");
 
   const topThree = shortlist.slice(0, 3).map((item) => `
-    <div style="border: 1px solid #ecdfd2; border-radius: 6px; padding: 12px 14px; margin-bottom: 10px;">
+    <div style="border: 1px solid #E8DACA; border-radius: 6px; padding: 12px 14px; margin-bottom: 10px;">
       <div style="display: block; color: #59191F; font-size: 15px; font-weight: 700;">
         ${esc(item.company_name ?? "—")}
-        <span style="color: #C9A84C; font-weight: 700; font-size: 13px;">&nbsp;·&nbsp;${esc(item.score ?? "—")}/10</span>
+        <span style="color: #E8DACA; font-weight: 700; font-size: 13px;">&nbsp;·&nbsp;${esc(item.score ?? "—")}/10</span>
       </div>
-      ${item.city ? `<div style="color: #7a6f66; font-size: 12px; margin-top: 2px;">${esc(item.city)}</div>` : ""}
-      ${item.reason ? `<div style="color: #2b2422; font-size: 13px; line-height: 1.5; margin-top: 6px;">${esc(item.reason)}</div>` : ""}
+      ${item.city ? `<div style="color: #6B4A4D; font-size: 12px; margin-top: 2px;">${esc(item.city)}</div>` : ""}
+      ${item.reason ? `<div style="color: #2A0D10; font-size: 13px; line-height: 1.5; margin-top: 6px;">${esc(item.reason)}</div>` : ""}
     </div>`).join("");
 
   const summary = String(result.market_summary ?? row_.result_summary ?? "").trim();
@@ -163,35 +164,35 @@ Deno.serve(async (req) => {
   const prospectUrl = `${SITE_URL}/market-analysis/result/${row_.id}`;
 
   const html = `
-  <div style="font-family: Arial, Helvetica, sans-serif; background-color: #FAF6F0; padding: 28px 16px;">
-    <span style="display: none; font-size: 1px; color: #FAF6F0;">${esc(preheader)}</span>
-    <div style="max-width: 620px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(89,25,31,0.08);">
+  <div style="font-family:Inter,Arial,Helvetica,sans-serif; background-color: #F6EFE4; padding: 28px 16px;">
+    <span style="display: none; font-size: 1px; color: #F6EFE4;">${esc(preheader)}</span>
+    <div style="max-width: 620px; margin: 0 auto; background-color: #ffffff; border-radius: 20px; overflow: hidden;">
       <div style="background-color: #59191F; padding: 24px 32px;">
-        <div style="color: #ffffff; font-size: 20px; font-weight: 700;">Nouvelle analyse WineExporters</div>
+        ${EMAIL_LOGO}<div style="color: #ffffff; font-size: 20px; font-weight: 700;">Nouvelle analyse WineExporters</div>
         <div style="color: #e8d4d6; font-size: 13px; margin-top: 6px;">Une nouvelle demande de recherche personnalisée vient d'être traitée.</div>
       </div>
 
       <div style="padding: 28px 32px;">
-        <h2 style="color: #59191F; font-size: 15px; margin: 0 0 10px; text-transform: uppercase; letter-spacing: 0.5px;">Prospect</h2>
+        <h2 style="color: #59191F;  margin: 0 0 10px; text-transform: uppercase; letter-spacing: 0.5px;font-family:'Bricolage Grotesque',Arial,Helvetica,sans-serif;font-size:19px;line-height:1.3;font-weight:800;">Prospect</h2>
         <table style="width: 100%; border-collapse: collapse; margin: 0 0 26px;">${infoRows}</table>
 
-        <h2 style="color: #59191F; font-size: 15px; margin: 0 0 10px; text-transform: uppercase; letter-spacing: 0.5px;">Résultat</h2>
-        <p style="color: #2b2422; font-size: 15px; margin: 0 0 14px;"><strong>${count}</strong> importateurs prioritaires identifiés</p>
+        <h2 style="color: #59191F;  margin: 0 0 10px; text-transform: uppercase; letter-spacing: 0.5px;font-family:'Bricolage Grotesque',Arial,Helvetica,sans-serif;font-size:19px;line-height:1.3;font-weight:800;">Résultat</h2>
+        <p style="color: #2A0D10; font-size: 15px; margin: 0 0 14px;"><strong>${count}</strong> importateurs prioritaires identifiés</p>
         ${topThree}
-        ${count > 3 ? `<p style="color: #7a6f66; font-size: 12px; margin: 4px 0 0;">+ ${count - 3} autres dans l'analyse complète.</p>` : ""}
+        ${count > 3 ? `<p style="color: #6B4A4D; font-size: 12px; margin: 4px 0 0;">+ ${count - 3} autres dans l'analyse complète.</p>` : ""}
 
         ${summary ? `
-        <h2 style="color: #59191F; font-size: 15px; margin: 26px 0 10px; text-transform: uppercase; letter-spacing: 0.5px;">Synthèse</h2>
-        <div style="background-color: #FAF6F0; border-left: 3px solid #C9A84C; padding: 12px 14px; color: #2b2422; font-size: 13px; line-height: 1.6; white-space: pre-line;">${esc(truncate(summary))}</div>` : ""}
+        <h2 style="color: #59191F;  margin: 26px 0 10px; text-transform: uppercase; letter-spacing: 0.5px;font-family:'Bricolage Grotesque',Arial,Helvetica,sans-serif;font-size:19px;line-height:1.3;font-weight:800;">Synthèse</h2>
+        <div style="background-color: #F6EFE4; border-left: 3px solid #E8DACA; padding: 12px 14px; color: #2A0D10; font-size: 13px; line-height: 1.6; white-space: pre-line;">${esc(truncate(summary))}</div>` : ""}
 
         <p style="margin: 28px 0 0;">
-          <a href="${adminUrl}" style="background-color: #59191F; color: #ffffff; padding: 12px 22px; text-decoration: none; border-radius: 6px; display: inline-block; font-weight: 600; font-size: 14px;">Voir l'analyse côté admin</a>
+          <a href="${adminUrl}" style="${EMAIL_CTA_STYLE}">Voir l'analyse côté admin</a>
           <a href="${prospectUrl}" style="color: #59191F; padding: 12px 18px; text-decoration: none; border: 1px solid #59191F; border-radius: 6px; display: inline-block; font-weight: 600; font-size: 14px; margin-left: 8px;">Voir la page prospect</a>
         </p>
       </div>
 
-      <div style="background-color: #2b2422; padding: 16px 32px;">
-        <div style="color: #b8aca3; font-size: 11px;">Notification interne WineExporters — ne pas transférer au prospect.</div>
+      <div style="background-color: #59191F; padding: 16px 32px;">
+        <div style="color: #F6EFE4; font-size: 11px;">Notification interne WineExporters — ne pas transférer au prospect.</div>
       </div>
     </div>
   </div>`;
