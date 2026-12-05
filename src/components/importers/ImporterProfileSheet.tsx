@@ -6,17 +6,18 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { COUNTRIES } from '@/components/importers/country-data';
 import { getCountryFlag } from '@/lib/country-flag';
+import { CountryFlag } from '@/components/CountryFlag';
 import { safeWebsiteUrl } from '@/lib/website-url';
 import { importerProfileRepository, cleanValues, descriptionFor, hasReliableDescription, additionalProfileEmails, type ImporterContact, type ImporterProfileRepository, type ImporterProfileResult } from '@/lib/importer-profile';
 import { splitEmails } from '@/lib/contact-emails';
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
-  return <section className="space-y-4 border-t border-border pt-7"><h3 className="font-display text-xl text-primary">{title}</h3>{children}</section>;
+  return <section className="space-y-3 rounded-[22px] border border-border bg-card p-5"><h3 className="font-display text-[22px] font-bold text-primary">{title}</h3>{children}</section>;
 }
 function Values({ label, values }: { label: string; values?: string[] }) {
   const items = cleanValues(values);
   if (!items.length) return null;
-  return <div><h4 className="mb-2 text-sm font-medium text-muted-foreground">{label}</h4><ul className="flex flex-wrap gap-x-5 gap-y-2">{items.map(v => <li key={v} className="text-base leading-7">{v}</li>)}</ul></div>;
+  return <div><h4 className="mb-2 text-sm font-medium text-muted-foreground">{label}</h4><ul className="flex flex-wrap gap-2">{items.map(v => <li key={v} className="rounded-full bg-muted px-3 py-1 text-sm leading-6">{v}</li>)}</ul></div>;
 }
 function SourceLink({ url, label }: { url?: string | null; label: string }) {
   const safe = safeWebsiteUrl(url);
@@ -66,9 +67,9 @@ export function ImporterProfileSheet({ contact, onClose, repository = importerPr
       <Dialog.Overlay className="fixed inset-0 z-50 bg-foreground/20 data-[state=open]:animate-in data-[state=open]:fade-in-0 motion-reduce:animate-none" />
       <Dialog.Content aria-describedby={undefined} className="importer-profile-panel fixed inset-y-0 right-0 z-50 flex h-dvh w-full flex-col overflow-hidden border-l border-border bg-background shadow-xl data-[state=open]:animate-in data-[state=open]:slide-in-from-right motion-reduce:animate-none">
         <div className="flex shrink-0 items-center justify-between border-b border-border px-5 py-3 sm:px-10"><span className="text-sm font-medium text-muted-foreground">{t('importerProfile.title')}</span><Dialog.Close asChild><Button variant="ghost" size="icon" aria-label={t('importerProfile.close')} title={t('importerProfile.close')}><X /></Button></Dialog.Close></div>
-        <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-14 pt-8 sm:px-10 sm:pt-10">
-          <header className="mb-9 space-y-6">
-            <div className="space-y-3"><p className="flex items-center gap-2 text-sm text-muted-foreground"><span aria-hidden="true">{getCountryFlag(contact?.country)}</span>{countryLabel}</p><Dialog.Title className="break-words font-display text-3xl leading-tight text-primary sm:text-4xl">{name}</Dialog.Title>{hasReliableDescription(enrichment) && <Badge variant="secondary" className="font-normal">{t('importerProfile.enriched')}</Badge>}</div>
+        <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-14 pt-5 sm:px-6 sm:pt-6">
+          <header className="mb-5 space-y-5 rounded-[26px] border border-border bg-card p-5 sm:p-6">
+            <div className="space-y-3"><p className="flex items-center gap-2 text-sm text-muted-foreground"><CountryFlag emoji={getCountryFlag(contact?.country)} />{countryLabel}</p><Dialog.Title className="break-words font-display text-3xl font-extrabold leading-tight tracking-tight text-primary sm:text-[40px]">{name}</Dialog.Title>{hasReliableDescription(enrichment) && <Badge variant="outline" className="border-transparent bg-[#EEF9C8] text-[#3E5406]">{t('importerProfile.enriched')}</Badge>}</div>
             <dl className="space-y-3 text-base leading-7">
               {contact?.email && <div className="flex items-start gap-3"><dt className="pt-1 text-muted-foreground"><Mail className="h-4 w-4" /><span className="sr-only">{t('importerProfile.email')}</span></dt><dd className="min-w-0 space-y-1 break-all">{splitEmails(contact.email).map(email => <a key={email} className="block text-primary hover:underline" href={`mailto:${email}`}>{email}</a>)}</dd></div>}
               {contact?.phone && <div className="flex items-start gap-3"><dt className="pt-1 text-muted-foreground"><Phone className="h-4 w-4" /><span className="sr-only">{t('importerProfile.phone')}</span></dt><dd><a className="hover:underline" href={`tel:${contact.phone.replace(/[^+\d]/g, '')}`}>{contact.phone}</a></dd></div>}
@@ -93,15 +94,15 @@ export function ImporterProfileSheet({ contact, onClose, repository = importerPr
             {result?.status === 'not-connected' && <p className="border-t border-border py-7 text-sm leading-6 text-muted-foreground">{t('importerProfile.notConnected')}</p>}
             {result?.status === 'restricted' && <p className="border-t border-border py-7 text-sm leading-6 text-muted-foreground">{t('importerProfile.restricted')}</p>}
           </div>
-          {data && <div className="space-y-8">
+          {data && <div className="space-y-4">
             {description.text && <Section title={t('importerProfile.about')}>
               {description.language !== (i18n.language.startsWith('en') ? 'en' : 'fr') && <p className="text-xs text-muted-foreground">{t('importerProfile.originalLanguage', { language: t(`importerProfile.${description.language === 'en' ? 'english' : 'french'}`) })}</p>}
-              <div lang={description.language} className="space-y-5 text-base leading-8">{descShown.split(/\n\s*\n/).map((paragraph, index) => <p key={index} className="whitespace-pre-wrap break-words">{paragraph}</p>)}</div>
+              <div lang={description.language} className="space-y-4 text-[15px] leading-7">{descShown.split(/\n\s*\n/).map((paragraph, index) => <p key={index} className="whitespace-pre-wrap break-words">{paragraph}</p>)}</div>
               {descIsLong && <Button variant="link" className="h-auto p-0" onClick={() => setDescExpanded(v => !v)}>{descExpanded ? t('importerProfile.readLess') : t('importerProfile.readMore')}</Button>}
             </Section>}
             {hasOrigins && <Section title={t('importerProfile.origins')}><Values label={t('importerProfile.countries')} values={enrichment?.wine_origins} /><Values label={t('importerProfile.regions')} values={enrichment?.wine_regions} /><Values label={t('importerProfile.appellations')} values={enrichment?.wine_appellations} /></Section>}
             {hasStyles && <Section title={t('importerProfile.styles')}><Values label={t('importerProfile.wineStyles')} values={enrichment?.wine_styles} /><Values label={t('importerProfile.specialties')} values={enrichment?.wine_specialties} /></Section>}
-            <Section title={t('importerProfile.contacts')}>{people.length > 0 ? <ul className="divide-y divide-border">{people.map(p => <li key={p.id} className="space-y-2 py-4 first:pt-0"><p className="break-words text-base font-medium">{p.full_name}</p>{p.job_title && <p className="break-words text-sm text-muted-foreground">{p.job_title}</p>}{p.business_email && <a href={`mailto:${p.business_email}`} className="block break-all text-primary hover:underline">{p.business_email}</a>}{p.business_phone && <a href={`tel:${p.business_phone.replace(/[^+\d]/g, '')}`} className="block break-words hover:underline">{p.business_phone}</a>}<div className="flex flex-wrap gap-x-5 gap-y-2"><SourceLink url={p.linkedin_url} label="LinkedIn" /></div><p className="text-xs text-muted-foreground">{t('importerProfile.confidence')} : {confidenceLabel(p.confidence)}</p></li>)}</ul> : <p className="text-sm text-muted-foreground">{t('importerProfile.peopleEmpty')}</p>}</Section>
+            <Section title={t('importerProfile.contacts')}>{people.length > 0 ? <ul className="space-y-3">{people.map(p => <li key={p.id} className="space-y-2 rounded-2xl border border-border bg-muted p-4"><p className="break-words text-base font-medium">{p.full_name}</p>{p.job_title && <p className="break-words text-sm text-muted-foreground">{p.job_title}</p>}{p.business_email && <a href={`mailto:${p.business_email}`} className="block break-all text-primary hover:underline">{p.business_email}</a>}{p.business_phone && <a href={`tel:${p.business_phone.replace(/[^+\d]/g, '')}`} className="block break-words hover:underline">{p.business_phone}</a>}<div className="flex flex-wrap gap-x-5 gap-y-2"><SourceLink url={p.linkedin_url} label="LinkedIn" /></div><p className="text-xs text-muted-foreground">{t('importerProfile.confidence')} : {confidenceLabel(p.confidence)}</p></li>)}</ul> : <p className="text-sm text-muted-foreground">{t('importerProfile.peopleEmpty')}</p>}</Section>
             {cleanValues(enrichment?.featured_producers).length > 0 && <Section title={t('importerProfile.producers')}><ul className="space-y-2 text-base leading-7">{cleanValues(enrichment?.featured_producers).map(v => <li key={v}>{v}</li>)}</ul></Section>}
             {cleanValues(enrichment?.distribution_channels).length > 0 && <Section title={t('importerProfile.channels')}><ul className="space-y-2 text-base leading-7">{cleanValues(enrichment?.distribution_channels).map(v => <li key={v}>{v}</li>)}</ul></Section>}
             <Section title={t('importerProfile.emails')}>{emails.length > 0 ? <ul className="space-y-5">{emails.map(e => <li key={e.id} className="space-y-1"><a href={`mailto:${e.email}`} className="block break-all text-primary hover:underline">{e.email}</a>{e.email_purpose && <p className="break-words text-sm text-muted-foreground">{e.email_purpose}</p>}<p className="text-xs text-muted-foreground">{t('importerProfile.confidence')} : {confidenceLabel(e.confidence)}</p></li>)}</ul> : <p className="text-sm text-muted-foreground">{t('importerProfile.emailsEmpty')}</p>}</Section>
