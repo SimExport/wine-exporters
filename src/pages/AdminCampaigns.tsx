@@ -1,3 +1,4 @@
+import { BrandLoading } from "@/components/BrandLoading";
 import { useState, useEffect, useMemo } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useTranslation } from 'react-i18next';
@@ -712,9 +713,7 @@ export default function AdminCampaigns() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-      </div>
+      <BrandLoading compact />
     );
   }
 
