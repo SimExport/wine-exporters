@@ -1,3 +1,4 @@
+import { CountryFlag } from "@/components/CountryFlag";
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Card } from '@/components/ui/card';
@@ -220,7 +221,7 @@ export function CountrySelector({ selectedCountry, onSelectCountry, onTotalCount
         <div className="p-4 pb-2 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Globe className="h-4 w-4 text-muted-foreground" />
-            <span className="text-sm font-medium">{t('countrySelector.selectMarket')}</span>
+            <span className="font-display text-[22px] font-bold text-primary">{t('countrySelector.selectMarket')}</span>
           </div>
           <div className="flex items-center gap-2">
             {!loading && (
@@ -241,7 +242,7 @@ export function CountrySelector({ selectedCountry, onSelectCountry, onTotalCount
         </div>
         <div className="px-4 pb-4">
           <div
-            className="relative w-full rounded-lg overflow-hidden bg-muted/10 border border-border/50"
+            className="relative w-full rounded-[20px] overflow-hidden bg-muted/10 border border-border/50"
             onMouseMove={handleMouseMove}
             onMouseLeave={() => { setHoveredCountry(null); setTooltipContent(''); }}
           >
@@ -320,7 +321,7 @@ export function CountrySelector({ selectedCountry, onSelectCountry, onTotalCount
             {/* Tooltip */}
             {tooltipContent && tooltipPos && (
               <div
-                className="fixed z-50 pointer-events-none px-3 py-1.5 rounded-md text-xs font-medium shadow-lg border bg-popover text-popover-foreground border-border"
+                className="fixed z-50 pointer-events-none px-3 py-1.5 rounded-[12px] text-[14px] font-semibold shadow-lg border bg-popover text-popover-foreground border-border"
                 style={{ left: tooltipPos.x + 12, top: tooltipPos.y - 30 }}
               >
                 {tooltipContent}
@@ -328,7 +329,7 @@ export function CountrySelector({ selectedCountry, onSelectCountry, onTotalCount
             )}
 
             {/* Color legend */}
-            <div className="absolute bottom-3 left-3 flex items-center gap-2 text-[10px] text-muted-foreground bg-background/80 backdrop-blur-sm rounded px-2 py-1 border border-border/50">
+            <div className="absolute bottom-3 left-3 flex items-center gap-2 text-[12px] text-muted-foreground bg-white rounded-[10px] px-3 py-2 border border-border/50">
               <span>0</span>
               <div
                 className="w-20 h-2.5 rounded-full"
@@ -352,8 +353,8 @@ export function CountrySelector({ selectedCountry, onSelectCountry, onTotalCount
               <div key={continent}>
                 <div className="flex items-center gap-2 mb-2">
                   <div className="w-2.5 h-2.5 rounded-full bg-primary" />
-                  <span className="text-sm font-semibold text-foreground">{continent}</span>
-                  <span className="text-xs text-muted-foreground">({continentTotal.toLocaleString()})</span>
+                  <span className="font-display text-[18px] font-bold text-primary">{continent}</span>
+                  <span className="text-[13px] font-semibold text-muted-foreground">({continentTotal.toLocaleString()})</span>
                 </div>
                 <div className="space-y-0.5">
                   {countries
@@ -368,21 +369,21 @@ export function CountrySelector({ selectedCountry, onSelectCountry, onTotalCount
                           onClick={() => onSelectCountry(isSelected ? '' : country.code)}
                           onMouseEnter={() => setHoveredCountry(country.code)}
                           onMouseLeave={() => setHoveredCountry(null)}
-                          className={`w-full flex items-center justify-between px-2 py-1 rounded text-sm transition-colors ${
+                          className={`w-full flex items-center justify-between gap-2 px-2 py-2 rounded-[12px] text-[14px] transition-colors ${
                             isSelected
-                              ? 'bg-primary/10 text-primary font-medium'
+                              ? 'bg-[#EEF9C8] text-[#3E5406] font-bold'
                               : isHovered
                                 ? 'bg-muted/80 text-foreground'
                                 : 'hover:bg-muted/60 text-foreground'
                           }`}
                         >
-                          <span className="truncate">{country.name}</span>
+                          <span className="flex items-center gap-2 min-w-0"><CountryFlag code={country.isoA2} /><span className="truncate">{country.name}</span></span>
                           {loading ? (
                             <span className="w-6 h-3 bg-muted animate-pulse rounded" />
                           ) : (
                             <Badge
                               variant={count > 0 ? (isSelected ? 'default' : 'secondary') : 'outline'}
-                              className="text-[10px] px-1.5 py-0 h-4 min-w-[28px] justify-center"
+                              className="text-[12px] px-2 py-1 min-w-[32px] justify-center shrink-0"
                             >
                               {count > 0 ? count.toLocaleString() : '0'}
                             </Badge>
