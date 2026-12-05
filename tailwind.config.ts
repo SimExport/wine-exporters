@@ -19,7 +19,7 @@ export default {
 		},
 		extend: {
 			fontFamily: {
-				display: ['"Caacupe One"', 'Georgia', 'serif']
+				display: ['var(--we-display-font, "Caacupe One")', 'Georgia', 'serif']
 			},
 			colors: {
 				border: 'hsl(var(--border))',
