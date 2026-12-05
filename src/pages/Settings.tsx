@@ -241,7 +241,7 @@ const Settings = () => {
         </div>
       </div>;
   }
-  return <div className="container mx-auto p-6 space-y-6">
+  return <div className="we-page-shell space-y-5">
       <h1 className="we-page-title">{t('settings.title')}</h1>
 
       {/* Account Settings */}
@@ -250,7 +250,7 @@ const Settings = () => {
           <CardTitle>{t('settings.account.title')}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="displayName">{t('settings.account.displayName')}</Label>
               <Input id="displayName" value={settings.display_name || ''} onChange={e => {
