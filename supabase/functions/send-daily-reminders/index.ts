@@ -1,3 +1,4 @@
+import { EMAIL_CTA_STYLE, emailFrame } from "../_shared/email-brand.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
 const corsHeaders = {
@@ -75,22 +76,22 @@ Deno.serve(async (req) => {
       .map((l) => {
         const name = l.company_name || `${l.first_name || ''} ${l.last_name || ''}`.trim() || 'Prospect'
         const campaign = Array.isArray(l.campaigns) ? l.campaigns[0] : l.campaigns
-        const note = l.remind_note ? `<br><small style="color:#888">${l.remind_note}</small>` : ''
+        const note = l.remind_note ? `<br><small style="color:#6B4A4D">${l.remind_note}</small>` : ''
         return `<tr>
-          <td style="padding:8px 12px;border-bottom:1px solid #eee">${name}</td>
-          <td style="padding:8px 12px;border-bottom:1px solid #eee">${campaign?.name || '-'}</td>
-          <td style="padding:8px 12px;border-bottom:1px solid #eee">${new Date(l.remind_at!).toLocaleDateString('fr-FR')}${note}</td>
+          <td style="padding:8px 12px;border-bottom:1px solid #E8DACA">${name}</td>
+          <td style="padding:8px 12px;border-bottom:1px solid #E8DACA">${campaign?.name || '-'}</td>
+          <td style="padding:8px 12px;border-bottom:1px solid #E8DACA">${new Date(l.remind_at!).toLocaleDateString('fr-FR')}${note}</td>
         </tr>`
       })
       .join('')
 
-    const html = `
-      <div style="font-family:sans-serif;max-width:600px;margin:0 auto">
-        <h2 style="color:#1a1a2e">🔔 Rappels du jour — ExportVins</h2>
+    const html = emailFrame(`
+      <div style="font-family:Inter,Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto">
+        <h2 style="color:#2A0D10;font-family:'Bricolage Grotesque',Arial,Helvetica,sans-serif;font-size:19px;line-height:1.3;font-weight:800;">🔔 Rappels du jour — WineExporters</h2>
         <p>Vous avez <strong>${leads.length} prospect(s)</strong> à relancer aujourd'hui :</p>
         <table style="width:100%;border-collapse:collapse;font-size:14px">
           <thead>
-            <tr style="background:#f5f5f5">
+            <tr style="background:#FBF7F1">
               <th style="padding:8px 12px;text-align:left">Prospect</th>
               <th style="padding:8px 12px;text-align:left">Campagne</th>
               <th style="padding:8px 12px;text-align:left">Rappel</th>
@@ -99,15 +100,15 @@ Deno.serve(async (req) => {
           <tbody>${rows}</tbody>
         </table>
         <p style="margin-top:24px">
-          <a href="https://wine-exporters.lovable.app/prospects" style="background:#7c3aed;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none">
+          <a href="https://wine-exporters.lovable.app/prospects" style="${EMAIL_CTA_STYLE}">
             Voir mes prospects →
           </a>
         </p>
-        <p style="color:#888;font-size:12px;margin-top:32px">
-          ExportVins · Vous recevez cet email car vous avez des rappels configurés.
+        <p style="color:#6B4A4D;font-size:12px;margin-top:32px">
+          WineExporters · Vous recevez cet email car vous avez des rappels configurés.
         </p>
       </div>
-    `
+    `)
 
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
