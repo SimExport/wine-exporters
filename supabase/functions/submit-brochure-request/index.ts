@@ -1,3 +1,4 @@
+import { EMAIL_LOGO, EMAIL_CTA_STYLE } from "../_shared/email-brand.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { Resend } from "npm:resend@2.0.0";
@@ -56,37 +57,37 @@ function buildHtml(firstName: string, locale: string) {
   return `<!doctype html>
 <html>
   <head><meta charset="utf-8" /><title>${title}</title></head>
-  <body style="margin:0;padding:0;background-color:#faf6f0;font-family:Rubik,Arial,Helvetica,sans-serif;color:#1a1a1a;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#faf6f0;padding:40px 16px;">
+  <body style="margin:0;padding:0;background-color:#F6EFE4;font-family:Inter,Arial,Helvetica,sans-serif;color:#2A0D10;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#F6EFE4;padding:40px 16px;">
       <tr><td align="center">
         <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;">
-          <tr><td align="center" style="padding-bottom:28px;">
-            <div style="font-family:Georgia,serif;font-size:22px;font-weight:700;color:#59191F;">WineExporters</div>
-            <div style="font-size:12px;color:#8a7a70;letter-spacing:0.06em;">by ExportVins</div>
+          <tr><td align="center" bgcolor="#59191F" style="background-color:#59191F;padding:24px 28px;border-radius:20px;">
+            ${EMAIL_LOGO}
+            <div style="font-size:12px;color:#F6EFE4;letter-spacing:0.06em;">by ExportVins</div>
           </td></tr>
-          <tr><td style="background-color:#ffffff;border:1px solid #e7ddd2;border-radius:14px;padding:36px 32px;">
-            <h1 style="margin:0 0 20px 0;font-family:Georgia,serif;font-size:24px;font-weight:600;color:#59191F;">${title}</h1>
+          <tr><td style="background-color:#ffffff;border:1px solid #E8DACA;border-radius:14px;padding:36px 32px;">
+            <h1 style="margin:0 0 20px 0;font-family:'Bricolage Grotesque',Arial,Helvetica,sans-serif;font-size:24px;font-weight:600;color:#59191F;">${title}</h1>
             <p style="margin:0 0 24px 0;font-size:15px;line-height:1.6;">${intro}</p>
             <p style="margin:0 0 8px 0;font-size:15px;line-height:1.6;">${brochureIntro}</p>
             <p style="margin:0 0 22px 0;">
-              <a href="${BROCHURE_URL}" style="display:inline-block;background-color:#59191F;color:#ffffff;text-decoration:none;padding:13px 22px;border-radius:8px;font-size:15px;font-weight:600;">${brochureLabel}</a>
+              <a href="${BROCHURE_URL}" style="${EMAIL_CTA_STYLE}">${brochureLabel}</a>
             </p>
             <p style="margin:0 0 8px 0;font-size:15px;line-height:1.6;">${videoIntro}</p>
             <p style="margin:0 0 24px 0;">
-              <a href="${VIDEO_URL}" style="display:inline-block;border:1px solid #C9A84C;color:#59191F;text-decoration:none;padding:12px 22px;border-radius:8px;font-size:15px;font-weight:600;">${videoLabel}</a>
+              <a href="${VIDEO_URL}" style="display:inline-block;border:1px solid #E8DACA;color:#59191F;text-decoration:none;padding:12px 22px;border-radius:8px;font-size:15px;font-weight:600;">${videoLabel}</a>
             </p>
-            <div style="height:1px;background-color:#efe6da;margin:24px 0;"></div>
+            <div style="height:1px;background-color:#E8DACA;margin:24px 0;"></div>
             <p style="margin:0;font-size:15px;line-height:1.6;">${closing}</p>
             <p style="margin:14px 0 0 0;font-size:14px;line-height:1.6;">
               <a href="${BOOKING_URL}" style="color:#59191F;text-decoration:underline;font-weight:600;">${bookingLabel}</a>
             </p>
             <p style="margin:20px 0 0 0;font-size:15px;line-height:1.6;">
               <strong style="color:#59191F;">Simon Lemonnier</strong><br />
-              <span style="color:#8a7a70;font-size:13px;">WineExporters by ExportVins</span>
+              <span style="color:#6B4A4D;font-size:13px;">WineExporters by ExportVins</span>
             </p>
           </td></tr>
           <tr><td align="center" style="padding-top:20px;">
-            <p style="margin:0;font-size:12px;color:#8a7a70;">
+            <p style="margin:0;font-size:12px;color:#6B4A4D;">
               <a href="https://wine-exporters.com" style="color:#59191F;text-decoration:none;font-weight:600;">wine-exporters.com</a>
             </p>
           </td></tr>
