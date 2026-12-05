@@ -86,7 +86,7 @@ const DialogTitle = React.forwardRef<
   <DialogPrimitive.Title
     ref={ref}
     className={cn(
-      "we-dialog-title text-lg font-semibold leading-none tracking-tight",
+      "we-dialog-title leading-none tracking-tight",
       className
     )}
     {...props}
