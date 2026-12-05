@@ -379,3 +379,19 @@ body {
 
 .we-app [data-sidebar="menu-button"][data-crm-active="true"] { background: #C8F031; color: #2A0D10; font-weight: 700; }
 .we-app [data-sidebar="menu-button"][data-crm-active="true"]:hover { background: #BFE32E; color: #2A0D10; }
+
+/* Keep the public acquisition journey usable at narrow viewport widths. */
+@media (max-width: 639px) {
+  .we-home-header > div, .we-public-header > div {
+    height: auto;
+    min-height: 64px;
+    padding: 12px 16px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .we-home-header img, .we-public-header img {
+    width: min(140px, 40vw);
+    height: auto;
+  }
+  .we-home-header nav, .we-public-header nav { flex-wrap: wrap; }
+}
