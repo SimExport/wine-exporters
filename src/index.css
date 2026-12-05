@@ -151,3 +151,138 @@ ExportVins brand color: #521F30 -> HSL: 345 45% 22%
   .bg-enriched-badge { background-color: hsl(var(--enriched-badge-bg)); }
   .text-enriched-badge-foreground { color: hsl(var(--enriched-badge-fg)); }
 }
+
+
+/* WineExporters V2 — authenticated workspace only, including Radix portals.
+   The public site keeps its existing tokens. Brand text remains burgundy:
+   lime is an action/background color, not a text color. */
+body:has(.we-app) {
+  --background: 36.667 50.000% 92.941%;
+  --foreground: 353.793 52.727% 10.784%;
+  --card: 0.000 0.000% 100.000%;
+  --card-foreground: 353.793 52.727% 10.784%;
+  --popover: 0.000 0.000% 100.000%;
+  --popover-foreground: 353.793 52.727% 10.784%;
+  --primary: 354.375 56.140% 22.353%;
+  --primary-foreground: 0.000 0.000% 100.000%;
+  --secondary: 36.000 55.556% 96.471%;
+  --secondary-foreground: 354.375 56.140% 22.353%;
+  --muted: 36.000 55.556% 96.471%;
+  --muted-foreground: 354.545 18.232% 35.490%;
+  --accent: 73.469 80.328% 88.039%;
+  --accent-foreground: 76.923 86.667% 17.647%;
+  --border: 32.000 39.474% 85.098%;
+  --input: 32.000 39.474% 85.098%;
+  --ring: 354.375 56.140% 22.353%;
+  --sidebar-background: 354.375 56.140% 22.353%;
+  --sidebar-foreground: 0.000 0.000% 100.000%;
+  --sidebar-primary: 72.565 86.425% 56.667%;
+  --sidebar-primary-foreground: 353.793 52.727% 10.784%;
+  --sidebar-accent: 354.247 49.660% 28.824%;
+  --sidebar-accent-foreground: 0.000 0.000% 100.000%;
+  --sidebar-border: 354.247 49.660% 28.824%;
+  --sidebar-ring: 72.565 86.425% 56.667%;
+  --wine-light: 354.247 49.660% 28.824%;
+  --wine-dark: 354.375 56.140% 22.353%;
+  --importer-profile-heading: 354.375 56.140% 22.353%;
+  --enriched-badge-bg: 73.469 80.328% 88.039%;
+  --enriched-badge-fg: 76.923 86.667% 17.647%;
+  --gold: 72.565 86.425% 56.667%;
+  --gold-foreground: 353.793 52.727% 10.784%;
+  --cream: 36.667 50.000% 92.941%;
+  --cream-foreground: 354.375 56.140% 22.353%;
+  --radius: 14px;
+  --we-burgundy: #59191F;
+  --we-burgundy-light: #6E252C;
+  --we-action: #C8F031;
+  --we-action-shadow: #9BBE1A;
+  --we-positive-bg: #EEF9C8;
+  --we-positive-fg: #3E5406;
+  --we-olive: #4F6B0A;
+  --we-urgent: #FF7A3D;
+  --we-alert-bg: #FBE3D4;
+  --we-alert-fg: #9A2A08;
+  --we-field: #FBF7F1;
+  --we-divider: #EFE3D4;
+  --we-mint: #8FD3C1;
+  --we-pink: #E7A6B8;
+  --we-sand: #E9DFD2;
+  --we-hot-bg: #FFE1D6;
+  --we-hot-fg: #9A2A08;
+  --we-warm-bg: #FFF1C9;
+  --we-warm-fg: #7A5300;
+  --we-cold-bg: #DDEBFF;
+  --we-cold-fg: #1B4A8A;
+  font-family: Inter, Arial, sans-serif;
+  font-size: 14px;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+@layer components {
+  .we-button-primary { @apply bg-primary text-primary-foreground hover:bg-primary/90; }
+  .we-button-secondary { @apply bg-secondary text-secondary-foreground hover:bg-secondary/80; }
+  .we-button-outline { @apply border border-input bg-background hover:bg-accent hover:text-accent-foreground; }
+  .we-card { @apply rounded-lg border bg-card text-card-foreground shadow-sm; }
+  .we-card-title { @apply text-2xl font-semibold leading-none tracking-tight; }
+  .we-input { @apply bg-background; }
+
+  :where(body:has(.we-app)) .we-button-primary {
+    background: var(--we-action);
+    color: hsl(var(--foreground));
+    font-weight: 700;
+    border-radius: 14px;
+    box-shadow: 0 3px 0 var(--we-action-shadow);
+  }
+  :where(body:has(.we-app)) .we-button-primary:hover { background: #BFE32E; }
+  :where(body:has(.we-app)) .we-button-secondary {
+    background: var(--we-burgundy);
+    color: white;
+    font-weight: 700;
+    border-radius: 12px;
+  }
+  :where(body:has(.we-app)) .we-button-secondary:hover { background: var(--we-burgundy-light); }
+  :where(body:has(.we-app)) .we-button-outline {
+    background: white;
+    color: var(--we-burgundy);
+    font-weight: 600;
+    border-radius: 12px;
+  }
+  :where(body:has(.we-app)) .we-button-outline:hover { background: var(--we-field); }
+  :where(body:has(.we-app)) .we-card {
+    border-radius: 22px;
+    box-shadow: none;
+  }
+  :where(body:has(.we-app)) .we-card-title {
+    font-family: "Bricolage Grotesque", Inter, Arial, sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    line-height: 1.25;
+  }
+  :where(body:has(.we-app)) .we-input { background: var(--we-field); }
+  :where(body:has(.we-app)) .we-badge { font-size: 11px; font-weight: 700; }
+  :where(body:has(.we-app)) .we-badge-default { background: var(--we-positive-bg); color: var(--we-positive-fg); }
+  :where(body:has(.we-app)) .we-badge-alert { background: var(--we-alert-bg); color: var(--we-alert-fg); }
+  :where(.we-app) h1, :where(.we-app) h2, :where(.we-app) h3,
+  :where(.we-app) .font-display { font-family: "Bricolage Grotesque", Inter, Arial, sans-serif; }
+  :where(.we-app) .we-page-title {
+    font-family: "Bricolage Grotesque", Inter, Arial, sans-serif;
+    font-size: clamp(30px, 3.5vw, 44px);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+  }
+  :where(.we-app) .we-stat-number {
+    font-family: "Bricolage Grotesque", Inter, Arial, sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+  :where(.we-app) .we-interactive-card { transition: transform 160ms ease, box-shadow 160ms ease; }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    :where(.we-app) .we-interactive-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px rgba(89,25,31,.14);
+    }
+  }
+}
