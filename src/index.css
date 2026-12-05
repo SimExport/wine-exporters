@@ -192,6 +192,7 @@ body:has(.we-app) {
   --cream: 36.667 50.000% 92.941%;
   --cream-foreground: 354.375 56.140% 22.353%;
   --radius: 14px;
+  --we-display-font: "Bricolage Grotesque";
   --we-burgundy: #59191F;
   --we-burgundy-light: #6E252C;
   --we-action: #C8F031;
