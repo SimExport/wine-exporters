@@ -463,3 +463,15 @@ body:has(.we-app, .we-public, .we-loading) {
 .we-public .we-home-stat-grid > :nth-child(2) .we-home-stat { background: #C8F031; border-color: #C8F031; }
 .we-public .we-home-stat-grid > :nth-child(3) .we-home-stat { background: #59191F; border-color: #59191F; color: white; }
 .we-public .we-home-stat-grid > :nth-child(3) .we-home-stat .we-home-stat-number, .we-public .we-home-stat-grid > :nth-child(3) .we-home-stat .we-home-stat-label { color: white; }
+
+/* Explicit typography for CRM cards and sourcing results (including Radix portal). */
+.we-app .we-pipeline-card, .we-sourcing-results { font-family: Inter, Arial, sans-serif; }
+.we-app .we-pipeline-card .font-display, .we-app .we-pipeline-column h3,
+.we-sourcing-results .font-display, .we-sourcing-results h3, .we-sourcing-results h4 {
+  font-family: "Bricolage Grotesque", Inter, Arial, sans-serif;
+}
+.we-sourcing-results { background: #F6EFE4 !important; }
+.we-sourcing-results [role="tablist"] { flex-shrink: 0; }
+.we-app .we-pipeline-column { background: #E9DFD2; }
+.we-app .we-crm-view [data-state="on"] { background: #59191F; color: white; }
+.we-app .we-crm-view [data-state="off"] { background: white; color: #59191F; }
