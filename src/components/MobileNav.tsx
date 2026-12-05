@@ -91,7 +91,7 @@ export function MobileNav() {
           className={cn(
             'flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors',
             active
-              ? 'bg-primary/10 text-primary'
+              ? 'bg-sidebar-primary text-sidebar-primary-foreground'
               : 'text-foreground hover:bg-muted'
           )}
         >
@@ -103,12 +103,12 @@ export function MobileNav() {
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between border-b bg-background px-4 py-3 md:hidden">
-      <BrandLogo className="h-11 w-auto max-w-[220px]" />
+    <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between border-b border-sidebar-border bg-sidebar text-sidebar-foreground px-4 py-3 md:hidden">
+      <BrandLogo variant="whiteTransparent" className="h-11 w-auto max-w-[220px]" />
 
       <Drawer open={open} onOpenChange={setOpen}>
         <DrawerTrigger asChild>
-          <Button variant="ghost" size="icon" aria-label={t('mobileNav.menu')}>
+          <Button variant="ghost" size="icon" className="hover:bg-sidebar-accent hover:text-sidebar-foreground" aria-label={t('mobileNav.menu')}>
             <Menu className="h-6 w-6" />
           </Button>
         </DrawerTrigger>
@@ -143,7 +143,7 @@ export function MobileNav() {
                         className={cn(
                           'flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors',
                           active
-                            ? 'bg-primary/10 text-primary'
+                            ? 'bg-sidebar-primary text-sidebar-primary-foreground'
                             : 'text-foreground hover:bg-muted'
                         )}
                       >
@@ -169,7 +169,7 @@ export function MobileNav() {
                     className={cn(
                       'flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors',
                       active
-                        ? 'bg-primary/10 text-primary'
+                        ? 'bg-sidebar-primary text-sidebar-primary-foreground'
                         : 'text-foreground hover:bg-muted'
                     )}
                   >
