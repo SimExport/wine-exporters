@@ -787,7 +787,7 @@ const Profile = () => {
   return <div className="min-h-screen bg-background">
       <div className="border-b border-border bg-card">
         <div className="max-w-[1100px] mx-auto px-6 py-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <h1 className="we-page-title text-foreground">{t('profile.title')}</h1>
               <p className="text-muted-foreground mt-1">{t('profile.subtitle')}</p>
@@ -817,7 +817,7 @@ const Profile = () => {
 
         {/* Profile Completion Widget */}
         {completionPct < 100 && (
-          <div className="mb-6 rounded-xl border border-border bg-card p-4">
+          <div className="mb-6 rounded-[22px] border border-border bg-card p-5">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
                 <span className="text-sm font-semibold text-foreground">{t('profile.completion.completed', { pct: completionPct })}</span>
@@ -831,11 +831,7 @@ const Profile = () => {
                 className="h-full rounded-full transition-all duration-500"
                 style={{
                   width: `${completionPct}%`,
-                  background: completionPct >= 80
-                    ? 'hsl(var(--primary))'
-                    : completionPct >= 50
-                    ? 'hsl(var(--chart-4))'
-                    : 'hsl(var(--destructive))',
+                  background: completionPct >= 80 ? '#C8F031' : completionPct >= 50 ? '#E9DFD2' : '#FF7A3D',
                 }}
               />
             </div>
