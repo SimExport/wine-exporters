@@ -822,7 +822,7 @@ export default function Pipeline() {
                               <div className="flex items-start justify-between gap-1">
                                 <Link 
                                   to={`/prospects/${prospect.id}`}
-                                  className="font-display font-bold text-[17px] leading-tight text-primary hover:underline block min-w-0 break-words"
+                                  className="font-display font-bold text-[18px] leading-tight text-primary hover:underline block min-w-0 break-words"
                                 >
                                   {prospect.company_name || t('pipeline.noName')}
                                 </Link>
@@ -866,7 +866,7 @@ export default function Pipeline() {
                                     <a
                                       href={`mailto:${prospect.email}`}
                                       onClick={(e) => e.stopPropagation()}
-                                      className="flex items-start gap-2 text-[13px] leading-snug text-muted-foreground hover:text-primary min-w-0"
+                                      className="flex items-start gap-2 text-[14px] leading-relaxed text-muted-foreground hover:text-primary min-w-0"
                                     >
                                       <Mail className="w-4 h-4 mt-0.5 flex-shrink-0 text-primary" />
                                       <span className="min-w-0 [overflow-wrap:anywhere]">{prospect.email}</span>
@@ -876,7 +876,7 @@ export default function Pipeline() {
                                     <a
                                       href={`tel:${prospect.phone}`}
                                       onClick={(e) => e.stopPropagation()}
-                                      className="flex items-start gap-2 text-[13px] leading-snug text-muted-foreground hover:text-primary min-w-0"
+                                      className="flex items-start gap-2 text-[14px] leading-relaxed text-muted-foreground hover:text-primary min-w-0"
                                     >
                                       <Phone className="w-4 h-4 mt-0.5 flex-shrink-0 text-primary" />
                                       <span className="min-w-0 break-words">{prospect.phone}</span>
@@ -949,7 +949,7 @@ export default function Pipeline() {
                               )}
 
                               {visibleFields.has('createdAt') && prospect.created_at && (
-                                <p className="text-[10px] text-muted-foreground mt-1">
+                                <p className="text-[13px] leading-snug text-muted-foreground mt-2">
                                   {format(new Date(prospect.created_at), 'P', { locale: i18n.language?.startsWith('fr') ? fr : enUS })}
                                 </p>
                               )}
@@ -960,7 +960,7 @@ export default function Pipeline() {
                                 {visibleFields.has('inactivity') ? (() => {
                                   const info = getInactivityInfo(prospect.last_activity_at)
                                   return (
-                                    <div className={`flex items-center gap-1.5 text-[11px] font-semibold ${info.isAlert ? 'rounded-lg bg-[#FBE3D4] px-2 py-1.5 text-[#9A2A08]' : 'text-muted-foreground'}`}>
+                                    <div className={`flex items-center gap-1.5 text-[12px] font-semibold ${info.isAlert ? 'rounded-lg bg-[#FBE3D4] px-2 py-1.5 text-[#9A2A08]' : 'text-muted-foreground'}`}>
                                       {info.isAlert ? <AlertTriangle className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
                                       {info.label}
                                     </div>
