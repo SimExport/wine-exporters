@@ -1,3 +1,4 @@
+import { EMAIL_CTA_STYLE, emailFrame } from "../_shared/email-brand.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -53,23 +54,23 @@ Deno.serve(async (req) => {
       });
     }
 
-    const html = `
-      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 560px; margin: 0 auto; color: #1a1a1a;">
+    const html = emailFrame(`
+      <div style="font-family:Inter,Arial,Helvetica,sans-serif; max-width: 560px; margin: 0 auto; color: #2A0D10;">
         <p style="font-size: 16px;">Bonjour ${greeting},</p>
         <p style="font-size: 16px; line-height: 1.5;">
           Votre rapport de campagne <strong>${record.campaign_name}</strong> est disponible sur votre espace WineExporters.
         </p>
         <p style="margin: 32px 0;">
           <a href="https://wine-exporters.com/campaigns"
-             style="display: inline-block; background: #7c1d2e; color: #fff; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: 600;">
+             style="${EMAIL_CTA_STYLE}">
             Consulter mon rapport
           </a>
         </p>
-        <p style="font-size: 13px; color: #6b7280; border-top: 1px solid #e5e7eb; padding-top: 16px;">
-          WineExporters · <a href="https://wine-exporters.com" style="color: #6b7280;">wine-exporters.com</a>
+        <p style="font-size: 13px; color: #6B4A4D; border-top: 1px solid #E8DACA; padding-top: 16px;">
+          WineExporters · <a href="https://wine-exporters.com" style="color: #6B4A4D;">wine-exporters.com</a>
         </p>
       </div>
-    `;
+    `);
 
     const resp = await fetch("https://api.resend.com/emails", {
       method: "POST",
