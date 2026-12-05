@@ -413,16 +413,16 @@ body {
 .we-importer-market { border-radius:20px; background:#59191F; color:white; padding:16px 18px; }
 .we-importer-market .we-button-outline { background:white; color:#59191F; }
 .we-app .we-importer-list { background:transparent; border:0; box-shadow:none; border-radius:20px; }
-.we-importer-list > .bg-\[\#FBF7F1\] { border:1px solid #E8DACA; border-radius:14px; }
+.we-importer-list > .we-importer-selection-bar { border:1px solid #E8DACA; border-radius:14px; }
 .we-importer-table { border-collapse:separate; border-spacing:0 10px; table-layout:fixed; }
 .we-importer-table thead tr { background:transparent; }
 .we-importer-table thead th { color:#6B4A4D; background:transparent; height:36px; font-size:12px; font-weight:700; padding:6px 12px; }
 .we-importer-table .we-importer-select { width:42px; }
 .we-importer-table .we-importer-company { width:29%; }
-.we-importer-table .we-importer-location { width:15%; }
-.we-importer-table .we-importer-contact { width:27%; }
-.we-importer-table .we-importer-website { width:13%; }
-.we-importer-table .we-importer-actions { width:16%; }
+.we-importer-table .we-importer-location { width:14%; }
+.we-importer-table .we-importer-contact { width:26%; }
+.we-importer-table .we-importer-website { width:11%; }
+.we-importer-table .we-importer-actions { width:15%; }
 .we-importer-table .we-importer-row { background:transparent; }
 .we-importer-table .we-importer-row td { background:#FFFFFF; border-top:1px solid #E8DACA; border-bottom:1px solid #E8DACA; padding:16px 12px; vertical-align:middle; }
 .we-importer-table .we-importer-row td:first-child { border-left:1px solid #E8DACA; border-radius:18px 0 0 18px; }
