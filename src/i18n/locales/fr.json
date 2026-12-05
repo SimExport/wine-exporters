@@ -865,6 +865,13 @@
         "cta": "Explorer la base"
       },
       "pipeline": {
+    "metrics": {
+      "title": "Chiffres clés du pipeline",
+      "prospects": "Prospects non archivés",
+      "reminders": "Rappels à traiter",
+      "samples": "Prospects avec échantillons",
+      "hot": "Prospects chauds"
+    },
         "title": "Pipeline export",
         "desc": "Suivez vos relances, échantillons et négociations.",
         "cta": "Voir le pipeline",
