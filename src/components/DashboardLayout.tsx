@@ -44,7 +44,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 
   return (
     <SidebarProvider>
-      <div className="min-h-screen flex w-full bg-background">
+      <div className="we-app min-h-screen flex w-full bg-background">
         <AppSidebar />
         <MobileNav />
         <main className="flex-1 overflow-auto pt-[60px] md:pt-0">
