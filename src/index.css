@@ -194,6 +194,16 @@ body:has(.we-app) {
   --radius: 14px;
   --we-display-font: "Bricolage Grotesque";
   --we-body-font: Inter;
+  --we-wine-50: #FBF7F1;
+  --we-wine-100: #F6EFE4;
+  --we-wine-200: #E8DACA;
+  --we-wine-300: #E7A6B8;
+  --we-wine-400: #B76B74;
+  --we-wine-500: #6E252C;
+  --we-wine-600: #59191F;
+  --we-wine-700: #59191F;
+  --we-wine-800: #431317;
+  --we-wine-900: #2A0D10;
   --we-burgundy: #59191F;
   --we-burgundy-light: #6E252C;
   --we-action: #C8F031;
@@ -222,6 +232,8 @@ body:has(.we-app) {
 }
 @layer components {
   .we-button { @apply rounded-md font-medium; }
+  .we-button-size-default { @apply h-10 px-4 py-2; }
+  :where(body:has(.we-app)) .we-button-size-default { min-height: 44px; height: auto; padding: 13px 18px; }
   .we-button-primary { @apply bg-primary text-primary-foreground hover:bg-primary/90; }
   .we-button-secondary { @apply bg-secondary text-secondary-foreground hover:bg-secondary/80; }
   .we-button-outline { @apply border border-input bg-background hover:bg-accent hover:text-accent-foreground; }
@@ -412,13 +424,13 @@ body:has(.we-app) {
 
 @layer components {
   .we-dialog-overlay { @apply bg-black/80; }
-  .we-dialog-surface { @apply bg-background shadow-lg sm:rounded-lg; }
+  .we-dialog-surface { @apply w-full bg-background shadow-lg sm:rounded-lg; }
   .we-sheet-surface { @apply bg-background shadow-lg; }
   :where(body:has(.we-app)) .we-dialog-overlay { background: rgba(42,13,16,.44); }
   :where(body:has(.we-app)) .we-dialog-surface {
     background: white;
     border-radius: 26px;
-    max-width: min(calc(100vw - 24px), var(--we-modal-max, 32rem));
+    width: calc(100% - 24px);
     box-shadow: 0 12px 40px rgba(89,25,31,.14);
   }
   :where(body:has(.we-app)) .we-sheet-surface { background: #FBF7F1; }
