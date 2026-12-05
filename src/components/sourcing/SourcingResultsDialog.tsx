@@ -3,12 +3,13 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { addSourcingProspects, sourcingSelectionIndices, formatSourcingSummary, buyerContactId, buildSourcingLead, channelsOf, EXPORT_HEADERS, exportRow, hasConfirmedDirectImport, portfolioOf, primaryPerson, reasonOf, safeWebsiteUrl, scoreOf, text, toCsv, toProfileContact, websiteOf, type SourcingContactRow, type SourcingShortlistItem } from '@/lib/sourcing-results';
 import { ImporterProfileSheet } from '@/components/importers/ImporterProfileSheet';
+import { CountryFlag } from '@/components/CountryFlag';
+import { getCountryFlag } from '@/lib/country-flag';
 import { Download, ExternalLink, Mail, Phone, UserPlus, Check, ChevronDown, ChevronLeft, ChevronRight, UsersRound, Loader2, FileText, Eye, User } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import {
@@ -156,15 +157,15 @@ export function SourcingResultsDialog({ open, onOpenChange, summary, resultJson,
   const scoreBadge = (r: ShortlistItem) => {
     const score = scoreOf(r);
     if (score === null) return null;
-    return <Badge variant={score >= 8 ? 'default' : score >= 5 ? 'secondary' : 'outline'}>{score}/10</Badge>;
+    return <span aria-label={`${t('sourcing.results.score')}: ${score}/10`} className={`shrink-0 rounded-[14px] px-3 py-2 font-display text-[22px] leading-none font-extrabold ${score >= 8 ? 'bg-[#EEF9C8] text-[#3E5406]' : score >= 5 ? 'bg-[#FFF1C9] text-[#7A5300]' : 'bg-[#FBE3D4] text-[#9A2A08]'}`}>{score}<span className="text-[13px]">/10</span></span>;
   };
   const actions = (r: ShortlistItem, i: number) => (
-    <div className="flex flex-wrap gap-2">
-      {buyerContactId(r) && <Button size="sm" variant="ghost" onClick={() => setProfileIdx(i)}><Eye className="h-3 w-3 mr-1" />{t('sourcing.results.viewProfile')}</Button>}
+    <div className="mt-auto flex flex-wrap gap-2 border-t border-border pt-3">
+      {buyerContactId(r) && <Button size="sm" variant="outline" onClick={() => setProfileIdx(i)}><Eye className="h-3 w-3 mr-1" />{t('sourcing.results.viewProfile')}</Button>}
       {addedIdx.has(i) ? (
         <Badge variant="secondary" className="gap-1"><Check className="h-3 w-3" />{t('sourcing.results.added')}</Badge>
       ) : (
-        <Button size="sm" variant="outline" disabled={adding || !user} onClick={() => addMultiple([i])}>
+        <Button size="sm" disabled={adding || !user} onClick={() => addMultiple([i])}>
           <UserPlus className="h-3 w-3 mr-1" />{t('sourcing.results.addToCrm')}
         </Button>
       )}
@@ -173,41 +174,51 @@ export function SourcingResultsDialog({ open, onOpenChange, summary, resultJson,
   const contactBlock = (r: ShortlistItem) => {
     const p = primaryPerson(r);
     const email = p?.business_email || text(r.email);
-    const site = safeWebsiteUrl(websiteOf(r));
-    const phone = text(r.phone);
+    const rawSite = websiteOf(r);
+    const site = safeWebsiteUrl(rawSite);
+    const phones = text(r.phone).split(/[,;\n]+/).map(v => v.trim()).filter(Boolean);
+    if (!p?.full_name && !p?.job_title && !email && !phones.length && !site) return null;
     return (
-      <div className="flex min-w-0 flex-col gap-1 text-xs">
-        {p?.full_name && <span className="flex items-center gap-1 font-medium text-foreground"><User className="h-3 w-3 shrink-0" /><span className="truncate">{p.full_name}</span></span>}
-        {p?.job_title && <span className="truncate text-muted-foreground">{p.job_title}</span>}
-        {email && <a href={`mailto:${email}`} className="flex items-center gap-1 text-primary hover:underline"><Mail className="h-3 w-3 shrink-0" /><span className="truncate">{email}</span></a>}
-        <span className="flex items-center gap-3">
-          {phone && <a href={`tel:${phone.replace(/[^+\d]/g, '')}`} aria-label={phone} title={phone} className="text-muted-foreground hover:text-primary"><Phone className="h-3.5 w-3.5" /></a>}
-          {site && <a href={site} target="_blank" rel="noopener noreferrer" aria-label={t('sourcing.results.website')} title={site} className="text-muted-foreground hover:text-primary"><ExternalLink className="h-3.5 w-3.5" /></a>}
-        </span>
+      <div className="grid gap-2 rounded-[14px] bg-[#FBF7F1] p-3 text-[13px] leading-snug min-w-0">
+        {(p?.full_name || p?.job_title) && (
+          <div className="flex items-start gap-2">
+            <User className="h-4 w-4 mt-0.5 shrink-0 text-primary" />
+            <div className="min-w-0 break-words">
+              {p?.full_name && <p className="font-semibold">{p.full_name}</p>}
+              {p?.job_title && <p className="text-muted-foreground">{p.job_title}</p>}
+            </div>
+          </div>
+        )}
+        {email && <a href={`mailto:${email}`} className="flex items-start gap-2 text-primary hover:underline min-w-0"><Mail className="h-4 w-4 mt-0.5 shrink-0" /><span className="min-w-0 [overflow-wrap:anywhere]">{email}</span></a>}
+        {phones.length > 0 && <div className="flex items-start gap-2"><Phone className="h-4 w-4 mt-0.5 shrink-0 text-primary" /><div className="min-w-0 flex flex-col gap-1">{phones.map((phone, index) => <a key={index} href={`tel:${phone.replace(/[^+\d]/g, '')}`} className="break-words hover:text-primary hover:underline">{phone}</a>)}</div></div>}
+        {site && <a href={site} target="_blank" rel="noopener noreferrer" className="flex items-start gap-2 text-primary hover:underline min-w-0"><ExternalLink className="h-4 w-4 mt-0.5 shrink-0" /><span className="min-w-0 [overflow-wrap:anywhere]">{(rawSite || site).replace(/^https?:\/\//i, '').replace(/\/$/, '')}</span></a>}
       </div>
     );
   };
   const companyBlock = (r: ShortlistItem) => (
     <div className="min-w-0">
-      <p className="font-medium text-foreground line-clamp-2">{r.company_name}</p>
-      {(text(r.city) || text(r.company_type)) && <p className="text-xs text-muted-foreground truncate">{[text(r.city), text(r.company_type)].filter(Boolean).join(' · ')}</p>}
+      <h3 className="font-display font-bold text-[19px] leading-tight text-primary break-words">{r.company_name}</h3>
+      <p className="flex items-center flex-wrap gap-1.5 mt-1 text-[13px] text-muted-foreground">
+        <CountryFlag emoji={getCountryFlag(text(r.country) || marketLabel)} />
+        {[text(r.country) || marketLabel, text(r.city), text(r.company_type)].filter(Boolean).join(' · ')}
+      </p>
     </div>
   );
   const tags = (values: string[], extra?: string) => values.length || extra ? (
-    <div className="flex flex-wrap gap-1">
-      {values.map(v => <Badge key={v} variant="outline" className="max-w-[10rem] truncate font-normal">{v}</Badge>)}
-      {extra && <Badge variant="secondary" className="font-normal">{extra}</Badge>}
+    <div className="flex flex-wrap gap-1.5">
+      {values.map(v => <span key={v} className="max-w-full break-words rounded-full bg-[#F6EFE4] px-2.5 py-1 text-[11px] font-semibold text-primary">{v}</span>)}
+      {extra && <span className="max-w-full break-words rounded-full bg-[#EEF9C8] px-2.5 py-1 text-[11px] font-bold text-[#3E5406]">{extra}</span>}
     </div>
-  ) : <span className="text-xs text-muted-foreground">—</span>;
+  ) : null;
   const directLabel = (r: ShortlistItem) => hasConfirmedDirectImport(r) ? t('sourcing.results.directImport') : undefined;
 
   return (
     <Dialog open={open} onOpenChange={value => { if (!busy.current) onOpenChange(value); }}>
-      <DialogContent className="w-[calc(100%-2rem)] max-w-6xl max-h-[90vh] overflow-hidden flex flex-col">
+      <DialogContent className="we-sourcing-results w-[calc(100%-24px)] max-w-[1320px] h-[min(90dvh,1000px)] overflow-hidden flex flex-col p-4 sm:p-6">
         <DialogHeader>
-          <DialogTitle>{t('sourcing.results.title', { market: marketLabel })}</DialogTitle>
+          <DialogTitle className="font-display text-[22px] sm:text-[28px] font-extrabold pr-8 leading-tight">{t('sourcing.results.title', { market: marketLabel })}</DialogTitle>
         </DialogHeader>
-        <Tabs defaultValue="contacts" className="flex-1 overflow-hidden flex flex-col">
+        <Tabs defaultValue="contacts" className="flex-1 min-h-0 min-w-0 overflow-hidden flex flex-col">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <TabsList>
               <TabsTrigger value="contacts">
@@ -224,7 +235,7 @@ export function SourcingResultsDialog({ open, onOpenChange, summary, resultJson,
                 disabled={!shortlist.length}
               >
                 <Download className="h-4 w-4 mr-2" />
-                {t('sourcing.results.exportCsv')}
+                {t('importers.exportCredits.formatXlsx')}
               </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -271,81 +282,26 @@ export function SourcingResultsDialog({ open, onOpenChange, summary, resultJson,
                 </Button>
               </div>
             </div>
-            <div className="flex-1 min-h-0 overflow-auto">
-            <ul className="space-y-3 md:hidden">
-              {visible.map((r, offset) => {
-                const i = page * 10 + offset;
-                return (
-                  <li key={i} className="rounded-lg border bg-card p-3 space-y-3">
-                    <div className="flex items-start gap-3">
-                      <Checkbox className="mt-1" aria-label={t('sourcing.results.selectProspect', { name: r.company_name })} checked={selectedIdx.has(i)} disabled={adding || addedIdx.has(i)} onCheckedChange={checked => toggleSelection(i, checked === true)} />
-                      <div className="flex-1 min-w-0">{companyBlock(r)}</div>
-                      {scoreBadge(r)}
-                    </div>
-                    {reasonOf(r) && <p className="text-sm text-muted-foreground line-clamp-3">{reasonOf(r)}</p>}
-                    {portfolioOf(r).length > 0 && tags(portfolioOf(r))}
-                    {(channelsOf(r).length > 0 || directLabel(r)) && tags(channelsOf(r), directLabel(r))}
-                    {contactBlock(r)}
-                    {actions(r, i)}
-                  </li>
-                );
-              })}
-            </ul>
-            <Table className="hidden md:table min-w-[1500px]">
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="w-10"><span className="sr-only">{t('sourcing.results.selectAll')}</span></TableHead>
-                  <TableHead className="w-[170px]">{t('sourcing.results.col.company')}</TableHead>
-                  <TableHead className="w-[150px]">{t('sourcing.results.col.portfolio')}</TableHead>
-                  <TableHead className="w-[140px]">{t('sourcing.results.col.distribution')}</TableHead>
-                  <TableHead className="w-[150px]">{t('sourcing.results.col.decisionMaker')}</TableHead>
-                  <TableHead className="w-[190px]">{t('sourcing.results.col.email')}</TableHead>
-                  <TableHead className="w-[130px]">{t('sourcing.results.col.phone')}</TableHead>
-                  <TableHead className="w-[160px]">{t('sourcing.results.col.website')}</TableHead>
-                  <TableHead className="w-[80px]">{t('sourcing.results.col.score')}</TableHead>
-                  <TableHead className="min-w-[280px]">{t('sourcing.results.col.justification')}</TableHead>
-                  <TableHead className="w-36">{t('sourcing.results.col.action')}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
+            <div className="flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden pr-1">
+              <ul className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
                 {visible.map((r, offset) => {
                   const i = page * 10 + offset;
-                  const p = primaryPerson(r);
-                  const email = p?.business_email || text(r.email);
-                  const phone = text(r.phone);
-                  const rawSite = websiteOf(r);
-                  const site = safeWebsiteUrl(rawSite);
-                  const dash = <span className="text-xs text-muted-foreground">—</span>;
                   return (
-                  <TableRow key={i} data-state={selectedIdx.has(i) ? 'selected' : undefined} className="align-top">
-                    <TableCell><Checkbox aria-label={t('sourcing.results.selectProspect', { name: r.company_name })} checked={selectedIdx.has(i)} disabled={adding || addedIdx.has(i)} onCheckedChange={checked => toggleSelection(i, checked === true)} /></TableCell>
-                    <TableCell>{companyBlock(r)}</TableCell>
-                    <TableCell>{tags(portfolioOf(r))}</TableCell>
-                    <TableCell>{tags(channelsOf(r), directLabel(r))}</TableCell>
-                    <TableCell className="text-xs">
-                      {p?.full_name || p?.job_title ? (
-                        <div className="space-y-0.5">
-                          {p?.full_name && <p className="font-medium text-foreground">{p.full_name}</p>}
-                          {p?.job_title && <p className="text-muted-foreground">{p.job_title}</p>}
-                        </div>
-                      ) : dash}
-                    </TableCell>
-                    <TableCell className="text-xs">
-                      {email ? <a href={`mailto:${email}`} className="text-primary hover:underline break-all">{email}</a> : dash}
-                    </TableCell>
-                    <TableCell className="text-xs whitespace-nowrap">
-                      {phone ? <a href={`tel:${phone.replace(/[^+\d]/g, '')}`} className="hover:text-primary">{phone}</a> : dash}
-                    </TableCell>
-                    <TableCell className="text-xs">
-                      {site ? <a href={site} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline break-all">{(rawSite || site).replace(/^https?:\/\//i, '').replace(/\/$/, '')}</a> : dash}
-                    </TableCell>
-                    <TableCell>{scoreBadge(r)}</TableCell>
-                    <TableCell className="text-xs text-muted-foreground whitespace-pre-line">{reasonOf(r) || dash}</TableCell>
-                    <TableCell>{actions(r, i)}</TableCell>
-                  </TableRow>
-                ); })}
-              </TableBody>
-            </Table>
+                    <li key={i} className={`flex min-w-0 flex-col gap-3 rounded-[22px] border bg-white p-4 sm:p-5 ${selectedIdx.has(i) ? 'border-[#59191F] ring-1 ring-[#59191F]' : 'border-border'}`}>
+                      <div className="flex items-start gap-3">
+                        <Checkbox className="mt-1 shrink-0" aria-label={t('sourcing.results.selectProspect', { name: r.company_name })} checked={selectedIdx.has(i)} disabled={adding || addedIdx.has(i)} onCheckedChange={checked => toggleSelection(i, checked === true)} />
+                        <div className="flex-1 min-w-0">{companyBlock(r)}</div>
+                        {scoreBadge(r)}
+                      </div>
+                      {portfolioOf(r).length > 0 && <div><p className="mb-1.5 text-[11px] font-bold text-muted-foreground">{t('sourcing.results.col.portfolio')}</p>{tags(portfolioOf(r))}</div>}
+                      {(channelsOf(r).length > 0 || directLabel(r)) && <div><p className="mb-1.5 text-[11px] font-bold text-muted-foreground">{t('sourcing.results.col.distribution')}</p>{tags(channelsOf(r), directLabel(r))}</div>}
+                      {reasonOf(r) && <div className="rounded-[14px] bg-[#F6EFE4] p-3"><p className="mb-1 text-[11px] font-bold text-primary">{t('sourcing.results.col.justification')}</p><p className="text-[13px] leading-relaxed text-foreground whitespace-pre-line break-words">{reasonOf(r)}</p></div>}
+                      {contactBlock(r)}
+                      {actions(r, i)}
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
             <div className="flex items-center justify-between border-t pt-3 mt-3 gap-2">
               <p className="text-xs text-muted-foreground">{t('sourcing.results.page', { current: page + 1, total: pageCount })}</p>
@@ -355,20 +311,20 @@ export function SourcingResultsDialog({ open, onOpenChange, summary, resultJson,
               </div>
             </div>
           </TabsContent>
-          <TabsContent value="summary" className="flex-1 overflow-auto">
-            <section className="px-1 py-3 sm:px-4">
+          <TabsContent value="summary" className="flex-1 min-h-0 overflow-auto">
+            <section className="mx-auto max-w-4xl px-1 py-3 sm:px-6">
               <header className="flex items-start gap-3 border-b pb-5 mb-6">
                 <FileText className="h-6 w-6 text-primary shrink-0 mt-1" />
                 <div>
                   <p className="text-xs font-medium text-muted-foreground mb-1">{t('sourcing.results.summaryTab')}</p>
-                  <h2 className="text-xl font-semibold text-foreground">{t('sourcing.results.summaryTitle', { market: marketLabel })}</h2>
+                  <h2 className="font-display text-[24px] font-bold text-foreground">{t('sourcing.results.summaryTitle', { market: marketLabel })}</h2>
                 </div>
               </header>
               {summary ? <ReactMarkdown remarkPlugins={[remarkGfm]} components={{
-                h1: ({ children }) => <h3 className="text-xl font-semibold text-foreground mt-8 mb-4">{children}</h3>,
+                h1: ({ children }) => <h3 className="font-display text-xl font-bold text-foreground mt-8 mb-4">{children}</h3>,
                 h2: ({ children }) => <h3 className="text-base font-semibold text-primary border-l-2 border-primary pl-3 mt-7 mb-3">{children}</h3>,
                 h3: ({ children }) => <h4 className="text-base font-semibold text-foreground mt-6 mb-3">{children}</h4>,
-                p: ({ children }) => <p className="text-sm leading-7 text-foreground mb-5 break-words">{children}</p>,
+                p: ({ children }) => <p className="text-[15px] leading-7 text-foreground mb-5 break-words">{children}</p>,
                 ul: ({ children }) => <ul className="list-disc pl-5 space-y-2 mb-5 text-sm leading-7">{children}</ul>,
                 ol: ({ children }) => <ol className="list-decimal pl-5 space-y-2 mb-5 text-sm leading-7">{children}</ol>,
                 a: ({ children, href }) => <a href={href} className="text-primary underline break-all" target="_blank" rel="noreferrer">{children}</a>,
