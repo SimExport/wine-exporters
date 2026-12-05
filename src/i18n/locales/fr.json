@@ -1869,8 +1869,8 @@
       "title": "Chiffres clés du pipeline",
       "prospects": "Prospects non archivés",
       "reminders": "Rappels à traiter",
-      "samples": "Prospects avec échantillons envoyés",
-      "orders": "Commandes confirmées"
+      "samples": "Envois d’échantillons renseignés",
+      "orders": "Commandes renseignées"
     },
     "title": "Pipeline",
     "subtitle": "Vue Kanban de vos prospects",
