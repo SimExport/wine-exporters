@@ -2,124 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-ExportVins brand color: #521F30 -> HSL: 345 45% 22%
-*/
-
-@layer base {
-  :root {
-    --opportunity-badge: 354 57% 22%;
-    --opportunity-badge-foreground: 0 0% 100%;
-    --background: 0 0% 100%;
-    --foreground: 345 30% 10%;
-
-    --card: 0 0% 100%;
-    --card-foreground: 345 30% 10%;
-
-    --popover: 0 0% 100%;
-    --popover-foreground: 345 30% 10%;
-
-    --primary: 345 45% 22%;
-    --primary-foreground: 0 0% 98%;
-
-    --secondary: 345 20% 95%;
-    --secondary-foreground: 345 45% 22%;
-
-    --muted: 345 15% 95%;
-    --muted-foreground: 345 15% 45%;
-
-    --accent: 345 30% 90%;
-    --accent-foreground: 345 45% 22%;
-
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-
-    --border: 345 20% 88%;
-    --input: 345 20% 88%;
-    --ring: 345 45% 22%;
-
-    --radius: 0.5rem;
-
-    /* Wine color variants for gradients */
-    --wine-light: 345 45% 35%;
-    --wine-dark: 345 50% 15%;
-
-    --importer-profile-heading: 354 56% 22%;
-    --enriched-badge-bg: 43 74% 88%;
-    --enriched-badge-fg: 354 56% 24%;
-
-    /* Accent doré */
-    --gold: 42 55% 60%;
-    --gold-foreground: 345 50% 15%;
-
-    /* Crème éditoriale #FAF6F0 */
-    --cream: 34 50% 96%;
-    --cream-foreground: 345 45% 22%;
-
-    --sidebar-background: 345 45% 22%;
-    --sidebar-foreground: 0 0% 98%;
-    --sidebar-primary: 0 0% 98%;
-    --sidebar-primary-foreground: 345 45% 22%;
-    --sidebar-accent: 345 40% 28%;
-    --sidebar-accent-foreground: 0 0% 98%;
-    --sidebar-border: 345 40% 28%;
-    --sidebar-ring: 345 45% 35%;
-  }
-
-  .dark {
-    --background: 345 30% 5%;
-    --foreground: 0 0% 98%;
-
-    --card: 345 30% 8%;
-    --card-foreground: 0 0% 98%;
-
-    --popover: 345 30% 8%;
-    --popover-foreground: 0 0% 98%;
-
-    --primary: 345 45% 45%;
-    --primary-foreground: 0 0% 98%;
-
-    --secondary: 345 30% 15%;
-    --secondary-foreground: 0 0% 98%;
-
-    --muted: 345 30% 15%;
-    --muted-foreground: 345 15% 65%;
-
-    --accent: 345 30% 18%;
-    --accent-foreground: 0 0% 98%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-
-    --border: 345 30% 18%;
-    --input: 345 30% 18%;
-    --ring: 345 45% 45%;
-
-    /* Wine color variants for gradients */
-    --wine-light: 345 45% 55%;
-    --wine-dark: 345 50% 35%;
-
-    --importer-profile-heading: 345 45% 65%;
-    --enriched-badge-bg: 43 45% 22%;
-    --enriched-badge-fg: 43 80% 78%;
-    --gold: 42 55% 55%;
-    --gold-foreground: 0 0% 98%;
-
-    --cream: 345 30% 12%;
-    --cream-foreground: 0 0% 98%;
-
-    --sidebar-background: 345 30% 8%;
-    --sidebar-foreground: 0 0% 98%;
-    --sidebar-primary: 345 45% 45%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 345 30% 15%;
-    --sidebar-accent-foreground: 0 0% 98%;
-    --sidebar-border: 345 30% 15%;
-    --sidebar-ring: 345 45% 45%;
-  }
-}
-
 @layer base {
   * {
     @apply border-border;
@@ -153,9 +35,13 @@ ExportVins brand color: #521F30 -> HSL: 345 45% 22%
 }
 
 
-/* WineExporters V2 — workspace, homepage, sign-in and shared loading screen.
+/* WineExporters V2 — global design system.
    Lime is an action/background color, not a text color. */
-body:has(.we-app, .we-public, .we-loading) {
+:root {
+  --opportunity-badge: 354.375 56.140% 22.353%;
+  --opportunity-badge-foreground: 0 0% 100%;
+  --destructive: 9 75% 38%;
+  --destructive-foreground: 0 0% 100%;
   --background: 36.667 50.000% 92.941%;
   --foreground: 353.793 52.727% 10.784%;
   --card: 0.000 0.000% 100.000%;
@@ -224,15 +110,18 @@ body:has(.we-app, .we-public, .we-loading) {
   --we-warm-fg: #7A5300;
   --we-cold-bg: #DDEBFF;
   --we-cold-fg: #1B4A8A;
+}
+body {
   font-family: Inter, Arial, sans-serif;
   font-size: 14px;
   background: hsl(var(--background));
   color: hsl(var(--foreground));
 }
+:where(h1,h2,h3) { font-family: "Bricolage Grotesque", Inter, Arial, sans-serif; }
 @layer components {
   .we-button { @apply rounded-md font-medium; }
   .we-button-size-default { @apply h-10 px-4 py-2; }
-  :where(body:has(.we-app, .we-public, .we-loading)) .we-button-size-default { min-height: 44px; height: auto; padding: 13px 18px; }
+  :where(body) .we-button-size-default { min-height: 44px; height: auto; padding: 13px 18px; }
   .we-button-primary { @apply bg-primary text-primary-foreground hover:bg-primary/90; }
   .we-button-secondary { @apply bg-secondary text-secondary-foreground hover:bg-secondary/80; }
   .we-button-outline { @apply border border-input bg-background hover:bg-accent hover:text-accent-foreground; }
@@ -243,45 +132,45 @@ body:has(.we-app, .we-public, .we-loading) {
   .we-badge-default { @apply bg-primary text-primary-foreground hover:bg-primary/80; }
   .we-badge-alert { @apply bg-destructive text-destructive-foreground hover:bg-destructive/80; }
 
-  :where(body:has(.we-app, .we-public, .we-loading)) .we-button-primary {
+  :where(body) .we-button-primary {
     background: var(--we-action);
     color: hsl(var(--foreground));
     font-weight: 700;
     border-radius: 14px;
     box-shadow: 0 3px 0 var(--we-action-shadow);
   }
-  :where(body:has(.we-app, .we-public, .we-loading)) .we-button-primary:hover { background: #BFE32E; }
-  :where(body:has(.we-app, .we-public, .we-loading)) .we-button-primary:active { box-shadow: 0 1px 0 var(--we-action-shadow); }
-  :where(body:has(.we-app, .we-public, .we-loading)) .we-button-secondary {
+  :where(body) .we-button-primary:hover { background: #BFE32E; }
+  :where(body) .we-button-primary:active { box-shadow: 0 1px 0 var(--we-action-shadow); }
+  :where(body) .we-button-secondary {
     background: var(--we-burgundy);
     color: white;
     font-weight: 700;
     border-radius: 12px;
   }
-  :where(body:has(.we-app, .we-public, .we-loading)) .we-button-secondary:hover { background: var(--we-burgundy-light); }
-  :where(body:has(.we-app, .we-public, .we-loading)) .we-button-outline {
+  :where(body) .we-button-secondary:hover { background: var(--we-burgundy-light); }
+  :where(body) .we-button-outline {
     background: white;
     color: var(--we-burgundy);
     font-weight: 600;
     border-radius: 12px;
   }
-  :where(body:has(.we-app, .we-public, .we-loading)) .we-button-outline:hover { background: var(--we-field); }
-  :where(body:has(.we-app, .we-public, .we-loading)) .we-card {
+  :where(body) .we-button-outline:hover { background: var(--we-field); }
+  :where(body) .we-card {
     border-radius: 22px;
     box-shadow: none;
   }
-  :where(body:has(.we-app, .we-public, .we-loading)) .we-card-title {
+  :where(body) .we-card-title {
     font-family: "Bricolage Grotesque", Inter, Arial, sans-serif;
     font-weight: 700;
     font-size: 18px;
     line-height: 1.25;
   }
-  :where(body:has(.we-app, .we-public, .we-loading)) .we-input { background: var(--we-field); }
-  :where(body:has(.we-app, .we-public, .we-loading)) .we-badge { font-size: 11px; font-weight: 700; }
-  :where(body:has(.we-app, .we-public, .we-loading)) .we-badge-default { background: var(--we-positive-bg); color: var(--we-positive-fg); }
-  :where(body:has(.we-app, .we-public, .we-loading)) .we-badge-alert { background: var(--we-alert-bg); color: var(--we-alert-fg); }
-  :where(body:has(.we-app, .we-public, .we-loading)) .we-badge-default:hover { background: var(--we-positive-bg); }
-  :where(body:has(.we-app, .we-public, .we-loading)) .we-badge-alert:hover { background: var(--we-alert-bg); }
+  :where(body) .we-input { background: var(--we-field); }
+  :where(body) .we-badge { font-size: 11px; font-weight: 700; }
+  :where(body) .we-badge-default { background: var(--we-positive-bg); color: var(--we-positive-fg); }
+  :where(body) .we-badge-alert { background: var(--we-alert-bg); color: var(--we-alert-fg); }
+  :where(body) .we-badge-default:hover { background: var(--we-positive-bg); }
+  :where(body) .we-badge-alert:hover { background: var(--we-alert-bg); }
   :where(.we-app) h1, :where(.we-app) h2, :where(.we-app) h3,
   :where(.we-app) .font-display { font-family: "Bricolage Grotesque", Inter, Arial, sans-serif; }
   :where(.we-app) .we-page-title {
@@ -337,20 +226,20 @@ body:has(.we-app, .we-public, .we-loading) {
     padding: 16px;
     margin-bottom: 16px;
   }
-  :where(body:has(.we-app, .we-public, .we-loading)) .we-tabs-list {
+  :where(body) .we-tabs-list {
     border: 1px solid hsl(var(--border));
     border-radius: 999px;
     background: white;
     gap: 4px;
     padding: 4px;
   }
-  :where(body:has(.we-app, .we-public, .we-loading)) .we-tabs-trigger {
+  :where(body) .we-tabs-trigger {
     border-radius: 999px;
     font-weight: 600;
     box-shadow: none;
     transition: transform 160ms ease, background-color 160ms ease;
   }
-  :where(body:has(.we-app, .we-public, .we-loading)) .we-tabs-trigger[data-state=active] {
+  :where(body) .we-tabs-trigger[data-state=active] {
     background: var(--we-burgundy);
     color: white;
     box-shadow: none;
@@ -372,14 +261,14 @@ body:has(.we-app, .we-public, .we-loading) {
     color: var(--we-burgundy);
     border-color: hsl(var(--border));
   }
-  :where(body:has(.we-app, .we-public, .we-loading)) .we-table-head {
+  :where(body) .we-table-head {
     background: var(--we-field);
     font-size: 11px;
     font-weight: 700;
     letter-spacing: .025em;
     color: hsl(var(--muted-foreground));
   }
-  :where(body:has(.we-app, .we-public, .we-loading)) .we-table-cell { padding-block: 13px; }
+  :where(body) .we-table-cell { padding-block: 13px; }
   :where(.we-app) .we-pipeline-column {
     border: 1px solid hsl(var(--border));
     border-radius: 22px;
@@ -408,7 +297,7 @@ body:has(.we-app, .we-public, .we-loading) {
   }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     :where(.we-app) .we-filter-chip:hover,
-    :where(body:has(.we-app, .we-public, .we-loading)) .we-tabs-trigger:hover { transform: scale(1.04); }
+    :where(body) .we-tabs-trigger:hover { transform: scale(1.04); }
     :where(.we-app) .we-pipeline-card:hover {
       transform: translateY(-3px) rotate(-.4deg);
       box-shadow: 0 10px 24px rgba(89,25,31,.14);
@@ -425,23 +314,23 @@ body:has(.we-app, .we-public, .we-loading) {
   .we-dialog-overlay { @apply bg-black/80; }
   .we-dialog-surface { @apply w-full bg-background shadow-lg sm:rounded-lg; }
   .we-sheet-surface { @apply bg-background shadow-lg; }
-  :where(body:has(.we-app, .we-public, .we-loading)) .we-dialog-overlay { background: rgba(42,13,16,.44); }
-  :where(body:has(.we-app, .we-public, .we-loading)) .we-dialog-surface {
+  :where(body) .we-dialog-overlay { background: rgba(42,13,16,.44); }
+  :where(body) .we-dialog-surface {
     background: white;
     border-radius: 26px;
     width: calc(100% - 24px);
     box-shadow: 0 12px 40px rgba(89,25,31,.14);
   }
-  :where(body:has(.we-app, .we-public, .we-loading)) .we-sheet-surface { background: #FBF7F1; }
-  :where(body:has(.we-app, .we-public, .we-loading)) .we-dialog-title {
+  :where(body) .we-sheet-surface { background: #FBF7F1; }
+  :where(body) .we-dialog-title {
     font-family: "Bricolage Grotesque", Inter, Arial, sans-serif;
     font-size: 22px;
     font-weight: 700;
     line-height: 1.2;
   }
   .we-progress-indicator { @apply bg-primary; }
-  :where(body:has(.we-app, .we-public, .we-loading)) .we-progress-indicator { background: var(--we-action); }
-  :where(body:has(.we-app, .we-public, .we-loading)) .importer-profile-panel .font-display { font-family: "Bricolage Grotesque", Inter, Arial, sans-serif; }
+  :where(body) .we-progress-indicator { background: var(--we-action); }
+  :where(body) .importer-profile-panel .font-display { font-family: "Bricolage Grotesque", Inter, Arial, sans-serif; }
 }
 
 /* Explicit navigation contrast: Radix Slot and legacy link rules must not override it. */
@@ -475,3 +364,15 @@ body:has(.we-app, .we-public, .we-loading) {
 .we-app .we-pipeline-column { background: #E9DFD2; }
 .we-app .we-crm-view [data-state="on"] { background: #59191F; color: white; }
 .we-app .we-crm-view [data-state="off"] { background: white; color: #59191F; }
+
+/* Shared public headers and readable notifications. */
+.we-public-header { background: #59191F; color: white; border-color: #6E252C; }
+.we-public-header a:not(.we-button-primary), .we-public-header .we-button:not(.we-button-primary) { color: white; }
+.we-public-header .we-button:not(.we-button-primary):hover { background: #6E252C; color: white; }
+.we-public-footer { background: #59191F; color: white; border-color: #6E252C; }
+.we-public-footer a:hover { color: white; text-decoration: underline; }
+.we-toast { font-family: Inter, Arial, sans-serif; }
+.we-toast:not(.destructive) { background: white; color: #2A0D10; border-left: 4px solid #59191F; }
+.we-toast.destructive { background: #FBE3D4; color: #9A2A08; border-color: #FF7A3D; }
+.we-toast.destructive [toast-close] { color: #9A2A08; }
+.we-toast [toast-close] { opacity: .8; }
