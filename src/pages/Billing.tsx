@@ -138,9 +138,9 @@ const Billing = () => {
   const getStatusBadge = (status: 'active' | 'inactive' | 'past_due') => {
     switch (status) {
       case 'active':
-        return <Badge className="bg-green-100 text-green-800 border-green-200 hover:bg-green-100">{t('billing.status.active')}</Badge>;
+        return <Badge className="bg-[#EEF9C8] text-[#3E5406] border-transparent hover:bg-[#EEF9C8]">{t('billing.status.active')}</Badge>;
       case 'past_due':
-        return <Badge className="bg-orange-100 text-orange-800 border-orange-200 hover:bg-orange-100">{t('billing.status.pastDue')}</Badge>;
+        return <Badge className="bg-[#FBE3D4] text-[#9A2A08] border-transparent hover:bg-[#FBE3D4]">{t('billing.status.pastDue')}</Badge>;
       default:
         return <Badge variant="outline">{t('billing.status.inactive')}</Badge>;
     }
@@ -158,7 +158,7 @@ const Billing = () => {
     <div className="p-6 max-w-6xl mx-auto space-y-8">
       {/* En-tête de page */}
       <div>
-        <h1 className="text-3xl font-bold text-foreground">{t('billing.title')}</h1>
+        <h1 className="we-page-title text-foreground">{t('billing.title')}</h1>
         <p className="text-muted-foreground mt-2">
           {t('billing.subtitle')}
         </p>
