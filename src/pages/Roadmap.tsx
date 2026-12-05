@@ -74,11 +74,11 @@ const Roadmap = () => {
     <div className="p-4 sm:p-8 lg:p-10 space-y-8">
       <SEO title={t("seo.roadmap.title")} description={t("seo.roadmap.description")} path="/roadmap" />
       <header>
-        <h1 className="text-3xl lg:text-4xl font-bold text-foreground">{t("roadmap.title")}</h1>
+        <h1 className="we-page-title text-foreground">{t("roadmap.title")}</h1>
         <p className="text-muted-foreground mt-3 text-lg">{t("roadmap.subtitle")}</p>
       </header>
 
-      <section aria-labelledby="roadmap-available" className="rounded-xl border bg-card p-5 lg:p-8 space-y-5">
+      <section aria-labelledby="roadmap-available" className="rounded-[24px] border bg-card p-5 lg:p-8 space-y-5">
         <div>
           <h2 id="roadmap-available" className="flex items-center gap-3 text-xl lg:text-2xl font-bold">
             <Check className="h-6 w-6 text-primary shrink-0" aria-hidden="true" />
@@ -96,7 +96,7 @@ const Roadmap = () => {
         </ul>
       </section>
 
-      <section aria-labelledby="roadmap-continuous" className="rounded-xl border bg-card p-5 lg:p-8 space-y-5">
+      <section aria-labelledby="roadmap-continuous" className="rounded-[24px] border bg-card p-5 lg:p-8 space-y-5">
         <div>
           <h2 id="roadmap-continuous" className="flex items-center gap-3 text-xl lg:text-2xl font-bold">
             <RefreshCw className="h-6 w-6 text-primary shrink-0" aria-hidden="true" />
