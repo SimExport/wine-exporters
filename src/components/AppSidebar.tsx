@@ -1,5 +1,7 @@
 import { LayoutDashboard, Mail, User, Database, Target, Settings, CreditCard, LogOut, Shield, Kanban, Zap, Rocket, Bell, Megaphone, Users, CheckCheck, Trash2, HelpCircle, UserPlus, FileSearch, UsersRound, Sparkles, BookOpen, HeartPulse } from "lucide-react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useRole } from '@/hooks/useRole';
 import { useSubscription } from '@/hooks/useSubscription';
@@ -57,6 +59,18 @@ export function AppSidebar() {
   const navigate = useNavigate();
   const location = useLocation();
   const currentPath = location.pathname;
+  // Read-only balance display. No credit reset or consumption from the sidebar.
+  const creditBalance = useQuery({
+    queryKey: ['sidebar-credit-balance', user?.id],
+    enabled: !!user?.id && hasPaidAccess && !subscriptionLoading,
+    queryFn: async () => {
+      const { data, error } = await supabase.from('user_credits').select('campaign_credits, search_credits, export_credits').eq('user_id', user!.id).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+    refetchOnWindowFocus: true,
+    refetchInterval: 60_000,
+  });
   const isActive = (path: string) => currentPath === path;
   const getNavCls = ({
     isActive
@@ -87,21 +101,30 @@ export function AppSidebar() {
       </SidebarHeader>
 
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel>{t('nav.navigation')}</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {navigationItems.map(item => <SidebarMenuItem key={item.key}>
-                  <SidebarMenuButton asChild className="min-h-9">
-                    <NavLink to={item.url} end className={getNavCls}>
-                      <item.icon className="h-4 w-4" />
-                      <span>{t(`nav.${item.key}`)}</span>
-                    </NavLink>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>)}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        {[
+          { label: 'nav.navigation', keys: ['dashboard', 'profile'] },
+          { label: 'nav.prospecting', keys: ['importers', 'campaigns', 'sourcing', 'opportunities'] },
+          { label: 'nav.followUp', keys: ['crm'] },
+          { label: 'nav.support', keys: ['roadmap', 'resources', 'help'] },
+        ].map(group => (
+          <SidebarGroup key={group.label}>
+            <SidebarGroupLabel>{t(group.label)}</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {navigationItems.filter(item => group.keys.includes(item.key)).map(item => (
+                  <SidebarMenuItem key={item.key}>
+                    <SidebarMenuButton asChild className="min-h-9">
+                      <NavLink to={item.url} end={item.key === 'dashboard'} className={({ isActive }) => getNavCls({ isActive: isActive || (item.key === 'crm' && currentPath.startsWith('/prospects/')) })} data-crm-active={item.key === 'crm' && currentPath.startsWith('/prospects/') ? 'true' : undefined}>
+                        <item.icon className="h-4 w-4" />
+                        <span>{t(`nav.${item.key}`)}</span>
+                      </NavLink>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
 
         {isAdmin && <SidebarGroup>
             <SidebarGroupLabel>{t('nav.administration')}</SidebarGroupLabel>
@@ -194,6 +217,21 @@ export function AppSidebar() {
       </SidebarContent>
 
       <SidebarFooter className="border-t border-sidebar-border">
+        {hasPaidAccess && !subscriptionLoading && (
+          <NavLink to="/billing" className="mx-2 rounded-[14px] bg-[#6E252C] p-3 text-white group-data-[collapsible=icon]:hidden">
+            <p className="mb-2 text-[11px] font-bold text-white">{t('nav.creditBalance')}</p>
+            {[
+              { label: 'nav.campaigns', value: creditBalance.data?.campaign_credits },
+              { label: 'nav.searchCredits', value: creditBalance.data?.search_credits },
+              { label: 'nav.exportCredits', value: creditBalance.data?.export_credits },
+            ].map(item => (
+              <div key={item.label} className="flex items-center justify-between gap-2 py-1 text-[11px]">
+                <span>{t(item.label)}</span>
+                <span className="rounded-full bg-[#C8F031] px-2 py-0.5 font-bold tabular-nums text-[#2A0D10]">{item.value ?? '—'}</span>
+              </div>
+            ))}
+          </NavLink>
+        )}
         {/* Language switcher */}
         <div className="px-3 pt-2 group-data-[collapsible=icon]:hidden">
           <LanguageSwitcher variant="sidebar" />
@@ -207,7 +245,7 @@ export function AppSidebar() {
                 <Bell className="h-4 w-4 shrink-0" />
                 <span className="text-xs font-medium group-data-[collapsible=icon]:hidden">{t('sidebar.notifications')}</span>
                 {unreadCount > 0 && (
-                  <span className="absolute left-7 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-[10px] font-bold text-destructive-foreground">
+                  <span className="absolute left-0 top-0 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-[10px] font-bold text-destructive-foreground">
                     {unreadCount > 9 ? '9+' : unreadCount}
                   </span>
                 )}
@@ -247,7 +285,7 @@ export function AppSidebar() {
                           onClick={() => { markAllRead(); navigate(notif.link); }}
                           className={`flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-muted/50 transition-colors border-b last:border-b-0 ${!notif.read ? 'bg-primary/5' : ''}`}
                         >
-                          <div className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${notif.type === 'new_lead' ? 'bg-emerald-100 text-emerald-700' : 'bg-blue-100 text-blue-700'}`}>
+                          <div className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${notif.type === 'new_lead' ? 'bg-[#EEF9C8] text-[#3E5406]' : 'bg-[#DDEBFF] text-[#1B4A8A]'}`}>
                             <Icon className="h-3.5 w-3.5" />
                           </div>
                           <div className="min-w-0 flex-1">
