@@ -37,9 +37,9 @@ export const CampaignStatusBanner = ({
 
   if (status === 'scheduled' && scheduledLabel) {
     return (
-      <Alert className="mb-6 border-blue-200 bg-blue-50">
-        <CheckCircle className="h-4 w-4 text-blue-600" />
-        <AlertDescription className="text-blue-800">
+      <Alert className="mb-5 rounded-[20px] border-[#E8DACA] bg-[#EEF9C8]">
+        <CheckCircle className="h-4 w-4 text-[#3E5406]" />
+        <AlertDescription className="text-[#3E5406]">
           <div className="font-medium mb-2">{t('campaigns.banner.scheduledTitle')}</div>
           <p className="text-sm">{t('campaigns.scheduledFor', { date: scheduledLabel })}</p>
         </AlertDescription>
@@ -49,7 +49,7 @@ export const CampaignStatusBanner = ({
 
   if (status === 'send_review') {
     return (
-      <Alert className="mb-6">
+      <Alert className="mb-5 rounded-[20px]">
         <Clock className="h-4 w-4" />
         <AlertDescription>
           <div className="font-medium mb-2">{t('campaigns.banner.sendReviewTitle')}</div>
@@ -61,9 +61,9 @@ export const CampaignStatusBanner = ({
 
   if (status === 'pending_validation') {
     return (
-      <Alert className="mb-6 border-yellow-200 bg-yellow-50">
-        <Clock className="h-4 w-4 text-yellow-600" />
-        <AlertDescription className="text-yellow-800">
+      <Alert className="mb-5 rounded-[20px] border-[#E8DACA] bg-[#FFF1C9]">
+        <Clock className="h-4 w-4 text-[#7A5300]" />
+        <AlertDescription className="text-[#7A5300]">
           <div className="font-medium mb-2">{t('campaigns.banner.pendingTitle')}</div>
           <p className="text-sm">{t('campaigns.banner.pendingMessage')}</p>
         </AlertDescription>
@@ -73,9 +73,9 @@ export const CampaignStatusBanner = ({
 
   if (status === 'approved' && isWithinSevenDays() && prospectCount === 0) {
     return (
-      <Alert className="mb-6 border-blue-200 bg-blue-50">
-        <CheckCircle className="h-4 w-4 text-blue-600" />
-        <AlertDescription className="text-blue-800">
+      <Alert className="mb-5 rounded-[20px] border-[#E8DACA] bg-[#EEF9C8]">
+        <CheckCircle className="h-4 w-4 text-[#3E5406]" />
+        <AlertDescription className="text-[#3E5406]">
           <div className="font-medium mb-2">{t('campaigns.banner.approvedTitle')}</div>
           <p className="text-sm">
             {t('campaigns.banner.approvedMessage')}
@@ -90,9 +90,9 @@ export const CampaignStatusBanner = ({
 
   if (status === 'sending') {
     return (
-      <Alert className="mb-6 border-green-200 bg-green-50">
-        <Rocket className="h-4 w-4 text-green-600" />
-        <AlertDescription className="text-green-800">
+      <Alert className="mb-5 rounded-[20px] border-[#E8DACA] bg-[#EEF9C8]">
+        <Rocket className="h-4 w-4 text-[#3E5406]" />
+        <AlertDescription className="text-[#3E5406]">
           <div className="font-medium mb-2">{t('campaigns.banner.sendingTitle')}</div>
           <p className="text-sm">{t('campaigns.banner.sendingMessage', { count: prospectCount })}</p>
         </AlertDescription>
@@ -102,9 +102,9 @@ export const CampaignStatusBanner = ({
 
   if (status === 'failed') {
     return (
-      <Alert className="mb-6 border-red-200 bg-red-50">
-        <AlertCircle className="h-4 w-4 text-red-600" />
-        <AlertDescription className="text-red-800">
+      <Alert className="mb-5 rounded-[20px] border-[#E8DACA] bg-[#FBE3D4]">
+        <AlertCircle className="h-4 w-4 text-[#9A2A08]" />
+        <AlertDescription className="text-[#9A2A08]">
           <div className="font-medium mb-2">{t('campaigns.banner.failedTitle')}</div>
           <p className="text-sm">{t('campaigns.banner.failedMessage')}</p>
         </AlertDescription>
