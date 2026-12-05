@@ -143,8 +143,8 @@ const Campaigns = () => {
     ? campaigns
     : campaigns.filter(c => shown(c) === statusFilter);
 
-      return <div className="container mx-auto p-6 space-y-6">
-          <div className="flex justify-between items-center">
+      return <div className="we-page-shell space-y-6">
+          <div className="we-page-header">
             <div>
               <h1 className="we-page-title">{t('campaigns.list.title')}</h1>
               <p className="text-muted-foreground mt-1">
@@ -180,14 +180,12 @@ const Campaigns = () => {
                         <button
                           key={f.key}
                           onClick={() => setStatusFilter(f.key)}
-                          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-all border ${
-                            isActive
-                              ? 'border-primary ring-1 ring-primary shadow-sm ' + f.color
-                              : 'border-border ' + f.color + ' opacity-70 hover:opacity-100'
-                          }`}
+                          data-active={isActive}
+                          aria-pressed={isActive}
+                          className="we-filter-chip inline-flex items-center gap-1.5 border"
                         >
                           {f.label}
-                          <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${isActive ? 'bg-background/60' : 'bg-background/40'}`}>
+                          <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${isActive ? 'bg-white/15' : 'bg-muted'}`}>
                             {count}
                           </span>
                         </button>
