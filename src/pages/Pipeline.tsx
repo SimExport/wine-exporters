@@ -26,6 +26,7 @@ import { StagesManagerDialog, type PipelineStage } from '@/components/pipeline/S
 import { Settings2 } from 'lucide-react'
 import { DEFAULT_STAGE_COLORS, getStageColor } from '@/components/pipeline/stage-colors'
 import { getCountryFlag } from '@/lib/country-flag'
+import { CountryFlag } from '@/components/CountryFlag'
 
 interface Prospect {
   id: string
@@ -856,7 +857,7 @@ export default function Pipeline() {
                                   <span className="flex items-center gap-1">
                                     <MapPin className="w-3 h-3" />
                                     {getCountryFlag(prospect.country) && (
-                                      <span aria-hidden>{getCountryFlag(prospect.country)}</span>
+                                      <CountryFlag emoji={getCountryFlag(prospect.country)} />
                                     )}
                                     {prospect.country}
                                   </span>
