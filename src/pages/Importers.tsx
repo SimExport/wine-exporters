@@ -470,7 +470,7 @@ const Importers = () => {
 
   // Show loading state while checking subscription
   if (subscriptionLoading) {
-    return <div className="container mx-auto max-w-7xl px-4 py-6">
+    return <div className="we-page-shell">
         <div className="flex items-center justify-center h-64">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
         </div>
@@ -479,7 +479,7 @@ const Importers = () => {
 
   return <div className="container mx-auto max-w-7xl px-4 py-6">
       {/* Header */}
-      <div className="mb-6 flex items-start justify-between">
+      <div className="we-page-header">
         <div>
           <h1 className="we-page-title text-foreground">{t('importers.title')}</h1>
           <p className="text-muted-foreground mt-2">
@@ -540,7 +540,7 @@ const Importers = () => {
       </div>
 
       {/* Compact market picker + search first */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="we-filter-panel flex flex-col gap-3 sm:flex-row sm:items-center">
         <ImporterCountryPicker value={selectedCountry} onChange={setSelectedCountry} />
         <div className="relative w-full max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -622,7 +622,7 @@ const Importers = () => {
       )}
 
       {/* Main Content */}
-      <Card>
+      <Card className="overflow-hidden">
         {!selectedCountry ? <div className="p-12 text-center text-muted-foreground">
             {t('importers.table.selectMarketHint')}
           </div> : loading ? <div className="p-12 text-center">
