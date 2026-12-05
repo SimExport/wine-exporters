@@ -1,3 +1,4 @@
+import { BrandLoading } from '@/components/BrandLoading';
 import { fetchMySendSlots, displayCampaignStatus, formatParisSlotLong, type SlotMap } from '@/lib/producer-campaign-status';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -125,9 +126,7 @@ const Campaigns = () => {
   };
 
   if (listLoading) {
-    return <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-      </div>;
+    return <BrandLoading compact />;
   }
 
   const STATUS_FILTERS = [
