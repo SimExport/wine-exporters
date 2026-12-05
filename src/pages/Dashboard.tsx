@@ -180,10 +180,10 @@ const Dashboard = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7">
         {/* Greeting */}
-        <h1 className="text-3xl font-bold text-foreground mb-6">
-          {t('dashboardPage.hub.hello')}, <span className="text-primary">{firstName}</span> 👋
+        <h1 className="we-page-title text-foreground mb-6">
+          {t('dashboardPage.hub.hello')}, <span className="text-primary">{firstName}</span>
         </h1>
 
         {/* Profile incomplete banner */}
@@ -211,11 +211,11 @@ const Dashboard = () => {
         <EnrichmentActivityCard />
 
         {/* 2x2 action cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
           {cards.map((c) => {
             const Icon = c.icon;
             return (
-              <div key={c.key} className="rounded-xl border border-border bg-card p-5 hover:shadow-md transition-shadow flex flex-col">
+              <div key={c.key} className="we-interactive-card rounded-[22px] border border-border bg-card p-5 flex flex-col">
                 <div className="flex items-start justify-between mb-4">
                   <div className="bg-secondary/60 rounded-lg p-2.5">
                     <Icon className="h-5 w-5 text-primary" />
@@ -224,7 +224,7 @@ const Dashboard = () => {
                     {c.badge}
                   </Badge>
                 </div>
-                <h3 className="font-semibold text-foreground mb-1">{c.title}</h3>
+                <h3 className="text-lg font-bold text-foreground mb-1">{c.title}</h3>
                 <p className="text-sm text-muted-foreground mb-4 flex-1">{c.desc}</p>
                 <Link to={c.to} className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:gap-2 transition-all">
                   <ArrowRight className="h-4 w-4" />
@@ -238,7 +238,7 @@ const Dashboard = () => {
         <QualifiedProspects prospects={qualified} campaignNames={campaignNames} />
 
         {/* Pipeline strip */}
-        <div className="rounded-xl border border-border bg-card p-5 mb-8 hover:shadow-md transition-shadow">
+        <div className="we-interactive-card rounded-[22px] border border-border bg-card p-5 mb-6">
           <div className="flex items-start justify-between mb-4">
             <div className="bg-secondary/60 rounded-lg p-2.5">
               <Sparkles className="h-5 w-5 text-primary" />
@@ -247,7 +247,7 @@ const Dashboard = () => {
               {errors.opportunities ? unavailable : t('dashboardPage.hub.opportunities.available', { count: opportunitiesCount })}
             </Badge>
           </div>
-          <h3 className="font-semibold text-foreground mb-1">{t('dashboardPage.hub.opportunities.title')}</h3>
+          <h3 className="text-lg font-bold text-foreground mb-1">{t('dashboardPage.hub.opportunities.title')}</h3>
           <p className="text-sm text-muted-foreground mb-4">{t('dashboardPage.hub.opportunities.desc')}</p>
           <Link to="/opportunites" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:gap-2 transition-all">
             <ArrowRight className="h-4 w-4" />
@@ -255,7 +255,7 @@ const Dashboard = () => {
           </Link>
         </div>
 
-        <div className="rounded-xl border border-border bg-card p-5">
+        <div className="rounded-[22px] border border-border bg-card p-5">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-semibold text-foreground">{t('dashboardPage.hub.pipelineStrip.title')}</h3>
             <Link to="/pipeline" className="inline-flex items-center gap-1 text-sm font-medium text-primary">
@@ -271,7 +271,7 @@ const Dashboard = () => {
             ].map((col) => (
               <div key={col.label} className="rounded-lg bg-secondary/40 p-4">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">{col.label}</p>
-                <p className="text-3xl font-bold text-foreground leading-none">{errors.pipeline ? '—' : col.value}</p>
+                <p className="we-stat-number text-foreground">{errors.pipeline ? '—' : col.value}</p>
                 <p className="text-xs text-muted-foreground mt-1">{col.sub}</p>
               </div>
             ))}
