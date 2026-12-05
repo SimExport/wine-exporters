@@ -431,8 +431,8 @@ export default function Prospects() {
   }
 
   return (
-    <div className="container mx-auto py-8 px-4">
-      <div className="space-y-6">
+    <div className="we-page-shell">
+      <div className="space-y-5">
         {/* Header */}
         <div>
           <h1 className="we-page-title">{t('prospects.title')}</h1>
