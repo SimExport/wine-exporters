@@ -292,3 +292,110 @@ body:has(.we-app) {
     }
   }
 }
+
+
+/* Workspace refinements — shared surfaces, dense lists, and navigation. */
+@layer components {
+  :where(.we-app) .we-page-shell {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding: 28px 32px;
+  }
+  :where(.we-app) .we-page-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+  :where(.we-app) .we-page-header > div:first-child { min-width: 0; }
+  :where(.we-app) .we-filter-panel {
+    border: 1px solid hsl(var(--border));
+    border-radius: 22px;
+    background: hsl(var(--card));
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  :where(body:has(.we-app)) .we-tabs-list {
+    border: 1px solid hsl(var(--border));
+    border-radius: 999px;
+    background: white;
+    gap: 4px;
+    padding: 4px;
+  }
+  :where(body:has(.we-app)) .we-tabs-trigger {
+    border-radius: 999px;
+    font-weight: 600;
+    box-shadow: none;
+    transition: transform 160ms ease, background-color 160ms ease;
+  }
+  :where(body:has(.we-app)) .we-tabs-trigger[data-state=active] {
+    background: var(--we-burgundy);
+    color: white;
+  }
+  :where(.we-app) .we-filter-chip {
+    border-radius: 999px;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: transform 160ms ease, background-color 160ms ease;
+  }
+  :where(.we-app) .we-filter-chip[data-active=true] {
+    background: var(--we-burgundy);
+    color: white;
+    border-color: var(--we-burgundy);
+  }
+  :where(.we-app) .we-filter-chip[data-active=false] {
+    background: white;
+    color: var(--we-burgundy);
+    border-color: hsl(var(--border));
+  }
+  :where(body:has(.we-app)) .we-table-head {
+    background: var(--we-field);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .025em;
+    color: hsl(var(--muted-foreground));
+  }
+  :where(body:has(.we-app)) .we-table-cell { padding-block: 13px; }
+  :where(.we-app) .we-pipeline-column {
+    border: 1px solid hsl(var(--border));
+    border-radius: 22px;
+    background: #EDE3D7;
+  }
+  :where(.we-app) .we-pipeline-card {
+    border-radius: 16px;
+    transition: transform 160ms ease, box-shadow 160ms ease;
+  }
+  :where(.we-app) .we-credit-panel {
+    background: var(--we-burgundy);
+    color: white;
+    border-color: var(--we-burgundy);
+  }
+  :where(.we-app) .we-credit-panel .text-muted-foreground { color: #F6EFE4; }
+  :where(.we-app) .we-credit-number {
+    font-family: "Bricolage Grotesque", Inter, Arial, sans-serif;
+    font-size: 34px;
+    font-weight: 800;
+    line-height: 1.1;
+    color: #2A0D10;
+    background: var(--we-action);
+    padding: 8px 14px;
+    border-radius: 14px;
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    :where(.we-app) .we-filter-chip:hover,
+    :where(body:has(.we-app)) .we-tabs-trigger:hover { transform: scale(1.04); }
+    :where(.we-app) .we-pipeline-card:hover {
+      transform: translateY(-3px) rotate(-.4deg);
+      box-shadow: 0 10px 24px rgba(89,25,31,.14);
+    }
+  }
+  @media (max-width: 767px) {
+    :where(.we-app) .we-page-shell { padding: 20px 16px; }
+    :where(.we-app) .we-page-header { gap: 12px; }
+    :where(.we-app) .we-page-header > div:first-child { width: 100%; }
+  }
+}
