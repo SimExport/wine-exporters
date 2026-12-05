@@ -1,4 +1,4 @@
-import { LayoutDashboard, Mail, User, Database, Target, Settings, CreditCard, LogOut, Shield, Kanban, Zap, Rocket, Bell, Megaphone, Users, CheckCheck, Trash2, HelpCircle, UserPlus, FileSearch, UsersRound, Sparkles, BookOpen, HeartPulse } from "lucide-react";
+import { LayoutDashboard, Mail, User, Database, Target, Settings, CreditCard, LogOut, Shield, Kanban, Zap, Rocket, Bell, BellRing, Megaphone, Users, CheckCheck, Trash2, HelpCircle, UserPlus, FileSearch, UsersRound, Sparkles, BookOpen, HeartPulse } from "lucide-react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -254,23 +254,23 @@ export function AppSidebar() {
 
             const panel = (
               <div className="flex min-h-0 flex-1 flex-col">
-                <div className="flex items-center justify-between border-b px-4 py-3 shrink-0">
-                  <span className="text-sm font-semibold">{t('sidebar.notifications')}</span>
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#6E252C] bg-[#59191F] px-5 py-5 text-white shrink-0">
+                  <div className="flex items-center gap-2"><Bell className="h-5 w-5" /><span className="font-display text-[22px] font-bold">{t('sidebar.notifications')}</span>{unreadCount > 0 && <span className="rounded-full bg-[#C8F031] px-2.5 py-1 text-[13px] font-bold text-[#2A0D10]">{unreadCount}</span>}</div>
                   <div className="flex gap-1">
                     {unreadCount > 0 && (
-                      <button onClick={markAllRead} className="flex items-center gap-1 rounded px-2 py-1 text-xs text-muted-foreground hover:bg-muted transition-colors">
-                        <CheckCheck className="h-3 w-3" />
+                      <button onClick={markAllRead} className="flex items-center gap-1.5 rounded-[10px] px-2.5 py-2 text-[12px] font-semibold text-white hover:bg-[#6E252C] transition-colors">
+                        <CheckCheck className="h-4 w-4" />
                         {t('sidebar.markAllRead')}
                       </button>
                     )}
                     {notifications.length > 0 && (
-                      <button onClick={clearAll} className="flex items-center gap-1 rounded px-2 py-1 text-xs text-muted-foreground hover:bg-muted transition-colors">
-                        <Trash2 className="h-3 w-3" />
+                      <button onClick={clearAll} aria-label={t('sidebar.clearNotifications')} title={t('sidebar.clearNotifications')} className="flex items-center gap-1.5 rounded-[10px] px-2.5 py-2 text-[12px] font-semibold text-white hover:bg-[#6E252C] transition-colors">
+                        <Trash2 className="h-4 w-4" />
                       </button>
                     )}
                   </div>
                 </div>
-                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+                <div className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain bg-[#F6EFE4] p-3">
                   {notifications.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-8 text-center">
                       <Bell className="h-8 w-8 text-muted-foreground/40 mb-2" />
@@ -278,24 +278,24 @@ export function AppSidebar() {
                     </div>
                   ) : (
                     notifications.map(notif => {
-                      const Icon = notif.type === 'new_lead' ? Users : Megaphone;
+                      const Icon = notif.type === 'reminder_due' ? BellRing : notif.type === 'new_lead' ? Users : Megaphone;
                       return (
                         <button
                           key={notif.id}
                           onClick={() => { markAllRead(); navigate(notif.link); }}
-                          className={`flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-muted/50 transition-colors border-b last:border-b-0 ${!notif.read ? 'bg-primary/5' : ''}`}
+                          className={`flex w-full items-start gap-3 rounded-[16px] border bg-white p-4 text-left transition-colors hover:border-primary/40 ${!notif.read ? 'border-[#E8DACA] border-l-4 border-l-[#59191F]' : 'border-border'}`}
                         >
-                          <div className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${notif.type === 'new_lead' ? 'bg-[#EEF9C8] text-[#3E5406]' : 'bg-[#DDEBFF] text-[#1B4A8A]'}`}>
-                            <Icon className="h-3.5 w-3.5" />
+                          <div className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] ${notif.type === 'reminder_due' ? 'bg-[#FBE3D4] text-[#9A2A08]' : notif.type === 'new_lead' ? 'bg-[#EEF9C8] text-[#3E5406]' : 'bg-[#DDEBFF] text-[#1B4A8A]'}`}>
+                            <Icon className="h-5 w-5" />
                           </div>
                           <div className="min-w-0 flex-1">
-                            <p className="text-xs font-semibold text-foreground leading-tight">{notif.title}</p>
-                            <p className="mt-0.5 text-xs text-muted-foreground leading-snug">{notif.description}</p>
-                            <p className="mt-1 text-[10px] text-muted-foreground/70">
+                            <p className="font-display text-[17px] font-bold text-primary leading-tight">{notif.title.replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, '')}</p>
+                            <p className="mt-1.5 break-words text-[14px] text-foreground leading-relaxed">{notif.description}</p>
+                            <p className="mt-2 text-[12px] font-medium text-muted-foreground">
                               {formatRelative(notif.created_at)}
                             </p>
                           </div>
-                          {!notif.read && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary" />}
+                          {!notif.read && <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-primary" />}
                         </button>
                       );
                     })
@@ -308,7 +308,7 @@ export function AppSidebar() {
               return (
                 <Drawer>
                   <DrawerTrigger asChild>{trigger}</DrawerTrigger>
-                  <DrawerContent className="max-h-[85vh]">
+                  <DrawerContent className="max-h-[85vh] overflow-hidden">
                     <div className="flex max-h-[calc(85vh-1.5rem)] flex-col overflow-hidden">{panel}</div>
                   </DrawerContent>
                 </Drawer>
@@ -319,11 +319,11 @@ export function AppSidebar() {
               <Popover>
                 <PopoverTrigger asChild>{trigger}</PopoverTrigger>
                 <PopoverContent
-                  side="top"
-                  align="start"
+                  side="right"
+                  align="end"
                   sideOffset={8}
                   collisionPadding={12}
-                  className="w-[min(20rem,calc(100vw-2rem))] p-0 max-h-[min(70vh,32rem)] overflow-hidden flex flex-col"
+                  className="w-[min(480px,calc(100vw-24px))] p-0 max-h-[min(80dvh,640px)] rounded-[24px] overflow-hidden flex flex-col shadow-[0_12px_40px_rgba(89,25,31,.18)]"
                 >
                   {panel}
                 </PopoverContent>
