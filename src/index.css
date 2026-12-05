@@ -376,3 +376,6 @@ body {
 .we-toast.destructive { background: #FBE3D4; color: #9A2A08; border-color: #FF7A3D; }
 .we-toast.destructive [toast-close] { color: #9A2A08; }
 .we-toast [toast-close] { opacity: .8; }
+
+.we-app [data-sidebar="menu-button"][data-crm-active="true"] { background: #C8F031; color: #2A0D10; font-weight: 700; }
+.we-app [data-sidebar="menu-button"][data-crm-active="true"]:hover { background: #BFE32E; color: #2A0D10; }
