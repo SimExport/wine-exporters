@@ -173,7 +173,7 @@ const Dashboard = () => {
 
   const badgeClass = (v: 'success' | 'info' | 'muted') =>
     v === 'success'
-      ? 'bg-primary text-primary-foreground border-transparent'
+      ? 'bg-[#EEF9C8] text-[#3E5406] border-transparent'
       : v === 'info'
       ? 'bg-secondary text-primary border-border'
       : 'bg-muted text-muted-foreground border-transparent';
@@ -220,7 +220,7 @@ const Dashboard = () => {
                   <div className="bg-secondary/60 rounded-lg p-2.5">
                     <Icon className="h-5 w-5 text-primary" />
                   </div>
-                  <Badge className={`${badgeClass(c.badgeVariant)} hover:${badgeClass(c.badgeVariant)} font-medium`} variant="outline">
+                  <Badge className={`${badgeClass(c.badgeVariant)} font-medium`} variant="outline">
                     {c.badge}
                   </Badge>
                 </div>
