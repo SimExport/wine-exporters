@@ -1,3 +1,4 @@
+import { BrandLoading } from '@/components/BrandLoading';
 import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
@@ -780,9 +781,7 @@ const Profile = () => {
   const missingFields = completionFields.filter(f => !f.done);
 
   if (initialLoading) {
-    return <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-      </div>;
+    return <BrandLoading compact />;
   }
   return <div className="min-h-screen bg-background">
       <div className="border-b border-border bg-card">
