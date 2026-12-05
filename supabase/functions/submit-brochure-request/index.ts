@@ -63,7 +63,7 @@ function buildHtml(firstName: string, locale: string) {
         <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;">
           <tr><td align="center" bgcolor="#59191F" style="background-color:#59191F;padding:24px 28px;border-radius:20px;">
             ${EMAIL_LOGO}
-            <div style="font-size:12px;color:#F6EFE4;letter-spacing:0.06em;">by ExportVins</div>
+
           </td></tr>
           <tr><td style="background-color:#ffffff;border:1px solid #E8DACA;border-radius:14px;padding:36px 32px;">
             <h1 style="margin:0 0 20px 0;font-family:'Bricolage Grotesque',Arial,Helvetica,sans-serif;font-size:24px;font-weight:600;color:#59191F;">${title}</h1>
@@ -83,7 +83,7 @@ function buildHtml(firstName: string, locale: string) {
             </p>
             <p style="margin:20px 0 0 0;font-size:15px;line-height:1.6;">
               <strong style="color:#59191F;">Simon Lemonnier</strong><br />
-              <span style="color:#6B4A4D;font-size:13px;">WineExporters by ExportVins</span>
+              <span style="color:#6B4A4D;font-size:13px;">WineExporters</span>
             </p>
           </td></tr>
           <tr><td align="center" style="padding-top:20px;">
