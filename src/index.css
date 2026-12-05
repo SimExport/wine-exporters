@@ -300,7 +300,8 @@ body:has(.we-app) {
 /* Workspace refinements — shared surfaces, dense lists, and navigation. */
 @layer components {
   .we-tabs-list { @apply rounded-md bg-muted p-1; }
-  .we-tabs-trigger { @apply rounded-sm font-medium data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm; }
+  .we-tabs-trigger { @apply rounded-sm font-medium; }
+  .we-tabs-trigger[data-state=active] { @apply bg-background text-foreground shadow-sm; }
   .we-table-head { @apply font-medium text-muted-foreground; }
   .we-table-cell { @apply p-4; }
   :where(.we-app) .we-page-shell {
