@@ -26,7 +26,7 @@ try {
         await page.waitForFunction(() => {
           const root = document.querySelector('#root');
           return root && root.innerText.trim().length > 20 && !root.querySelector('.we-loading');
-        }, { timeout: 15000 });
+        }, undefined, { timeout: 15000 });
         await page.evaluate(() => Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 4000))]));
         const result = await page.evaluate(() => ({
           overflow: document.documentElement.scrollWidth - innerWidth,
