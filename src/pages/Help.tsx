@@ -34,7 +34,7 @@ const Help = () => {
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
             <HelpCircle className="h-5 w-5 text-primary" />
           </div>
-          <h1 className="text-4xl font-bold text-foreground">{t("help.title")}</h1>
+          <h1 className="we-page-title text-foreground">{t("help.title")}</h1>
         </div>
         <p className="text-muted-foreground text-lg">
           {t("help.subtitle")}
@@ -125,15 +125,15 @@ const Help = () => {
       {/* Contact */}
       <section>
         <div className="flex items-center gap-2 mb-6">
-          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-emerald-100 dark:bg-emerald-900/30">
-            <Mail className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[#EEF9C8]">
+            <Mail className="h-4 w-4 text-[#3E5406]" />
           </div>
           <h2 className="text-xl font-semibold text-foreground">{t("help.contactHeading")}</h2>
         </div>
         <Card className="border-emerald-200/50 dark:border-emerald-800/30 bg-emerald-50/40 dark:bg-emerald-900/10">
           <CardContent className="p-6 flex flex-col sm:flex-row items-start sm:items-center gap-5">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-100 dark:bg-emerald-900/30">
-              <Mail className="h-6 w-6 text-emerald-600 dark:text-emerald-400" />
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#EEF9C8]">
+              <Mail className="h-6 w-6 text-[#3E5406]" />
             </div>
             <div className="flex-1">
               <h3 className="font-semibold text-foreground">{t("help.contactTitle")}</h3>
@@ -142,7 +142,7 @@ const Help = () => {
                 dangerouslySetInnerHTML={{ __html: t("help.contactBody") }}
               />
             </div>
-            <Button asChild className="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white">
+            <Button asChild className="shrink-0">
               <a href="mailto:support@exportvins.com">
                 <Mail className="mr-2 h-4 w-4" />
                 {t("help.contactCTA")}
