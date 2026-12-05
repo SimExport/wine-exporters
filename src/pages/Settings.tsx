@@ -1,3 +1,4 @@
+import { BrandLoading } from '@/components/BrandLoading';
 import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
@@ -228,11 +229,7 @@ const Settings = () => {
     }
   };
   if (loading) {
-    return <div className="container mx-auto p-6">
-        <div className="flex items-center justify-center">
-          <Loader2 className="h-6 w-6 animate-spin" />
-        </div>
-      </div>;
+    return <BrandLoading compact />;
   }
   if (!settings) {
     return <div className="container mx-auto p-6">
