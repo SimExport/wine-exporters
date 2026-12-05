@@ -865,13 +865,6 @@
         "cta": "Explore database"
       },
       "pipeline": {
-    "metrics": {
-      "title": "Pipeline overview",
-      "prospects": "Non-archived prospects",
-      "reminders": "Reminders due",
-      "samples": "Prospects with samples",
-      "hot": "Hot prospects"
-    },
         "title": "Export pipeline",
         "desc": "Track your follow-ups, samples and negotiations.",
         "cta": "View pipeline",
@@ -1861,6 +1854,13 @@
     }
   },
   "pipeline": {
+    "metrics": {
+      "title": "Pipeline overview",
+      "prospects": "Non-archived prospects",
+      "reminders": "Reminders due",
+      "samples": "Prospects with samples sent",
+      "orders": "Confirmed orders"
+    },
     "title": "Pipeline",
     "subtitle": "Kanban view of your prospects",
     "listView": "List view",
