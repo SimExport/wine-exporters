@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Grape, Search, Send, Store, Kanban, ArrowRight, AlertCircle, Sparkles } from 'lucide-react';
+import { Grape, Search, Send, Store, Kanban, ArrowRight, AlertCircle, Sparkles, BellRing } from 'lucide-react';
 import { useCredits } from '@/hooks/useCredits';
 import { GettingStartedCard } from '@/components/dashboard/GettingStartedCard';
 import { PriorityActions } from '@/components/dashboard/PriorityActions';
@@ -180,11 +180,36 @@ const Dashboard = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7">
+      <main className="we-page-shell">
         {/* Greeting */}
         <h1 className="we-page-title text-foreground mb-6">
           {t('dashboardPage.hub.hello')}, <span className="text-primary">{firstName}</span>
         </h1>
+
+        {/* Existing live data, presented as three prominent action panels. */}
+        <section className="grid grid-cols-1 gap-4 mb-6 lg:grid-cols-3">
+          <Link to="/pipeline" className={`we-interactive-card flex min-w-0 flex-col gap-2 rounded-[24px] p-5 ${priorityActions?.length ? 'bg-[#FF7A3D] text-[#2A0D10]' : 'bg-white border border-border text-foreground'}`}>
+            <BellRing className="h-5 w-5" />
+            <span className="we-stat-number">{priorityActions === null ? '—' : priorityActions.length}</span>
+            <h2 className="text-xl font-bold">{t('dashboardPage.priority.title')}</h2>
+            <p className="text-sm leading-snug">{priorityActions === null ? t('dashboardPage.priority.unavailable') : priorityActions.length === 0 ? t('dashboardPage.priority.empty') : t('dashboardPage.hub.pipeline.desc')}</p>
+            <span className="mt-auto inline-flex items-center gap-1 pt-2 text-sm font-bold">{t('dashboardPage.priority.openCrm')} <ArrowRight className="h-4 w-4" /></span>
+          </Link>
+          <Link to="/opportunites" className="we-interactive-card flex min-w-0 flex-col gap-2 rounded-[24px] bg-[#C8F031] p-5 text-[#2A0D10]">
+            <Sparkles className="h-5 w-5" />
+            <span className="we-stat-number">{errors.opportunities ? '—' : opportunitiesCount}</span>
+            <h2 className="text-xl font-bold">{t('dashboardPage.hub.opportunities.title')}</h2>
+            <p className="text-sm leading-snug">{errors.opportunities ? t('dashboardPage.hub.loadError') : t('dashboardPage.hub.opportunities.desc')}</p>
+            <span className="mt-auto inline-flex items-center gap-1 pt-2 text-sm font-bold">{t('dashboardPage.hub.opportunities.cta')} <ArrowRight className="h-4 w-4" /></span>
+          </Link>
+          <Link to={cards[1].to} className="we-interactive-card flex min-w-0 flex-col gap-2 rounded-[24px] bg-[#59191F] p-5 text-white">
+            <Send className="h-5 w-5" />
+            <h2 className="font-display text-[26px] font-bold leading-tight">{cards[1].badge}</h2>
+            <p className="font-semibold">{cards[1].title}</p>
+            <p className="text-sm leading-snug text-[#F6EFE4]">{cards[1].desc}</p>
+            <span className="mt-auto inline-flex items-center gap-1 pt-2 text-sm font-bold">{cards[1].cta} <ArrowRight className="h-4 w-4" /></span>
+          </Link>
+        </section>
 
         {/* Profile incomplete banner */}
         {isProfileIncomplete && (
@@ -204,9 +229,10 @@ const Dashboard = () => {
           </div>
         )}
 
-        <GettingStartedCard done={{ profile: profileError ? null : !isProfileIncomplete, ...steps }} />
-
-        <PriorityActions actions={priorityActions} profileIncomplete={isProfileIncomplete} />
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] items-start">
+          <PriorityActions actions={priorityActions} profileIncomplete={isProfileIncomplete} />
+          <GettingStartedCard done={{ profile: profileError ? null : !isProfileIncomplete, ...steps }} />
+        </div>
 
         <EnrichmentActivityCard />
 
@@ -238,23 +264,6 @@ const Dashboard = () => {
         <QualifiedProspects prospects={qualified} campaignNames={campaignNames} />
 
         {/* Pipeline strip */}
-        <div className="we-interactive-card rounded-[22px] border border-border bg-card p-5 mb-6">
-          <div className="flex items-start justify-between mb-4">
-            <div className="bg-secondary/60 rounded-lg p-2.5">
-              <Sparkles className="h-5 w-5 text-primary" />
-            </div>
-            <Badge className="bg-secondary text-primary border-border hover:bg-secondary font-medium" variant="outline">
-              {errors.opportunities ? unavailable : t('dashboardPage.hub.opportunities.available', { count: opportunitiesCount })}
-            </Badge>
-          </div>
-          <h3 className="text-lg font-bold text-foreground mb-1">{t('dashboardPage.hub.opportunities.title')}</h3>
-          <p className="text-sm text-muted-foreground mb-4">{t('dashboardPage.hub.opportunities.desc')}</p>
-          <Link to="/opportunites" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:gap-2 transition-all">
-            <ArrowRight className="h-4 w-4" />
-            {t('dashboardPage.hub.opportunities.cta')}
-          </Link>
-        </div>
-
         <div className="rounded-[22px] border border-border bg-card p-5">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-semibold text-foreground">{t('dashboardPage.hub.pipelineStrip.title')}</h3>
@@ -269,7 +278,7 @@ const Dashboard = () => {
               { label: t('dashboardPage.hub.pipelineStrip.negotiation'), sub: t('dashboardPage.hub.pipelineStrip.negotiationSub'), value: pipeline.negotiation },
               { label: t('dashboardPage.hub.pipelineStrip.won'), sub: t('dashboardPage.hub.pipelineStrip.wonSub'), value: pipeline.won },
             ].map((col) => (
-              <div key={col.label} className="rounded-lg bg-secondary/40 p-4">
+              <div key={col.label} className="rounded-2xl bg-secondary p-4">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">{col.label}</p>
                 <p className="we-stat-number text-foreground">{errors.pipeline ? '—' : col.value}</p>
                 <p className="text-xs text-muted-foreground mt-1">{col.sub}</p>
