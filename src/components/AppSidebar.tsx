@@ -1,4 +1,4 @@
-import { User, Database, Target, Settings, CreditCard, LogOut, Shield, Kanban, Zap, Rocket, Bell, Megaphone, Users, CheckCheck, Trash2, HelpCircle, UserPlus, FileSearch, UsersRound, Sparkles, BookOpen, HeartPulse } from "lucide-react";
+import { LayoutDashboard, Mail, User, Database, Target, Settings, CreditCard, LogOut, Shield, Kanban, Zap, Rocket, Bell, Megaphone, Users, CheckCheck, Trash2, HelpCircle, UserPlus, FileSearch, UsersRound, Sparkles, BookOpen, HeartPulse } from "lucide-react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from '@/hooks/useAuth';
 import { useRole } from '@/hooks/useRole';
@@ -17,10 +17,10 @@ import { BrandLogo } from '@/components/BrandLogo';
 import { useOpenBlockingIncidents } from '@/hooks/useOpenBlockingIncidents';
 
 const navigationItems = [
-  { key: "dashboard", url: "/dashboard", icon: Target },
+  { key: "dashboard", url: "/dashboard", icon: LayoutDashboard },
   { key: "profile", url: "/profile", icon: User },
   { key: "importers", url: "/importers", icon: Database },
-  { key: "campaigns", url: "/campaigns", icon: Target },
+  { key: "campaigns", url: "/campaigns", icon: Mail },
   { key: "sourcing", url: "/recherches", icon: FileSearch },
   { key: "opportunities", url: "/opportunites", icon: Sparkles },
   { key: "crm", url: "/pipeline", icon: Kanban },
@@ -92,7 +92,7 @@ export function AppSidebar() {
           <SidebarGroupContent>
             <SidebarMenu>
               {navigationItems.map(item => <SidebarMenuItem key={item.key}>
-                  <SidebarMenuButton asChild>
+                  <SidebarMenuButton asChild className="min-h-9">
                     <NavLink to={item.url} end className={getNavCls}>
                       <item.icon className="h-4 w-4" />
                       <span>{t(`nav.${item.key}`)}</span>
