@@ -633,7 +633,7 @@ const Importers = () => {
           </div> : <>
             {/* Selection banner */}
             {hasPaidAccess && (
-              <div className="bg-[#FBF7F1] border-b px-4 py-2.5 text-[13px] font-medium flex items-center justify-start gap-2 flex-wrap">
+              <div className="we-importer-selection-bar bg-[#FBF7F1] border-b px-4 py-2.5 text-[13px] font-medium flex items-center justify-start gap-2 flex-wrap">
                 {effectiveSelectionCount > 0 && <span>{t('importerProfile.selectedCount', {count: effectiveSelectionCount})}</span>}
                 <Button variant="link" size="sm" disabled={selecting || exporting || cap === 0} onClick={selectFirstContacts}>
                   {selecting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
