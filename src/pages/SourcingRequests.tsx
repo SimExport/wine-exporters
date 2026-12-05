@@ -251,7 +251,7 @@ export default function SourcingRequests() {
     <div className="container mx-auto max-w-5xl px-4 py-6">
       <div className="mb-6 flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-foreground">{t('sourcing.title')}</h1>
+          <h1 className="we-page-title text-foreground">{t('sourcing.title')}</h1>
           <p className="text-muted-foreground mt-2">{t('sourcing.subtitle')}</p>
         </div>
 
