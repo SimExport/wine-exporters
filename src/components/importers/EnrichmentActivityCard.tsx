@@ -54,8 +54,8 @@ export function EnrichmentActivityCard({ variant = 'card', onSelectCountry }: Pr
   const chips = summary.shown.map(r => {
     const c = findCountry(r.country);
     const label = c ? (lang === 'en' ? c.englishName : c.name) : r.country;
-    const content = <><CountryFlag emoji={getCountryFlag(r.country)} /><span className="font-semibold">+{r.enriched_count}</span><span>{label}</span></>;
-    const cls = 'inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/15 px-3 py-1 text-sm text-primary';
+    const content = <><CountryFlag emoji={getCountryFlag(r.country)} /><span className="font-display text-[16px] font-extrabold">+{r.enriched_count}</span><span>{label}</span></>;
+    const cls = 'inline-flex items-center gap-1.5 rounded-[12px] border border-border bg-[#FBF7F1] px-3 py-2 text-[14px] text-primary';
     return onSelectCountry && c
       ? <button key={r.country} type="button" onClick={() => onSelectCountry(c.code)} className={`${cls} hover:bg-accent/30 transition-colors`}>{content}</button>
       : <span key={r.country} className={cls}>{content}</span>;
@@ -64,10 +64,10 @@ export function EnrichmentActivityCard({ variant = 'card', onSelectCountry }: Pr
   return (
     <div className={`rounded-[22px] border border-border bg-card ${variant === 'card' ? 'p-5 mb-6' : 'p-4 mb-6'}`}>
       <div className="flex flex-wrap items-center gap-3 mb-3">
-        <div className="bg-accent/20 rounded-lg p-2"><Sparkles className="h-4 w-4 text-primary" /></div>
+        <div className="bg-[#EEF9C8] rounded-[14px] p-3"><Sparkles className="h-5 w-5 text-[#3E5406]" /></div>
         <div className="flex-1 min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{tx.title}</p>
-          <p className="font-semibold text-foreground">{headline}</p>
+          <p className="text-[13px] font-semibold text-muted-foreground">{tx.title}</p>
+          <p className="font-display text-[20px] font-bold leading-tight text-primary">{headline}</p>
         </div>
         {variant === 'card' && (
           <Link to="/importers" className="inline-flex items-center gap-1 text-sm font-medium text-primary">
@@ -78,7 +78,7 @@ export function EnrichmentActivityCard({ variant = 'card', onSelectCountry }: Pr
       <div className="flex flex-wrap gap-2">
         {chips}
         {summary.otherCountries > 0 && (
-          <span className="inline-flex items-center rounded-full bg-muted px-3 py-1 text-sm text-muted-foreground">
+          <span className="inline-flex items-center rounded-[12px] bg-muted px-3 py-2 text-[13px] font-medium text-muted-foreground">
             {tx.others.replace('{{n}}', String(summary.otherCountries))}
           </span>
         )}
