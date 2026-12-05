@@ -10,6 +10,7 @@ import { Search, Send, Store, Kanban, ArrowRight, AlertCircle, Sparkles, BellRin
 import { useCredits } from '@/hooks/useCredits';
 import { GettingStartedCard } from '@/components/dashboard/GettingStartedCard';
 import { PriorityActions } from '@/components/dashboard/PriorityActions';
+import { WeeklyImporterRecommendations } from '@/components/dashboard/WeeklyImporterRecommendations';
 import { QualifiedProspects } from '@/components/dashboard/QualifiedProspects';
 import { getPriorityActions, pickQualifiedProspects, type ActionLead, type InterestedContact, type PriorityAction } from '@/lib/dashboard-actions';
 import { EnrichmentActivityCard } from '@/components/importers/EnrichmentActivityCard';
@@ -226,9 +227,11 @@ const Dashboard = () => {
         )}
 
         <div className={`grid grid-cols-1 gap-4 items-start ${!profileError && !isProfileIncomplete && Object.values(steps).every(step => step === true) ? "" : "xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"}`}>
-          <PriorityActions actions={priorityActions} profileIncomplete={isProfileIncomplete} />
+          <PriorityActions actions={priorityActions} />
           <GettingStartedCard done={{ profile: profileError ? null : !isProfileIncomplete, ...steps }} />
         </div>
+
+        <WeeklyImporterRecommendations profileIncomplete={isProfileIncomplete} />
 
         <EnrichmentActivityCard />
 
@@ -246,8 +249,8 @@ const Dashboard = () => {
                     {c.badge}
                   </Badge>
                 </div>
-                <h3 className="text-lg font-bold text-foreground mb-1">{c.title}</h3>
-                <p className="text-sm text-muted-foreground mb-4 flex-1">{c.desc}</p>
+                <h3 className="font-display text-[20px] font-bold text-primary mb-2">{c.title}</h3>
+                <p className="text-[15px] leading-relaxed text-muted-foreground mb-4 flex-1">{c.desc}</p>
                 <Link to={c.to} className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:gap-2 transition-all">
                   <ArrowRight className="h-4 w-4" />
                   {c.cta}
@@ -262,22 +265,22 @@ const Dashboard = () => {
         {/* Pipeline strip */}
         <div className="rounded-[22px] border border-border bg-card p-5">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold text-foreground">{t('dashboardPage.hub.pipelineStrip.title')}</h3>
+            <h3 className="font-display text-[22px] font-bold text-foreground">{t('dashboardPage.hub.pipelineStrip.title')}</h3>
             <Link to="/pipeline" className="inline-flex items-center gap-1 text-sm font-medium text-primary">
               {t('dashboardPage.hub.pipelineStrip.viewAll')} <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             {[
-              { label: t('dashboardPage.hub.pipelineStrip.newProspects'), sub: t('dashboardPage.hub.pipelineStrip.newProspectsSub'), value: pipeline.newProspects },
-              { label: t('dashboardPage.hub.pipelineStrip.samples'), sub: t('dashboardPage.hub.pipelineStrip.samplesSub'), value: pipeline.samples },
-              { label: t('dashboardPage.hub.pipelineStrip.negotiation'), sub: t('dashboardPage.hub.pipelineStrip.negotiationSub'), value: pipeline.negotiation },
-              { label: t('dashboardPage.hub.pipelineStrip.won'), sub: t('dashboardPage.hub.pipelineStrip.wonSub'), value: pipeline.won },
+              { label: t('dashboardPage.hub.pipelineStrip.newProspects'), sub: t('dashboardPage.hub.pipelineStrip.newProspectsSub'), value: pipeline.newProspects, tone: 'bg-[#FBF7F1] text-[#2A0D10] border border-border' },
+              { label: t('dashboardPage.hub.pipelineStrip.samples'), sub: t('dashboardPage.hub.pipelineStrip.samplesSub'), value: pipeline.samples, tone: 'bg-[#8FD3C1] text-[#2A0D10]' },
+              { label: t('dashboardPage.hub.pipelineStrip.negotiation'), sub: t('dashboardPage.hub.pipelineStrip.negotiationSub'), value: pipeline.negotiation, tone: 'bg-[#E7A6B8] text-[#2A0D10]' },
+              { label: t('dashboardPage.hub.pipelineStrip.won'), sub: t('dashboardPage.hub.pipelineStrip.wonSub'), value: pipeline.won, tone: 'bg-[#59191F] text-white' },
             ].map((col) => (
-              <div key={col.label} className="rounded-2xl bg-secondary p-4">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">{col.label}</p>
-                <p className="we-stat-number text-foreground">{errors.pipeline ? '—' : col.value}</p>
-                <p className="text-xs text-muted-foreground mt-1">{col.sub}</p>
+              <div key={col.label} className={`rounded-[18px] p-4 min-w-0 ${col.tone}`}>
+                <p className="text-[13px] font-bold mb-2">{col.label}</p>
+                <p className="we-stat-number">{errors.pipeline ? '—' : col.value}</p>
+                <p className="text-[13px] leading-snug mt-2">{col.sub}</p>
               </div>
             ))}
           </div>
