@@ -110,7 +110,7 @@ const handler = async (req: Request): Promise<Response> => {
         <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 20px; overflow: hidden;">
           <div style="background-color: #59191F; padding: 24px 32px; text-align: center;">
             ${EMAIL_LOGO}
-            <div style="color: #F6EFE4; font-size: 12px; margin-top: 4px;">by ExportVins</div>
+
           </div>
           <div style="padding: 32px;">
             <h1 style="color: #59191F;  margin: 0 0 16px;font-family:'Bricolage Grotesque',Arial,Helvetica,sans-serif;font-size:26px;line-height:1.3;font-weight:800;">${t.h1}</h1>
