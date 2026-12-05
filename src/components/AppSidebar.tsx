@@ -219,15 +219,15 @@ export function AppSidebar() {
       <SidebarFooter className="border-t border-sidebar-border">
         {hasPaidAccess && !subscriptionLoading && (
           <NavLink to="/billing" className="mx-2 rounded-[14px] bg-[#6E252C] p-3 text-white group-data-[collapsible=icon]:hidden">
-            <p className="mb-2 text-[11px] font-bold text-white">{t('nav.creditBalance')}</p>
+            <p className="mb-2 font-display text-[15px] font-bold text-white">{t('nav.creditBalance')}</p>
             {[
               { label: 'nav.campaigns', value: creditBalance.data?.campaign_credits },
               { label: 'nav.searchCredits', value: creditBalance.data?.search_credits },
               { label: 'nav.exportCredits', value: creditBalance.data?.export_credits },
             ].map(item => (
-              <div key={item.label} className="flex items-center justify-between gap-2 py-1 text-[11px]">
+              <div key={item.label} className="flex items-center justify-between gap-2 py-1 text-[12px]">
                 <span>{t(item.label)}</span>
-                <span className="rounded-full bg-[#C8F031] px-2 py-0.5 font-bold tabular-nums text-[#2A0D10]">{item.value ?? '—'}</span>
+                <span className="rounded-full bg-[#C8F031] px-2 py-0.5 text-[12px] font-bold tabular-nums text-[#2A0D10]">{item.value ?? '—'}</span>
               </div>
             ))}
           </NavLink>
@@ -243,7 +243,7 @@ export function AppSidebar() {
             const trigger = (
               <button className="relative flex w-full items-center gap-2 rounded-lg px-3 py-2 hover:bg-sidebar-accent/50 transition-colors text-sidebar-foreground">
                 <Bell className="h-4 w-4 shrink-0" />
-                <span className="text-xs font-medium group-data-[collapsible=icon]:hidden">{t('sidebar.notifications')}</span>
+                <span className="text-[14px] font-semibold group-data-[collapsible=icon]:hidden">{t('sidebar.notifications')}</span>
                 {unreadCount > 0 && (
                   <span className="absolute left-0 top-0 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-[10px] font-bold text-destructive-foreground">
                     {unreadCount > 9 ? '9+' : unreadCount}
