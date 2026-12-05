@@ -1869,8 +1869,8 @@
       "title": "Pipeline overview",
       "prospects": "Non-archived prospects",
       "reminders": "Reminders due",
-      "samples": "Prospects with samples sent",
-      "orders": "Confirmed orders"
+      "samples": "Recorded sample shipments",
+      "orders": "Recorded orders"
     },
     "title": "Pipeline",
     "subtitle": "Kanban view of your prospects",
