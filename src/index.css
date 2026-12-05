@@ -153,10 +153,9 @@ ExportVins brand color: #521F30 -> HSL: 345 45% 22%
 }
 
 
-/* WineExporters V2 — authenticated workspace only, including Radix portals.
-   The public site keeps its existing tokens. Brand text remains burgundy:
-   lime is an action/background color, not a text color. */
-body:has(.we-app) {
+/* WineExporters V2 — workspace, homepage, sign-in and shared loading screen.
+   Lime is an action/background color, not a text color. */
+body:has(.we-app, .we-public, .we-loading) {
   --background: 36.667 50.000% 92.941%;
   --foreground: 353.793 52.727% 10.784%;
   --card: 0.000 0.000% 100.000%;
@@ -233,7 +232,7 @@ body:has(.we-app) {
 @layer components {
   .we-button { @apply rounded-md font-medium; }
   .we-button-size-default { @apply h-10 px-4 py-2; }
-  :where(body:has(.we-app)) .we-button-size-default { min-height: 44px; height: auto; padding: 13px 18px; }
+  :where(body:has(.we-app, .we-public, .we-loading)) .we-button-size-default { min-height: 44px; height: auto; padding: 13px 18px; }
   .we-button-primary { @apply bg-primary text-primary-foreground hover:bg-primary/90; }
   .we-button-secondary { @apply bg-secondary text-secondary-foreground hover:bg-secondary/80; }
   .we-button-outline { @apply border border-input bg-background hover:bg-accent hover:text-accent-foreground; }
@@ -244,45 +243,45 @@ body:has(.we-app) {
   .we-badge-default { @apply bg-primary text-primary-foreground hover:bg-primary/80; }
   .we-badge-alert { @apply bg-destructive text-destructive-foreground hover:bg-destructive/80; }
 
-  :where(body:has(.we-app)) .we-button-primary {
+  :where(body:has(.we-app, .we-public, .we-loading)) .we-button-primary {
     background: var(--we-action);
     color: hsl(var(--foreground));
     font-weight: 700;
     border-radius: 14px;
     box-shadow: 0 3px 0 var(--we-action-shadow);
   }
-  :where(body:has(.we-app)) .we-button-primary:hover { background: #BFE32E; }
-  :where(body:has(.we-app)) .we-button-primary:active { box-shadow: 0 1px 0 var(--we-action-shadow); }
-  :where(body:has(.we-app)) .we-button-secondary {
+  :where(body:has(.we-app, .we-public, .we-loading)) .we-button-primary:hover { background: #BFE32E; }
+  :where(body:has(.we-app, .we-public, .we-loading)) .we-button-primary:active { box-shadow: 0 1px 0 var(--we-action-shadow); }
+  :where(body:has(.we-app, .we-public, .we-loading)) .we-button-secondary {
     background: var(--we-burgundy);
     color: white;
     font-weight: 700;
     border-radius: 12px;
   }
-  :where(body:has(.we-app)) .we-button-secondary:hover { background: var(--we-burgundy-light); }
-  :where(body:has(.we-app)) .we-button-outline {
+  :where(body:has(.we-app, .we-public, .we-loading)) .we-button-secondary:hover { background: var(--we-burgundy-light); }
+  :where(body:has(.we-app, .we-public, .we-loading)) .we-button-outline {
     background: white;
     color: var(--we-burgundy);
     font-weight: 600;
     border-radius: 12px;
   }
-  :where(body:has(.we-app)) .we-button-outline:hover { background: var(--we-field); }
-  :where(body:has(.we-app)) .we-card {
+  :where(body:has(.we-app, .we-public, .we-loading)) .we-button-outline:hover { background: var(--we-field); }
+  :where(body:has(.we-app, .we-public, .we-loading)) .we-card {
     border-radius: 22px;
     box-shadow: none;
   }
-  :where(body:has(.we-app)) .we-card-title {
+  :where(body:has(.we-app, .we-public, .we-loading)) .we-card-title {
     font-family: "Bricolage Grotesque", Inter, Arial, sans-serif;
     font-weight: 700;
     font-size: 18px;
     line-height: 1.25;
   }
-  :where(body:has(.we-app)) .we-input { background: var(--we-field); }
-  :where(body:has(.we-app)) .we-badge { font-size: 11px; font-weight: 700; }
-  :where(body:has(.we-app)) .we-badge-default { background: var(--we-positive-bg); color: var(--we-positive-fg); }
-  :where(body:has(.we-app)) .we-badge-alert { background: var(--we-alert-bg); color: var(--we-alert-fg); }
-  :where(body:has(.we-app)) .we-badge-default:hover { background: var(--we-positive-bg); }
-  :where(body:has(.we-app)) .we-badge-alert:hover { background: var(--we-alert-bg); }
+  :where(body:has(.we-app, .we-public, .we-loading)) .we-input { background: var(--we-field); }
+  :where(body:has(.we-app, .we-public, .we-loading)) .we-badge { font-size: 11px; font-weight: 700; }
+  :where(body:has(.we-app, .we-public, .we-loading)) .we-badge-default { background: var(--we-positive-bg); color: var(--we-positive-fg); }
+  :where(body:has(.we-app, .we-public, .we-loading)) .we-badge-alert { background: var(--we-alert-bg); color: var(--we-alert-fg); }
+  :where(body:has(.we-app, .we-public, .we-loading)) .we-badge-default:hover { background: var(--we-positive-bg); }
+  :where(body:has(.we-app, .we-public, .we-loading)) .we-badge-alert:hover { background: var(--we-alert-bg); }
   :where(.we-app) h1, :where(.we-app) h2, :where(.we-app) h3,
   :where(.we-app) .font-display { font-family: "Bricolage Grotesque", Inter, Arial, sans-serif; }
   :where(.we-app) .we-page-title {
@@ -338,20 +337,20 @@ body:has(.we-app) {
     padding: 16px;
     margin-bottom: 16px;
   }
-  :where(body:has(.we-app)) .we-tabs-list {
+  :where(body:has(.we-app, .we-public, .we-loading)) .we-tabs-list {
     border: 1px solid hsl(var(--border));
     border-radius: 999px;
     background: white;
     gap: 4px;
     padding: 4px;
   }
-  :where(body:has(.we-app)) .we-tabs-trigger {
+  :where(body:has(.we-app, .we-public, .we-loading)) .we-tabs-trigger {
     border-radius: 999px;
     font-weight: 600;
     box-shadow: none;
     transition: transform 160ms ease, background-color 160ms ease;
   }
-  :where(body:has(.we-app)) .we-tabs-trigger[data-state=active] {
+  :where(body:has(.we-app, .we-public, .we-loading)) .we-tabs-trigger[data-state=active] {
     background: var(--we-burgundy);
     color: white;
     box-shadow: none;
@@ -373,14 +372,14 @@ body:has(.we-app) {
     color: var(--we-burgundy);
     border-color: hsl(var(--border));
   }
-  :where(body:has(.we-app)) .we-table-head {
+  :where(body:has(.we-app, .we-public, .we-loading)) .we-table-head {
     background: var(--we-field);
     font-size: 11px;
     font-weight: 700;
     letter-spacing: .025em;
     color: hsl(var(--muted-foreground));
   }
-  :where(body:has(.we-app)) .we-table-cell { padding-block: 13px; }
+  :where(body:has(.we-app, .we-public, .we-loading)) .we-table-cell { padding-block: 13px; }
   :where(.we-app) .we-pipeline-column {
     border: 1px solid hsl(var(--border));
     border-radius: 22px;
@@ -409,7 +408,7 @@ body:has(.we-app) {
   }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     :where(.we-app) .we-filter-chip:hover,
-    :where(body:has(.we-app)) .we-tabs-trigger:hover { transform: scale(1.04); }
+    :where(body:has(.we-app, .we-public, .we-loading)) .we-tabs-trigger:hover { transform: scale(1.04); }
     :where(.we-app) .we-pipeline-card:hover {
       transform: translateY(-3px) rotate(-.4deg);
       box-shadow: 0 10px 24px rgba(89,25,31,.14);
@@ -426,21 +425,41 @@ body:has(.we-app) {
   .we-dialog-overlay { @apply bg-black/80; }
   .we-dialog-surface { @apply w-full bg-background shadow-lg sm:rounded-lg; }
   .we-sheet-surface { @apply bg-background shadow-lg; }
-  :where(body:has(.we-app)) .we-dialog-overlay { background: rgba(42,13,16,.44); }
-  :where(body:has(.we-app)) .we-dialog-surface {
+  :where(body:has(.we-app, .we-public, .we-loading)) .we-dialog-overlay { background: rgba(42,13,16,.44); }
+  :where(body:has(.we-app, .we-public, .we-loading)) .we-dialog-surface {
     background: white;
     border-radius: 26px;
     width: calc(100% - 24px);
     box-shadow: 0 12px 40px rgba(89,25,31,.14);
   }
-  :where(body:has(.we-app)) .we-sheet-surface { background: #FBF7F1; }
-  :where(body:has(.we-app)) .we-dialog-title {
+  :where(body:has(.we-app, .we-public, .we-loading)) .we-sheet-surface { background: #FBF7F1; }
+  :where(body:has(.we-app, .we-public, .we-loading)) .we-dialog-title {
     font-family: "Bricolage Grotesque", Inter, Arial, sans-serif;
     font-size: 22px;
     font-weight: 700;
     line-height: 1.2;
   }
   .we-progress-indicator { @apply bg-primary; }
-  :where(body:has(.we-app)) .we-progress-indicator { background: var(--we-action); }
-  :where(body:has(.we-app)) .importer-profile-panel .font-display { font-family: "Bricolage Grotesque", Inter, Arial, sans-serif; }
+  :where(body:has(.we-app, .we-public, .we-loading)) .we-progress-indicator { background: var(--we-action); }
+  :where(body:has(.we-app, .we-public, .we-loading)) .importer-profile-panel .font-display { font-family: "Bricolage Grotesque", Inter, Arial, sans-serif; }
 }
+
+/* Explicit navigation contrast: Radix Slot and legacy link rules must not override it. */
+.we-app [data-sidebar="menu-button"] { color: #FFFFFF; }
+.we-app [data-sidebar="menu-button"]:hover { background-color: #6E252C; color: #FFFFFF; }
+.we-app [data-sidebar="menu-button"][aria-current="page"] {
+  background-color: #C8F031;
+  color: #2A0D10;
+  font-weight: 700;
+}
+.we-app [data-sidebar="menu-button"][aria-current="page"]:hover { background-color: #BFE32E; color: #2A0D10; }
+.we-app [data-sidebar="group-label"] { color: #FFFFFF; opacity: .8; }
+.we-public h1, .we-public h2, .we-public h3 { font-family: "Bricolage Grotesque", Inter, Arial, sans-serif; }
+.we-public .we-home-highlight { color: #2A0D10; background-color: #C8F031; border-radius: .2em; padding: 0 .12em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.we-public .we-home-header { background: #59191F; color: white; border-color: #6E252C; }
+.we-public .we-home-header .we-home-signin { color: white; }
+.we-public .we-home-header .we-home-signin:hover { color: white; background: #6E252C; }
+.we-public .we-home-stat { background: #FFFFFF; border: 1px solid #E8DACA; border-radius: 24px; padding: 26px 12px; }
+.we-public .we-home-stat:nth-child(2) { background: #C8F031; border-color: #C8F031; }
+.we-public .we-home-stat:nth-child(3) { background: #59191F; border-color: #59191F; color: white; }
+.we-public .we-home-stat:nth-child(3) .we-home-stat-number, .we-public .we-home-stat:nth-child(3) .we-home-stat-label { color: white; }
