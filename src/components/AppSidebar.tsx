@@ -62,7 +62,7 @@ export function AppSidebar() {
     isActive
   }: {
     isActive: boolean;
-  }) => isActive ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium" : "hover:bg-sidebar-accent/50";
+  }) => isActive ? "bg-sidebar-primary text-sidebar-primary-foreground font-bold rounded-xl" : "rounded-xl hover:bg-sidebar-accent/50";
   const handleSignOut = async () => {
     try {
       await signOut();
@@ -253,7 +253,7 @@ export function AppSidebar() {
                           <div className="min-w-0 flex-1">
                             <p className="text-xs font-semibold text-foreground leading-tight">{notif.title}</p>
                             <p className="mt-0.5 text-xs text-muted-foreground leading-snug">{notif.description}</p>
-                            <p className="mt-1 text-[10px] text-muted-foreground/70">
+                            <p className="mt-1 text-[10px] text-sidebar-foreground/80/70">
                               {formatRelative(notif.created_at)}
                             </p>
                           </div>
