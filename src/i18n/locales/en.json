@@ -86,6 +86,12 @@
     "errorDescription": "Unable to save the reminder"
   },
   "nav": {
+    "prospecting": "Prospecting",
+    "followUp": "Sales follow-up",
+    "support": "Resources & support",
+    "creditBalance": "Available credits",
+    "searchCredits": "Searches",
+    "exportCredits": "Contact exports",
     "navigation": "Navigation",
     "administration": "Administration",
     "configuration": "Configuration",
