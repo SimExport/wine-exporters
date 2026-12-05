@@ -1,3 +1,4 @@
+import { EMAIL_CTA_STYLE, EMAIL_LOGO } from "../_shared/email-brand.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { Resend } from "npm:resend@2.0.0";
@@ -41,27 +42,27 @@ const handler = async (req: Request): Promise<Response> => {
     const appUrl = `https://wine-exporters.com/recherches`;
 
     const html = `
-      <div style="font-family: Arial, sans-serif; background-color: #f5f1ee; padding: 32px 16px;">
-        <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(89,25,31,0.08);">
+      <div style="font-family:Inter,Arial,Helvetica,sans-serif; background-color: #F6EFE4; padding: 32px 16px;">
+        <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 20px; overflow: hidden;">
           <div style="background-color: #59191F; padding: 24px 32px; text-align: center;">
-            <div style="color: #ffffff; font-size: 24px; font-weight: 700; letter-spacing: 0.5px;">WineExporters</div>
-            <div style="color: #e8d4d6; font-size: 12px; margin-top: 4px;">by ExportVins</div>
+            ${EMAIL_LOGO}
+            <div style="color: #F6EFE4; font-size: 12px; margin-top: 4px;">by ExportVins</div>
           </div>
           <div style="padding: 32px;">
-            <h1 style="color: #59191F; font-size: 22px; margin: 0 0 16px;">Votre recherche sur-mesure est prête</h1>
-            <p style="color: #333333; font-size: 15px; line-height: 1.6; margin: 0 0 16px;">
+            <h1 style="color: #59191F;  margin: 0 0 16px;font-family:'Bricolage Grotesque',Arial,Helvetica,sans-serif;font-size:26px;line-height:1.3;font-weight:800;">Votre recherche sur-mesure est prête</h1>
+            <p style="color: #2A0D10; font-size: 15px; line-height: 1.6; margin: 0 0 16px;">
               Bonne nouvelle ! Notre équipe a finalisé votre recherche d'importateurs pour le marché
               <strong style="color: #59191F;">${request.target_market}</strong>.
             </p>
-            <p style="color: #333333; font-size: 15px; line-height: 1.6; margin: 0 0 28px;">
+            <p style="color: #2A0D10; font-size: 15px; line-height: 1.6; margin: 0 0 28px;">
               Vous pouvez dès maintenant consulter la liste des contacts identifiés depuis votre espace, et l'exporter au format Excel.
             </p>
             <p style="margin: 0 0 32px; text-align: center;">
-              <a href="${appUrl}" style="background-color: #59191F; color: #ffffff; padding: 14px 28px; text-decoration: none; border-radius: 6px; display: inline-block; font-weight: 600; font-size: 15px;">
+              <a href="${appUrl}" style="${EMAIL_CTA_STYLE}">
                 Voir mes résultats
               </a>
             </p>
-            <p style="color: #888888; font-size: 12px; margin: 0; border-top: 1px solid #eeeeee; padding-top: 20px;">
+            <p style="color: #6B4A4D; font-size: 12px; margin: 0; border-top: 1px solid #E8DACA; padding-top: 20px;">
               — L'équipe WineExporters
             </p>
           </div>
