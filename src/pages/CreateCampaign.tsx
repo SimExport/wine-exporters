@@ -528,7 +528,7 @@ const CreateCampaign = () => {
               <ArrowLeft className="h-4 w-4 mr-2" />
               {t('createCampaign.back')}
             </Button>
-            <h1 className="min-w-0 text-2xl font-bold">{t('createCampaign.title')}</h1>
+            <h1 className="min-w-0 we-page-title">{t('createCampaign.title')}</h1>
           </div>
           
           <div className="flex gap-2">
