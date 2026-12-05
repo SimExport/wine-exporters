@@ -21,6 +21,7 @@ import {
   Users, User, UserPlus, Check, Mail, Search, ChevronDown, Sparkles, ExternalLink, RotateCcw,
 } from 'lucide-react';
 import { getCountryFlag } from '@/lib/country-flag';
+import { CountryFlag } from '@/components/CountryFlag';
 import { prospectDisplayText } from '@/lib/campaign-prospect-display';
 
 export interface InterestedContact {
@@ -93,10 +94,10 @@ export function InterestedContactsSection({
   const progress = total > 0 ? Math.round((addedCount / total) * 100) : 0;
 
   return (
-    <section className="lg:col-span-2 min-w-0 border-t pt-6">
+    <section className="lg:col-span-2 min-w-0 rounded-[26px] border border-border bg-[#FBF7F1] p-4 sm:p-6">
       <div className="pb-5 space-y-3">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="flex flex-wrap items-center gap-2 text-xl font-semibold">
+          <h2 className="flex flex-wrap items-center gap-2 text-[22px] font-bold">
             <Users className="h-5 w-5" />
             {t('campaigns.detail.interestedContactsCard')}
             <Badge variant="secondary" className="ml-2">{total}</Badge>
@@ -107,7 +108,7 @@ export function InterestedContactsSection({
                 added: addedCount, total, defaultValue: `${addedCount} / ${total} ajoutés`,
               })}
             </span>
-            <Progress value={progress} className="h-2 flex-1" />
+            <Progress value={progress} className="h-2 flex-1 [&>div]:bg-[#C8F031] bg-[#E8DACA]" />
           </div>
         </div>
 
@@ -195,11 +196,11 @@ function ProspectCard({
     : 'outline';
 
   return (
-    <article className="flex min-w-0 flex-col gap-4 rounded-lg border bg-card p-5 transition-colors hover:border-primary/40">
+    <article className="flex min-w-0 flex-col gap-4 rounded-[22px] border border-border bg-card p-5 transition-colors hover:border-primary/40">
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b pb-4">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 min-w-0">
-            <h3 className="font-semibold text-lg break-words min-w-0">{c.company_name}</h3>
+            <h3 className="font-bold text-[19px] break-words min-w-0">{c.company_name}</h3>
           </div>
           {(c.contact_name || c.email) && (
             <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
@@ -222,7 +223,7 @@ function ProspectCard({
           )}
           {c.country && (
             <Badge variant="outline" className="gap-1 font-normal">
-              {flag && <span>{flag}</span>}
+              {flag && <CountryFlag emoji={flag} />}
               <span className="whitespace-normal">{c.country}</span>
             </Badge>
           )}
@@ -230,7 +231,7 @@ function ProspectCard({
       </div>
 
       {c.message && (
-        <div className="rounded-md border-l-2 border-primary/40 bg-muted/40 px-3 py-2">
+        <div className="rounded-[14px] border-l-4 border-[#FF7A3D] bg-[#FBE3D4] px-4 py-3">
           <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
             {t('campaigns.detail.interestedContacts.prospectMessage', { defaultValue: 'Message du prospect' })}
           </p>
@@ -267,7 +268,7 @@ function ProspectCard({
           </Button>
           </CollapsibleTrigger>
           <CollapsibleContent className="pt-2">
-            <div className="rounded-md bg-muted/50 p-3 text-sm whitespace-pre-wrap">
+            <div className="rounded-[14px] bg-muted p-4 text-sm whitespace-pre-wrap">
               {actions}
             </div>
           </CollapsibleContent>
