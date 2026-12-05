@@ -193,6 +193,7 @@ body:has(.we-app) {
   --cream-foreground: 354.375 56.140% 22.353%;
   --radius: 14px;
   --we-display-font: "Bricolage Grotesque";
+  --we-body-font: Inter;
   --we-burgundy: #59191F;
   --we-burgundy-light: #6E252C;
   --we-action: #C8F031;
@@ -220,6 +221,7 @@ body:has(.we-app) {
   color: hsl(var(--foreground));
 }
 @layer components {
+  .we-button { @apply rounded-md font-medium; }
   .we-button-primary { @apply bg-primary text-primary-foreground hover:bg-primary/90; }
   .we-button-secondary { @apply bg-secondary text-secondary-foreground hover:bg-secondary/80; }
   .we-button-outline { @apply border border-input bg-background hover:bg-accent hover:text-accent-foreground; }
@@ -238,6 +240,7 @@ body:has(.we-app) {
     box-shadow: 0 3px 0 var(--we-action-shadow);
   }
   :where(body:has(.we-app)) .we-button-primary:hover { background: #BFE32E; }
+  :where(body:has(.we-app)) .we-button-primary:active { box-shadow: 0 1px 0 var(--we-action-shadow); }
   :where(body:has(.we-app)) .we-button-secondary {
     background: var(--we-burgundy);
     color: white;
@@ -296,6 +299,10 @@ body:has(.we-app) {
 
 /* Workspace refinements — shared surfaces, dense lists, and navigation. */
 @layer components {
+  .we-tabs-list { @apply rounded-md bg-muted p-1; }
+  .we-tabs-trigger { @apply rounded-sm font-medium data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm; }
+  .we-table-head { @apply font-medium text-muted-foreground; }
+  .we-table-cell { @apply p-4; }
   :where(.we-app) .we-page-shell {
     width: 100%;
     max-width: 1440px;
@@ -334,6 +341,7 @@ body:has(.we-app) {
   :where(body:has(.we-app)) .we-tabs-trigger[data-state=active] {
     background: var(--we-burgundy);
     color: white;
+    box-shadow: none;
   }
   :where(.we-app) .we-filter-chip {
     border-radius: 999px;
@@ -375,6 +383,7 @@ body:has(.we-app) {
     border-color: var(--we-burgundy);
   }
   :where(.we-app) .we-credit-panel .text-muted-foreground { color: #F6EFE4; }
+  :where(.we-app) .we-credit-panel .text-foreground { color: white; }
   :where(.we-app) .we-credit-number {
     font-family: "Bricolage Grotesque", Inter, Arial, sans-serif;
     font-size: 34px;
