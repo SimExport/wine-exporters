@@ -62,7 +62,7 @@ export function AppSidebar() {
     isActive
   }: {
     isActive: boolean;
-  }) => isActive ? "bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary/90 hover:text-sidebar-primary-foreground font-bold rounded-xl" : "rounded-xl hover:bg-sidebar-accent/50";
+  }) => isActive ? "bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary/90 hover:text-sidebar-primary-foreground font-bold rounded-xl" : "rounded-xl text-white hover:bg-sidebar-accent hover:text-white";
   const handleSignOut = async () => {
     try {
       await signOut();
@@ -296,13 +296,13 @@ export function AppSidebar() {
 
         {!hasPaidAccess && !subscriptionLoading && <div className="px-3 py-2">
             <NavLink to="/billing">
-              <div className="flex items-center gap-2 rounded-lg bg-primary/10 px-3 py-2 hover:bg-primary/20 transition-colors cursor-pointer">
-                <Zap className="h-4 w-4 text-primary" />
+              <div className="flex items-center gap-2 rounded-lg bg-sidebar-accent px-3 py-2 hover:bg-sidebar-accent/80 transition-colors cursor-pointer">
+                <Zap className="h-4 w-4 text-white" />
                 <div className="flex flex-col">
                   <span className="text-xs font-medium text-sidebar-foreground">
                     {t('sidebar.upgradeToPremium')}
                   </span>
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="text-[10px] text-white/80">
                     {t('sidebar.upgradeIncluded')}
                   </span>
                 </div>
