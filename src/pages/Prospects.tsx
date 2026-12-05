@@ -1,3 +1,4 @@
+import { BrandLoading } from '@/components/BrandLoading';
 import { useState, useEffect } from 'react'
 import { getLeadOriginLabel } from '@/lib/lead-origin'
 import { ProspectSourceFields } from '@/components/pipeline/ProspectSourceFields'
@@ -424,9 +425,7 @@ export default function Prospects() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-      </div>
+      <BrandLoading compact />
     )
   }
 
