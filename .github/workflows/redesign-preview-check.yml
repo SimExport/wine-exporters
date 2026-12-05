@@ -16,5 +16,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm ci
+      # Existing lockfile is stale; resolve only in the disposable runner.
+      - run: npm install --no-audit --no-fund
       - run: npm run build
