@@ -1,3 +1,4 @@
+import { CountryFlag } from '@/components/CountryFlag';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -531,7 +532,7 @@ export default function Opportunities() {
                         <div className="min-w-0">
                           <h3 className="text-lg font-bold leading-snug text-foreground break-words">{r.company_name || '—'}</h3>
                           <div className="mt-0.5 flex items-center gap-1.5 text-[15px] text-muted-foreground">
-                            <span className="text-lg leading-none" aria-hidden>{countryFlag(r.country)}</span>
+                            <CountryFlag emoji={countryFlag(r.country)} />
                             <span>{r.country ? countryLabel(canonicalCountry(r.country), r.country, locale) : '—'}</span>
                           </div>
                         </div>
@@ -614,7 +615,7 @@ export default function Opportunities() {
                         <div className="min-w-0">
                           <h3 className="text-lg font-bold leading-snug text-foreground break-words">{t.agent?.company || t.reference}</h3>
                           <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[15px] text-muted-foreground">
-                            <span className="flex items-center gap-1.5"><span className="text-lg leading-none" aria-hidden>{countryFlag(t.market)}</span>{tenderMarketLabel(t.market, lang)}</span>
+                            <span className="flex items-center gap-1.5"><CountryFlag emoji={countryFlag(t.market)} />{tenderMarketLabel(t.market, lang)}</span>
                             <span className="font-mono text-[13px]">{t.reference}</span>
                           </div>
                         </div>
