@@ -1,3 +1,4 @@
+import { EMAIL_CTA_STYLE, emailFrame } from "../_shared/email-brand.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { Resend } from "npm:resend@2.0.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
@@ -32,24 +33,24 @@ const handler = async (req: Request): Promise<Response> => {
     const adminUrl = `https://dmgafmigqfycyaopdviw.lovableproject.com/admin/campaigns`;
 
     // Send Email via Resend
-    const emailHtml = `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h1 style="color: #7c3aed;">🚀 Nouvelle campagne soumise</h1>
-        <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0;">
+    const emailHtml = emailFrame(`
+      <div style="font-family:Inter,Arial,Helvetica,sans-serif; max-width: 600px; margin: 0 auto;">
+        <h1 style="color: #59191F;font-family:'Bricolage Grotesque',Arial,Helvetica,sans-serif;font-size:26px;line-height:1.3;font-weight:800;">🚀 Nouvelle campagne soumise</h1>
+        <div style="background-color: #FBF7F1; padding: 20px; border-radius: 20px; margin: 20px 0;">
           <p><strong>👤 Client :</strong> ${userEmail}</p>
           <p><strong>🍷 Campagne :</strong> ${campaignName}</p>
           <p><strong>🌍 Marchés ciblés :</strong> ${marketsList}</p>
         </div>
         <p style="margin-top: 20px;">
-          <a href="${adminUrl}" style="background-color: #7c3aed; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block;">
+          <a href="${adminUrl}" style="${EMAIL_CTA_STYLE}">
             Voir dans le dashboard admin
           </a>
         </p>
-        <p style="color: #666; font-size: 12px; margin-top: 30px;">
-          Cet email a été envoyé automatiquement par ExportVins.
+        <p style="color: #6B4A4D; font-size: 12px; margin-top: 30px;">
+          Cet email a été envoyé automatiquement par WineExporters.
         </p>
       </div>
-    `;
+    `);
 
     console.log("Sending email to simon@exportvins.fr...");
     
