@@ -32,7 +32,7 @@ const PublicLayout = ({ children }: { children: ReactNode }) => {
       <main className="flex-1">{children}</main>
       <footer className="we-public-footer border-t py-8">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 text-sm text-white sm:flex-row sm:px-6">
-          <span>© {new Date().getFullYear()} WineExporters by ExportVins</span>
+          <span>© {new Date().getFullYear()} WineExporters</span>
           <div className="flex flex-wrap justify-center gap-4">
             <Link to="/annuaire.html" className="hover:text-foreground">{t("publicDirectory.nav")}</Link>
             <Link to="/ressources" className="hover:text-foreground">{t("seoArticles.nav.resources")}</Link>
