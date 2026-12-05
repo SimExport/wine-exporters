@@ -7,6 +7,7 @@ import { MobileNav } from '@/components/MobileNav';
 import { OnboardingWizard } from '@/components/onboarding/OnboardingWizard';
 import { useOnboarding } from '@/hooks/useOnboarding';
 import { SupportWidget } from '@/components/SupportWidget';
+import { BrandLoading } from '@/components/BrandLoading';
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -32,9 +33,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-      </div>
+      <BrandLoading />
     );
   }
 
