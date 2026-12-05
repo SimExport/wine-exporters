@@ -680,6 +680,7 @@
     "title": "Navigation"
   },
   "sidebar": {
+    "clearNotifications": "Effacer les notifications",
     "notifications": "Notifications",
     "noNotifications": "Aucune notification",
     "markAllRead": "Tout lire",
@@ -928,6 +929,10 @@
       "addedOn": "ajouté le {{date}}"
     },
     "weekly": {
+      "subtitle": "Une sélection d'acheteurs potentiels en lien avec votre domaine.",
+      "why": "Pourquoi cet importateur ?",
+      "count_one": "{{count}} suggestion",
+      "count_other": "{{count}} suggestions",
       "title": "Vos importateurs de la semaine",
       "loading": "Chargement des suggestions…",
       "purchaseRequest": "Demande d'achat",
