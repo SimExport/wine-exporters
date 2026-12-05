@@ -625,10 +625,7 @@ const Importers = () => {
       <Card className="we-importer-list overflow-hidden">
         {!selectedCountry ? <div className="p-12 text-center text-muted-foreground">
             {t('importers.table.selectMarketHint')}
-          </div> : loading ? <div className="p-12 text-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-            <p className="text-muted-foreground mt-2">{t('importers.loadingProtected')}</p>
-          </div> : contacts.length === 0 ? <div className="p-12 text-center text-muted-foreground">
+          </div> : loading ? <BrandLoading compact label={t('importers.loadingProtected')} /> : contacts.length === 0 ? <div className="p-12 text-center text-muted-foreground">
             {searchQuery ? t('importers.search.noResults') : t('importers.table.noResultsForCountry')}
           </div> : <>
             {/* Selection banner */}
