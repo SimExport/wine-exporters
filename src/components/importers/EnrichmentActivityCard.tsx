@@ -5,6 +5,7 @@ import { Sparkles, ArrowRight } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { COUNTRIES } from '@/components/importers/country-data';
 import { getCountryFlag } from '@/lib/country-flag';
+import { CountryFlag } from '@/components/CountryFlag';
 import { summarizeEnrichmentActivity, type EnrichmentActivitySummary, type EnrichmentActivityRow } from '@/lib/enrichment-activity';
 
 const TXT = {
@@ -53,7 +54,7 @@ export function EnrichmentActivityCard({ variant = 'card', onSelectCountry }: Pr
   const chips = summary.shown.map(r => {
     const c = findCountry(r.country);
     const label = c ? (lang === 'en' ? c.englishName : c.name) : r.country;
-    const content = <><span>{getCountryFlag(r.country)}</span><span className="font-semibold">+{r.enriched_count}</span><span>{label}</span></>;
+    const content = <><CountryFlag emoji={getCountryFlag(r.country)} /><span className="font-semibold">+{r.enriched_count}</span><span>{label}</span></>;
     const cls = 'inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/15 px-3 py-1 text-sm text-primary';
     return onSelectCountry && c
       ? <button key={r.country} type="button" onClick={() => onSelectCountry(c.code)} className={`${cls} hover:bg-accent/30 transition-colors`}>{content}</button>
@@ -61,7 +62,7 @@ export function EnrichmentActivityCard({ variant = 'card', onSelectCountry }: Pr
   });
 
   return (
-    <div className={`rounded-xl border border-border bg-card ${variant === 'card' ? 'p-5 mb-8' : 'p-4 mb-6'}`}>
+    <div className={`rounded-[22px] border border-border bg-card ${variant === 'card' ? 'p-5 mb-6' : 'p-4 mb-6'}`}>
       <div className="flex flex-wrap items-center gap-3 mb-3">
         <div className="bg-accent/20 rounded-lg p-2"><Sparkles className="h-4 w-4 text-primary" /></div>
         <div className="flex-1 min-w-0">
