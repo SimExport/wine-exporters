@@ -15,10 +15,10 @@ export function PriorityActions({ actions, profileIncomplete }: { actions: Prior
   const extra = actions ? actions.length - shown.length : 0;
 
   return (
-    <section className="mb-8 rounded-xl border border-border bg-card p-5">
+    <section className="mb-6 rounded-[24px] border border-border bg-card p-5">
       <div className="mb-3 flex items-center gap-2">
         <BellRing className="h-5 w-5 text-primary" />
-        <h2 className="text-lg font-semibold text-foreground">{t('dashboardPage.priority.title')}</h2>
+        <h2 className="text-xl font-bold text-foreground">{t('dashboardPage.priority.title')}</h2>
       </div>
 
       {actions === null ? (
@@ -38,7 +38,7 @@ export function PriorityActions({ actions, profileIncomplete }: { actions: Prior
               return (
                 <li key={a.lead.id}>
                   <Link to={`/prospects/${a.lead.id}`} className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:gap-3 hover:text-primary">
-                    <Badge variant="outline" className={a.when === 'overdue' ? 'w-fit border-transparent bg-primary text-primary-foreground' : 'w-fit bg-secondary text-primary'}>
+                    <Badge variant="outline" className={a.when === 'overdue' ? 'w-fit border-transparent bg-[#FBE3D4] text-[#9A2A08]' : 'w-fit bg-[#FBE3D4] text-[#9A2A08] border-transparent'}>
                       {t(`dashboardPage.priority.${a.when}`)}
                     </Badge>
                     <span className="flex-1 min-w-0">
