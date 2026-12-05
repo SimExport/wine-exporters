@@ -103,7 +103,7 @@ export default function SubmitOpportunity() {
 
   const section = (title: string, children: React.ReactNode) => (
     <section className="rounded-xl border border-border bg-card p-5 md:p-6 space-y-4">
-      <h2 className="text-xl font-semibold text-foreground" style={{ fontFamily: 'Georgia, serif' }}>{title}</h2>
+      <h2 className="text-xl font-semibold text-foreground">{title}</h2>
       {children}
     </section>
   );
@@ -111,10 +111,10 @@ export default function SubmitOpportunity() {
   return (
     <div className="min-h-screen bg-background">
       <SEO title={s('seoTitle')} description={s('seoDescription')} path="/submit-opportunity" />
-      <header className="sticky top-0 z-40 backdrop-blur-md bg-background/80 border-b border-border">
+      <header className="we-public-header sticky top-0 z-40 border-b">
         <div className="max-w-4xl mx-auto px-6 h-20 flex items-center justify-between">
-          <Link to="/" className="flex items-center"><BrandLogo className="h-12 w-auto max-w-[240px]" /></Link>
-          <LanguageSwitcher />
+          <Link to="/" className="flex items-center"><BrandLogo variant="whiteTransparent" className="h-12 w-auto max-w-[240px]" /></Link>
+          <LanguageSwitcher variant="sidebar" />
         </div>
       </header>
 
@@ -122,7 +122,7 @@ export default function SubmitOpportunity() {
         {done ? (
           <div className="rounded-xl border border-primary/20 bg-card p-8 text-center space-y-4" role="status">
             <CheckCircle2 className="mx-auto h-12 w-12 text-primary" />
-            <h1 className="text-2xl font-semibold" style={{ fontFamily: 'Georgia, serif' }}>{s('successTitle')}</h1>
+            <h1 className="font-display text-2xl font-bold">{s('successTitle')}</h1>
             <p className="text-[15px] text-muted-foreground">{s('successText')}</p>
             <div className="flex flex-wrap justify-center gap-3 pt-2">
               <Button variant="outline" onClick={reset}>{s('another')}</Button>
@@ -132,8 +132,8 @@ export default function SubmitOpportunity() {
         ) : (
           <>
             <div className="mb-8">
-              <div className="text-xs font-semibold uppercase tracking-[0.14em] text-gold">{s('kicker')}</div>
-              <h1 className="mt-2 text-3xl md:text-4xl font-semibold text-foreground" style={{ fontFamily: 'Georgia, serif' }}>{s('title')}</h1>
+              <div className="inline-flex rounded-full bg-[#EEF9C8] px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-[#3E5406]">{s('kicker')}</div>
+              <h1 className="mt-2 font-display text-3xl md:text-4xl font-extrabold text-foreground">{s('title')}</h1>
               <p className="mt-3 text-base leading-relaxed text-muted-foreground">{s('intro')}</p>
               <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
                 {(t('submitOpportunity.points', { returnObjects: true }) as string[]).map(p => (
