@@ -6,6 +6,7 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { SEO } from "@/components/SEO";
 import { Button } from "@/components/ui/button";
 import { BrandLogo } from "@/components/BrandLogo";
+import { CountryFlag } from "@/components/CountryFlag";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -78,7 +79,7 @@ const Marquee = ({ items }: { items: string[] }) => {
                 <span className="px-6 text-xs sm:text-sm font-semibold uppercase tracking-[0.25em] whitespace-nowrap">
                   {item}
                 </span>
-                <span className="h-1.5 w-1.5 rounded-full bg-gold shrink-0" />
+                <span className="h-1.5 w-1.5 rounded-full bg-[#C8F031] shrink-0" />
               </span>
             ))}
           </div>
@@ -105,14 +106,14 @@ const BigStats = ({
           </p>
         </FadeIn>
       }
-      <div className="grid gap-14 sm:gap-8 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-3">
         {items.map((s, i) => (
         <FadeIn key={s.value} delay={i * 0.1}>
-          <div className="text-center">
-            <div className="font-display text-gold text-6xl sm:text-8xl lg:text-[7rem] leading-none font-bold">
+          <div className="we-home-stat text-center">
+            <div className="we-home-stat-number font-display text-primary text-5xl sm:text-6xl lg:text-7xl leading-none font-extrabold">
               {s.value}
             </div>
-            <p className="mt-5 text-xs sm:text-sm uppercase tracking-[0.2em] text-primary font-semibold max-w-xs mx-auto">
+            <p className="we-home-stat-label mt-4 text-xs sm:text-sm text-primary font-semibold max-w-xs mx-auto">
               {s.label}
             </p>
           </div>
@@ -146,7 +147,7 @@ const MOCK_IMPORTERS = [
 ];
 
 const ImportersMock = () => (
-  <div className="w-full rounded-2xl border bg-card shadow-lg overflow-hidden">
+  <div className="w-full rounded-2xl border bg-card overflow-hidden">
     <div className="p-4 border-b bg-muted/30 flex flex-col sm:flex-row gap-2 sm:items-center sm:justify-between">
       <div className="relative flex-1">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -221,7 +222,7 @@ const CampaignsMock = () => (
     {MOCK_CAMPAIGNS.map((c, i) => (
       <div
         key={i}
-        className={`rounded-xl border bg-card p-4 sm:p-5 shadow-sm space-y-3 ${i >= 2 ? "hidden sm:block" : ""}`}
+        className={`rounded-xl border bg-card p-4 sm:p-5 space-y-3 ${i >= 2 ? "hidden sm:block" : ""}`}
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
@@ -246,7 +247,7 @@ const CampaignsMock = () => (
           </div>
           <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
             <div
-              className="h-full bg-primary rounded-full transition-all"
+              className="h-full bg-[#C8F031] rounded-full transition-all"
               style={{ width: `${c.progress}%` }}
             />
           </div>
@@ -264,7 +265,7 @@ const KANBAN_STATUSES = [
 ];
 
 const PipelineMock = () => (
-  <div className="w-full rounded-2xl border bg-card p-4 shadow-lg">
+  <div className="w-full rounded-2xl border bg-card p-4 ">
     <div className="flex items-center gap-2 mb-4 text-xs text-muted-foreground">
       <Badge variant="secondary" className="gap-1.5"><KanbanSquare className="h-3 w-3" />Kanban</Badge>
       <Badge variant="outline" className="gap-1.5"><List className="h-3 w-3" />Liste</Badge>
@@ -298,7 +299,7 @@ const MOCK_OPPORTUNITIES = [
 ];
 
 const OpportunitiesMock = () => (
-  <div className="w-full rounded-2xl border bg-card shadow-lg overflow-hidden">
+  <div className="w-full rounded-2xl border bg-card overflow-hidden">
     <div className="p-4 border-b bg-muted/30 flex items-center justify-between gap-2">
       <div className="flex items-center gap-2 text-sm font-semibold">
         <Inbox className="h-4 w-4 text-primary" />
@@ -314,7 +315,7 @@ const OpportunitiesMock = () => (
             <span className={`shrink-0 text-[10px] font-semibold rounded px-2 py-0.5 ${o.tone}`}>{o.type}</span>
           </div>
           <div className="flex items-center gap-3 text-xs text-muted-foreground">
-            <span className="flex items-center gap-1.5"><span aria-hidden>{o.flag}</span>{o.country}</span>
+            <span className="flex items-center gap-1.5"><CountryFlag emoji={o.flag} />{o.country}</span>
             <span>·</span>
             <span className="truncate">{o.volume}</span>
           </div>
@@ -367,7 +368,7 @@ const TestimonialCard = ({ testimonial }: { testimonial: LandingTestimonial }) =
   const { t } = useTranslation();
   const initials = testimonial.author.split(" ").map((part) => part.charAt(0)).slice(0, 2).join("");
   return (
-    <figure className="h-full rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-sm flex flex-col gap-4">
+    <figure className="h-full rounded-2xl border border-border bg-card p-6 sm:p-8 flex flex-col gap-4">
       <span aria-hidden="true" className="block font-display text-5xl leading-none text-primary/70">“</span>
       <div className="flex-1 space-y-3">
         {testimonial.headline && <p className="font-semibold text-lg text-primary">{testimonial.headline}</p>}
@@ -430,22 +431,22 @@ const LandingPage = () => {
     })),
   };
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="we-public min-h-screen bg-background text-foreground">
       <SEO title={t("seo.landing.title")} description={t("seo.landing.description")} path="/" jsonLd={faqJsonLd} />
       {/* ── Header ── */}
-      <header className="sticky top-0 z-50 backdrop-blur-md bg-background/80 border-b border-border">
-        <div className="max-w-6xl mx-auto px-6 h-24 sm:h-28 flex items-center justify-between">
+      <header className="we-home-header sticky top-0 z-50 border-b">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-20 sm:h-24 flex items-center justify-between gap-2">
           <Link to="/" className="flex items-center">
-            <BrandLogo className="w-[140px] sm:w-[155px] h-auto" />
+            <BrandLogo variant="whiteTransparent" className="w-[140px] sm:w-[180px] h-auto" />
           </Link>
           <div className="flex items-center gap-3">
-            <LanguageSwitcher />
+            <LanguageSwitcher variant="sidebar" />
             <Button onClick={openDemo} className="hidden sm:inline-flex">
               <PlayCircle className="mr-2 h-4 w-4" />
               {t("landing.hero.demoShort")}
             </Button>
             <Button variant="ghost" size="sm" asChild>
-              <Link to="/auth" className="text-muted-foreground">{t("landing.nav.signIn")}</Link>
+              <Link to="/auth" className="we-home-signin">{t("landing.nav.signIn")}</Link>
             </Button>
           </div>
         </div>
@@ -453,7 +454,7 @@ const LandingPage = () => {
 
       <main>
       {/* ── 1. HERO ── */}
-      <section className="relative min-h-[80vh] flex items-center justify-center overflow-hidden">
+      <section className="relative min-h-[65vh] flex items-center justify-center overflow-hidden bg-[#F6EFE4]">
         {/* grid pattern */}
         <div
           className="absolute inset-0 opacity-[0.035]"
@@ -467,14 +468,14 @@ const LandingPage = () => {
           : "relative max-w-3xl mx-auto px-6 text-center py-24"}>
         <div className={"text-center"}>
           <FadeIn>
-            <Badge variant="secondary" className="mb-6 text-sm px-4 py-1.5">
+            <Badge variant="secondary" className="mb-6 text-sm px-4 py-1.5 bg-[#EEF9C8] text-[#3E5406]">
               {t("landing.hero.badge")}
             </Badge>
           </FadeIn>
           <FadeIn delay={0.1}>
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] mb-6 whitespace-pre-line">
+            <h1 className="font-display text-4xl sm:text-5xl lg:text-[68px] font-extrabold tracking-tight leading-[1.12] mb-6 whitespace-pre-line">
               {t("landing.hero.titleLead")}{" "}
-              <span className="text-primary underline decoration-primary/40 underline-offset-4">
+              <span className="we-home-highlight">
                 {t("landing.hero.titleHighlight")}
               </span>
             </h1>
@@ -676,7 +677,7 @@ const LandingPage = () => {
             <div className="space-y-4 text-center md:text-left">
               <div>
                 <h3 className="font-display text-2xl sm:text-3xl font-semibold">Simon Lemonnier</h3>
-                <p className="text-gold text-sm font-medium mt-1">{t("landing.punchline.founderRole")}</p>
+                <p className="text-white/90 text-sm font-medium mt-1">{t("landing.punchline.founderRole")}</p>
               </div>
               <p className="text-base sm:text-lg leading-relaxed opacity-90">{t("landing.punchline.founderBio")}</p>
               <p className="text-base sm:text-lg leading-relaxed opacity-90">{t("landing.punchline.founderMission")}</p>
@@ -685,7 +686,7 @@ const LandingPage = () => {
         </div>
       </section>
       <div className="bg-primary pb-24 sm:pb-28 -mt-10 flex justify-center px-6">
-        <VideoCtaButton label={t("landing.hero.ctaVideo")} variant="secondary" />
+        <VideoCtaButton label={t("landing.hero.ctaVideo")}  />
       </div>
 
       {/* ── 5. TARIFS ── */}
@@ -701,12 +702,12 @@ const LandingPage = () => {
           </FadeIn>
 
           <FadeIn delay={0.15}>
-            <Card className="border-2 border-primary shadow-xl shadow-primary/10">
+            <Card className="border-2 border-primary">
               <CardContent className="p-10">
                 <div className="text-center mb-8">
                   <h3 className="text-2xl font-bold mb-2">{t("landing.pricing.planName")}</h3>
                   <div className="flex items-baseline justify-center gap-1">
-                    <span className="text-5xl font-extrabold text-primary">199€</span>
+                    <span className="font-display text-5xl font-extrabold text-primary">199€</span>
                     <span className="text-muted-foreground text-lg">{t("landing.pricing.priceSuffix")}</span>
                   </div>
                   <Badge variant="secondary" className="mt-3">{t("landing.pricing.commitment")}</Badge>
@@ -741,7 +742,7 @@ const LandingPage = () => {
               <AccordionItem
                 key={i}
                 value={`faq-${i}`}
-                className="bg-card border border-border rounded-lg px-6">
+                className="bg-card border border-border rounded-[20px] px-6">
 
                   <AccordionTrigger className="text-left font-semibold text-base">
                     {faq.q}
@@ -780,17 +781,17 @@ const LandingPage = () => {
       </section>
       </main>
 
-      <footer className="border-t border-border py-8">
-        <div className="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
+      <footer className="border-t border-border bg-[#59191F] py-8">
+        <div className="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-white">
           <span className="flex items-center gap-2">
-            <BrandLogo variant="mark" className="h-10 w-10" />
+            <BrandLogo variant="markCream" className="h-10 w-10" />
             {t("landing.footer.copyright")}
           </span>
           <div className="flex gap-6">
-            <a href="mailto:contact@exportvins.com" className="hover:text-foreground transition-colors">
+            <a href="mailto:contact@exportvins.com" className="hover:text-white hover:underline transition-colors">
               {t("landing.footer.contact")}
             </a>
-            <a href="#" className="hover:text-foreground transition-colors">
+            <a href="#" className="hover:text-white hover:underline transition-colors">
               {t("landing.footer.legal")}
             </a>
           </div>
