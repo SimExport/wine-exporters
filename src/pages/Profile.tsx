@@ -789,7 +789,7 @@ const Profile = () => {
         <div className="max-w-[1100px] mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-bold text-foreground">{t('profile.title')}</h1>
+              <h1 className="we-page-title text-foreground">{t('profile.title')}</h1>
               <p className="text-muted-foreground mt-1">{t('profile.subtitle')}</p>
               <p className="mt-2 max-w-2xl flex items-start gap-1.5 text-xs text-muted-foreground"><Lock className="h-3.5 w-3.5 mt-0.5 shrink-0 text-primary" />{t('profile.privacyNote')}</p>
               {lastSaved && <div className="flex items-center gap-2 mt-1">
