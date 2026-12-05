@@ -375,7 +375,7 @@ const CampaignDetail = () => {
           </Button>
           <div className="flex-1">
             <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-bold">{campaign.name}</h1>
+              <h1 className="we-page-title">{campaign.name}</h1>
               {getStatusBadge(shownStatus)}
             </div>
             <p className="text-muted-foreground">
