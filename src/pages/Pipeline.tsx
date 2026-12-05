@@ -57,6 +57,8 @@ interface Prospect {
   }
   last_note?: string | null
   samples_count?: number
+  samples_sent_at?: string | null
+  order_won?: boolean | null
 }
 
 const ORIGIN_TONES = {
@@ -775,8 +777,8 @@ export default function Pipeline() {
           {[
             { label: t('pipeline.metrics.prospects'), value: prospects.length, tone: 'bg-white text-[#2A0D10] border border-border', Icon: UsersRound },
             { label: t('pipeline.metrics.reminders'), value: prospects.filter(p => p.remind_at && new Date(p.remind_at).getTime() <= Date.now()).length, tone: 'bg-[#FF7A3D] text-[#2A0D10]', Icon: BellRing },
-            { label: t('pipeline.metrics.samples'), value: prospects.filter(p => (p.samples_count ?? 0) > 0).length, tone: 'bg-[#8FD3C1] text-[#2A0D10]', Icon: Package },
-            { label: t('pipeline.metrics.hot'), value: prospects.filter(p => p.status === 'hot').length, tone: 'bg-[#59191F] text-white', Icon: Tag },
+            { label: t('pipeline.metrics.samples'), value: prospects.filter(p => !!p.samples_sent_at).length, tone: 'bg-[#8FD3C1] text-[#2A0D10]', Icon: Package },
+            { label: t('pipeline.metrics.orders'), value: prospects.filter(p => p.order_won === true).length, tone: 'bg-[#59191F] text-white', Icon: Tag },
           ].map(({ label, value, tone, Icon }) => (
             <div key={label} className={`min-w-0 rounded-[20px] p-4 flex flex-col gap-2 ${tone}`}>
               <Icon className="h-5 w-5" aria-hidden />
