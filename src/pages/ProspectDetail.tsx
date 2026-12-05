@@ -45,6 +45,7 @@ import {
 import { formatDateTime, formatCurrency } from '@/lib/format'
 import { useTranslation } from 'react-i18next'
 import { getCountryFlag } from '@/lib/country-flag'
+import { CountryFlag } from '@/components/CountryFlag'
 
 interface Prospect {
   id: string
@@ -706,10 +707,10 @@ export default function ProspectDetail() {
   }
 
   return (
-    <div className="container mx-auto py-8 px-4 space-y-6">
+    <div className="we-page-shell space-y-5">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
+      <div className="we-page-header rounded-[26px] border border-border bg-card p-5 sm:p-6">
+        <div className="flex min-w-0 flex-wrap items-start gap-4">
           <Link to="/prospects">
             <Button variant="outline" size="sm">
               <ArrowLeft className="w-4 h-4 mr-2" />
@@ -717,10 +718,10 @@ export default function ProspectDetail() {
             </Button>
           </Link>
           <div>
-            <h1 className="we-page-title">
+            <h1 className="we-page-title break-words">
               {`${prospect.first_name || ''} ${prospect.last_name || ''}`.trim()} — {prospect.company_name}
             </h1>
-            <div className="flex items-center gap-2 mt-2">
+            <div className="flex flex-wrap items-center gap-2 mt-2">
               {stages.length > 0 ? (
                 <Select
                   value={prospect.stage_id || stages[0]?.id}
@@ -768,7 +769,7 @@ export default function ProspectDetail() {
               {prospect.country && (
                 <Badge variant="secondary">
                   {getCountryFlag(prospect.country) && (
-                    <span className="mr-1" aria-hidden>{getCountryFlag(prospect.country)}</span>
+                    <CountryFlag emoji={getCountryFlag(prospect.country)} />
                   )}
                   {prospect.country}
                 </Badge>
@@ -777,7 +778,7 @@ export default function ProspectDetail() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Select value={prospect.prospect_status} onValueChange={handleUpdateStatus}>
             <SelectTrigger className="w-48">
               <SelectValue />
@@ -900,9 +901,9 @@ export default function ProspectDetail() {
         </AlertDialogContent>
       </AlertDialog>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
         {/* Left Column */}
-        <div className="lg:col-span-2 space-y-6">
+        <div className="min-w-0 xl:col-span-2 space-y-4">
           {/* Contact Info */}
           <Card>
             <CardHeader>
@@ -910,7 +911,7 @@ export default function ProspectDetail() {
             </CardHeader>
             <CardContent className="space-y-4">
               {editing ? (
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <Label>{t('prospectDetail.contact.firstName')}</Label>
                     <Input
@@ -1032,7 +1033,7 @@ export default function ProspectDetail() {
                         {prospect.country && (
                           <div>
                             {getCountryFlag(prospect.country) && (
-                              <span className="mr-1" aria-hidden>{getCountryFlag(prospect.country)}</span>
+                              <CountryFlag emoji={getCountryFlag(prospect.country)} />
                             )}
                             {prospect.country}
                           </div>
@@ -1292,7 +1293,7 @@ export default function ProspectDetail() {
         </div>
 
         {/* Right Column */}
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-4">
           {/* Commercial follow-up (always editable by owner) */}
           <Card>
             <CardHeader>
@@ -1373,7 +1374,7 @@ export default function ProspectDetail() {
                         onChange={(e) => setProspect(prev => prev ? { ...prev, estimated_amount: parseFloat(e.target.value) || 0 } : null)}
                       />
                     ) : (
-                      <p className="text-lg font-semibold text-green-600">
+                      <p className="we-stat-number text-[#4F6B0A]">
                         {prospect.estimated_amount ? formatCurrency(prospect.estimated_amount, 'EUR', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) : t('prospectDetail.commercial.notSet')}
                       </p>
                     )}
@@ -1429,7 +1430,7 @@ export default function ProspectDetail() {
                   </p>
                 ) : (
                   notes.map(note => (
-                    <div key={note.id} className="p-3 bg-muted rounded-lg group">
+                    <div key={note.id} className="p-4 bg-muted rounded-2xl group">
                       {editingNoteId === note.id ? (
                         <div className="space-y-2">
                           <Textarea
