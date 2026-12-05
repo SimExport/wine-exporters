@@ -481,7 +481,7 @@ const Importers = () => {
       {/* Header */}
       <div className="mb-6 flex items-start justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-foreground">{t('importers.title')}</h1>
+          <h1 className="we-page-title text-foreground">{t('importers.title')}</h1>
           <p className="text-muted-foreground mt-2">
             {totalDbContacts > 0
               ? t('importers.subtitleWithCount', { count: totalDbContacts.toLocaleString(localeCode) })
