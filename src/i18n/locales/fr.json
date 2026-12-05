@@ -1881,13 +1881,13 @@
       }
     },
     "stageColors": {
-      "slate": "Ardoise",
+      "slate": "Sable",
       "bordeaux": "Bordeaux",
-      "amber": "Ambre",
-      "green": "Vert",
+      "amber": "Orange",
+      "green": "Vert olive",
       "blue": "Bleu",
-      "violet": "Violet",
-      "gray": "Gris",
+      "violet": "Menthe",
+      "gray": "Taupe",
       "rose": "Rose"
     },
     "customize": {
