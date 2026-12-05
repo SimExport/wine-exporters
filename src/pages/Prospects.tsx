@@ -769,7 +769,7 @@ export default function Prospects() {
                           {getLeadOriginLabel(prospect, t)}
                         </Badge>
                       </TableCell>}
-                      {isVisible('company') && <TableCell className="font-medium">
+                      {isVisible('company') && <TableCell className="font-display font-bold text-[17px] text-primary">
                         {prospect.company_name}
                       </TableCell>}
                       {isVisible('contact') && <TableCell>
