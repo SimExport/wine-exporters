@@ -10,16 +10,16 @@ const PublicLayout = ({ children }: { children: ReactNode }) => {
   const { t } = useTranslation();
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur">
+      <header className="we-public-header sticky top-0 z-30 border-b">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link to="/" aria-label="WineExporters">
-            <BrandLogo className="h-9 w-auto" />
+            <BrandLogo variant="whiteTransparent" className="h-9 w-auto" />
           </Link>
           <nav className="flex items-center gap-2 sm:gap-4">
-            <Link to="/ressources" className="hidden text-sm font-medium text-foreground/80 hover:text-foreground sm:inline">
+            <Link to="/ressources" className="hidden text-sm font-medium text-white hover:text-white sm:inline">
               {t("seoArticles.nav.resources")}
             </Link>
-            <LanguageSwitcher />
+            <LanguageSwitcher variant="sidebar" />
             <Button asChild variant="ghost" size="sm">
               <Link to="/auth">{t("seoArticles.nav.login")}</Link>
             </Button>
@@ -30,8 +30,8 @@ const PublicLayout = ({ children }: { children: ReactNode }) => {
         </div>
       </header>
       <main className="flex-1">{children}</main>
-      <footer className="border-t py-8">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 text-sm text-muted-foreground sm:flex-row sm:px-6">
+      <footer className="we-public-footer border-t py-8">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 text-sm text-white sm:flex-row sm:px-6">
           <span>© {new Date().getFullYear()} WineExporters by ExportVins</span>
           <div className="flex gap-4">
             <Link to="/annuaire.html" className="hover:text-foreground">{t("publicDirectory.nav")}</Link>
