@@ -1,3 +1,4 @@
+import { EMAIL_BODY_FONT, EMAIL_HEADING_STYLE, EMAIL_CTA_STYLE, emailFrame } from "./email-brand.ts";
 // React-free helpers for producer campaign notifications (scheduled + launched).
 // Shared by Edge Functions and the admin UI (estimate). Results wording is NOT here (unchanged).
 
@@ -32,13 +33,7 @@ export function formatParisDateTime(iso: string, lang: Lang): string {
 export const campaignUrl = (id: string) => `https://wine-exporters.com/campaigns/${id}`;
 
 function layout(h1: string, paragraphs: string[], cta: string, url: string, footer: string) {
-  return `<div style="font-family:Arial,sans-serif;background-color:#f5f1ee;padding:32px 16px;">
-<div style="max-width:600px;margin:0 auto;background-color:#ffffff;border-radius:8px;overflow:hidden;">
-<div style="background-color:#59191F;padding:24px 32px;text-align:center;"><div style="color:#ffffff;font-size:24px;font-weight:700;">WineExporters</div><div style="color:#e8d4d6;font-size:12px;margin-top:4px;">by ExportVins</div></div>
-<div style="padding:32px;"><h1 style="color:#59191F;font-size:22px;margin:0 0 16px;">${h1}</h1>
-${paragraphs.map((p) => `<p style="color:#333333;font-size:15px;line-height:1.6;margin:0 0 16px;">${p}</p>`).join("\n")}
-<p style="margin:12px 0 32px;text-align:center;"><a href="${url}" style="background-color:#59191F;color:#ffffff;padding:14px 28px;text-decoration:none;border-radius:6px;display:inline-block;font-weight:600;font-size:15px;">${cta}</a></p>
-<p style="color:#888888;font-size:12px;margin:0;border-top:1px solid #eeeeee;padding-top:20px;">${footer}</p></div></div></div>`;
+  return emailFrame(`<h1 style="${EMAIL_HEADING_STYLE}">${h1}</h1>${paragraphs.map(p => `<p style="font-family:${EMAIL_BODY_FONT};color:#2A0D10;font-size:15px;line-height:1.6;margin:0 0 16px;">${p}</p>`).join("\n")}<p style="margin:12px 0 16px;text-align:center;"><a href="${url}" style="${EMAIL_CTA_STYLE}">${cta}</a></p>`,footer);
 }
 
 export interface BuiltEmail { subject: string; html: string }
