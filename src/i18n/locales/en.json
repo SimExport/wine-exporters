@@ -680,6 +680,7 @@
     "title": "Navigation"
   },
   "sidebar": {
+    "clearNotifications": "Clear notifications",
     "notifications": "Notifications",
     "noNotifications": "No notifications",
     "markAllRead": "Mark all read",
@@ -928,6 +929,10 @@
       "addedOn": "added {{date}}"
     },
     "weekly": {
+      "subtitle": "A selection of potential buyers matched to your winery.",
+      "why": "Why this importer?",
+      "count_one": "{{count}} suggestion",
+      "count_other": "{{count}} suggestions",
       "title": "Your importers of the week",
       "loading": "Loading suggestions…",
       "purchaseRequest": "Purchase request",
