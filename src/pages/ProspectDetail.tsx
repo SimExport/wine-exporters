@@ -693,7 +693,7 @@ export default function ProspectDetail() {
     return (
       <div className="container mx-auto py-8 px-4">
         <div className="text-center">
-          <h1 className="text-2xl font-bold mb-4">{t('prospectDetail.notFound')}</h1>
+          <h1 className="we-page-title mb-4">{t('prospectDetail.notFound')}</h1>
           <Link to="/prospects">
             <Button variant="outline">
               <ArrowLeft className="w-4 h-4 mr-2" />
@@ -717,7 +717,7 @@ export default function ProspectDetail() {
             </Button>
           </Link>
           <div>
-            <h1 className="text-3xl font-bold">
+            <h1 className="we-page-title">
               {`${prospect.first_name || ''} ${prospect.last_name || ''}`.trim()} — {prospect.company_name}
             </h1>
             <div className="flex items-center gap-2 mt-2">
