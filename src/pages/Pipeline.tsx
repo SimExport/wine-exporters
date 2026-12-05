@@ -24,7 +24,7 @@ import { fr, enUS } from 'date-fns/locale'
 import { useTranslation } from 'react-i18next'
 import { StagesManagerDialog, type PipelineStage } from '@/components/pipeline/StagesManagerDialog'
 import { Settings2 } from 'lucide-react'
-import { DEFAULT_STAGE_COLORS, getStageColor } from '@/components/pipeline/stage-colors'
+import { DEFAULT_STAGE_COLORS, getStageDisplayColor } from '@/components/pipeline/stage-colors'
 import { getCountryFlag } from '@/lib/country-flag'
 import { CountryFlag } from '@/components/CountryFlag'
 
@@ -756,13 +756,13 @@ export default function Pipeline() {
                 onDragOver={handleDragOver}
                 onDrop={() => handleDrop(stage.id)}
               >
-                <div className="h-1" style={{ backgroundColor: getStageColor(stage.color) }} />
+                <div className="h-1" style={{ backgroundColor: getStageDisplayColor(stage.color) }} />
                 <div className="p-3 border-b border-border/50">
                   <div className="flex items-center justify-between">
                     <h3 className="font-semibold text-sm flex items-center gap-2">
                       <span
-                        className="inline-block w-2.5 h-2.5 rounded-full flex-shrink-0"
-                        style={{ backgroundColor: getStageColor(stage.color) }}
+                        className="inline-block w-2.5 h-2.5 rounded-full flex-shrink-0 border border-[#59191F]/20"
+                        style={{ backgroundColor: getStageDisplayColor(stage.color) }}
                       />
                       {stage.name}
                     </h3>
@@ -927,7 +927,7 @@ export default function Pipeline() {
                                 {visibleFields.has('inactivity') ? (() => {
                                   const info = getInactivityInfo(prospect.last_activity_at)
                                   return (
-                                    <div className={`flex items-center gap-1 text-[10px] ${info.isAlert ? 'text-orange-500' : 'text-muted-foreground'}`}>
+                                    <div className={`flex items-center gap-1 text-[10px] ${info.isAlert ? 'text-[#9A2A08]' : 'text-muted-foreground'}`}>
                                       {info.isAlert ? <AlertTriangle className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
                                       {info.label}
                                     </div>
