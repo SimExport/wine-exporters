@@ -97,13 +97,13 @@ export function InterestedContactsSection({
     <section className="lg:col-span-2 min-w-0 rounded-[26px] border border-border bg-[#FBF7F1] p-4 sm:p-6">
       <div className="pb-5 space-y-3">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="flex flex-wrap items-center gap-2 text-[22px] font-bold">
+          <h2 className="flex flex-wrap items-center gap-2 font-display text-[22px] font-bold">
             <Users className="h-5 w-5" />
             {t('campaigns.detail.interestedContactsCard')}
             <Badge variant="secondary" className="ml-2">{total}</Badge>
           </h2>
           <div className="flex items-center gap-3 min-w-[220px]">
-            <span className="text-xs text-muted-foreground whitespace-nowrap">
+            <span className="text-[13px] text-muted-foreground whitespace-nowrap">
               {t('campaigns.detail.interestedContacts.progress', {
                 added: addedCount, total, defaultValue: `${addedCount} / ${total} ajoutés`,
               })}
@@ -200,7 +200,7 @@ function ProspectCard({
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b pb-4">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 min-w-0">
-            <h3 className="font-bold text-[19px] break-words min-w-0">{c.company_name}</h3>
+            <h3 className="font-display font-bold text-[19px] text-primary break-words min-w-0">{c.company_name}</h3>
           </div>
           {(c.contact_name || c.email) && (
             <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
@@ -232,7 +232,7 @@ function ProspectCard({
 
       {c.message && (
         <div className="rounded-[14px] border-l-4 border-[#FF7A3D] bg-[#FBE3D4] px-4 py-3">
-          <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+          <p className="text-[12px] font-bold text-[#9A2A08]">
             {t('campaigns.detail.interestedContacts.prospectMessage', { defaultValue: 'Message du prospect' })}
           </p>
           <p className="mt-1 text-sm text-foreground/80 whitespace-pre-wrap">{c.message}</p>
@@ -248,7 +248,7 @@ function ProspectCard({
             <Button variant="link" size="sm"
               type="button"
               onClick={() => setExpanded((v) => !v)}
-              className="mt-1 h-auto p-0 text-xs"
+              className="mt-1 h-auto p-0 text-[13px]"
             >
               {expanded
                 ? t('campaigns.detail.interestedContacts.seeLess', { defaultValue: 'Voir moins' })
@@ -268,7 +268,7 @@ function ProspectCard({
           </Button>
           </CollapsibleTrigger>
           <CollapsibleContent className="pt-2">
-            <div className="rounded-[14px] bg-muted p-4 text-sm whitespace-pre-wrap">
+            <div className="rounded-[14px] bg-muted p-4 text-[15px] leading-relaxed whitespace-pre-wrap">
               {actions}
             </div>
           </CollapsibleContent>
