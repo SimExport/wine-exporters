@@ -35,3 +35,20 @@ export function getStageColor(color?: string | null): string {
   if (!color) return DEFAULT_STAGE_COLOR
   return color
 }
+
+// Presentation only: existing persisted choices and default values stay untouched.
+const STAGE_DISPLAY_COLORS: Record<string, string> = {
+  '#64748B': '#E9DFD2',
+  '#2563EB': '#DDEBFF',
+  '#7C3AED': '#8FD3C1',
+  '#D97706': '#FF7A3D',
+  '#E11D48': '#E7A6B8',
+  '#9F1239': '#59191F',
+  '#16A34A': '#4F6B0A',
+  '#6B7280': '#B6A69A',
+}
+
+export function getStageDisplayColor(color?: string | null): string {
+  const stored = getStageColor(color)
+  return STAGE_DISPLAY_COLORS[stored.toUpperCase()] ?? stored
+}
