@@ -86,6 +86,12 @@
     "errorDescription": "Impossible de sauvegarder le rappel"
   },
   "nav": {
+    "prospecting": "Prospection",
+    "followUp": "Suivi commercial",
+    "support": "Ressources et aide",
+    "creditBalance": "Crédits disponibles",
+    "searchCredits": "Recherches",
+    "exportCredits": "Exports de contacts",
     "navigation": "Navigation",
     "administration": "Administration",
     "configuration": "Configuration",
