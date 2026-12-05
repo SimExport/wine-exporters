@@ -27,16 +27,16 @@ interface Campaign {
   prospect_count?: number;
 }
 
-const CAMPAIGN_STATUS_COLORS = {
-  draft: 'secondary',
-  pending_validation: 'yellow',
-  scheduled: 'default',
-  send_review: 'outline',
-  approved: 'green',
-  sending: 'blue',
-  results: 'purple',
-  failed: 'red'
-} as const;
+const CAMPAIGN_STATUS_COLORS: Record<string, string> = {
+  draft: 'bg-muted text-muted-foreground',
+  pending_validation: 'bg-[#FFF1C9] text-[#7A5300]',
+  scheduled: 'bg-[#EEF9C8] text-[#3E5406]',
+  send_review: 'bg-[#FFF1C9] text-[#7A5300]',
+  approved: 'bg-[#EEF9C8] text-[#3E5406]',
+  sending: 'bg-[#DDEBFF] text-[#1B4A8A]',
+  results: 'bg-[#EEF9C8] text-[#3E5406]',
+  failed: 'bg-[#FBE3D4] text-[#9A2A08]',
+};
 
 const Campaigns = () => {
   const { user } = useAuth();
@@ -118,8 +118,8 @@ const Campaigns = () => {
   };
 
   const getStatusBadge = (status: string) => {
-    const color = CAMPAIGN_STATUS_COLORS[status as keyof typeof CAMPAIGN_STATUS_COLORS] || 'secondary';
-    return <Badge variant={color as any}>
+    const color = CAMPAIGN_STATUS_COLORS[status] || 'bg-muted text-muted-foreground';
+    return <Badge variant="outline" className={`border-transparent ${color}`}>
         {t(`campaigns.status.${status}`, { defaultValue: status })}
       </Badge>;
   };
