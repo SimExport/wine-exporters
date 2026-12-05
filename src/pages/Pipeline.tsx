@@ -558,10 +558,10 @@ export default function Pipeline() {
   }
 
   return (
-    <div className="we-page-shell">
-      <div className="space-y-6">
+    <div className="we-page-shell we-crm-pipeline">
+      <div className="space-y-3">
         {/* Header */}
-        <div className="we-page-header">
+        <div className="we-page-header we-crm-header">
           <div>
             <h1 className="we-page-title">{t('pipeline.title')}</h1>
             <p className="text-muted-foreground">{t('pipeline.subtitle')}</p>
@@ -772,23 +772,23 @@ export default function Pipeline() {
         </div>
 
         {/* Counts derived only from the loaded, non-archived leads. */}
-        <section className="grid grid-cols-2 gap-3 xl:grid-cols-4" aria-label={t('pipeline.metrics.title')}>
+        <section className="grid grid-cols-2 gap-2 xl:grid-cols-4" aria-label={t('pipeline.metrics.title')}>
           {[
             { label: t('pipeline.metrics.prospects'), value: prospects.length, tone: 'bg-white text-[#2A0D10] border border-border', Icon: UsersRound },
             { label: t('pipeline.metrics.reminders'), value: prospects.filter(p => p.remind_at && new Date(p.remind_at).getTime() <= Date.now()).length, tone: 'bg-[#FF7A3D] text-[#2A0D10]', Icon: BellRing },
             { label: t('pipeline.metrics.samples'), value: prospects.filter(p => !!p.samples_sent_at).length, tone: 'bg-[#8FD3C1] text-[#2A0D10]', Icon: Package },
             { label: t('pipeline.metrics.orders'), value: prospects.filter(p => p.order_won === true).length, tone: 'bg-[#59191F] text-white', Icon: Tag },
           ].map(({ label, value, tone, Icon }) => (
-            <div key={label} className={`min-w-0 rounded-[20px] p-4 flex flex-col gap-2 ${tone}`}>
-              <Icon className="h-5 w-5" aria-hidden />
-              <span className="we-stat-number">{value}</span>
-              <span className="text-sm font-semibold">{label}</span>
+            <div key={label} className={`min-w-0 rounded-[16px] px-3 py-2.5 flex items-center gap-2.5 sm:gap-3 ${tone}`}>
+              <Icon className="h-5 w-5 shrink-0" aria-hidden />
+              <span className="font-display text-[28px] sm:text-[30px] font-extrabold leading-none shrink-0 tabular-nums">{value}</span>
+              <span className="text-[12px] sm:text-[13px] leading-tight font-semibold min-w-0">{label}</span>
             </div>
           ))}
         </section>
 
         {/* Kanban Board */}
-        <div className="flex gap-4 overflow-x-auto pb-4">
+        <div className="flex gap-3 overflow-x-auto pb-3">
           {stages.map((stage, idx) => {
             const statusProspects = getProspectsByStageId(stage.id, idx === 0)
             
@@ -806,7 +806,7 @@ export default function Pipeline() {
                   </div>
                 </div>
 
-                <ScrollArea className="h-[max(300px,calc(100dvh-420px))]">
+                <ScrollArea className="we-kanban-scroll">
                   <div className="p-3 space-y-3">
                     {statusProspects.map(prospect => (
                       <Card
