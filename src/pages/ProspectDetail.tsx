@@ -27,7 +27,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { getStageColor } from '@/components/pipeline/stage-colors'
+import { getStageDisplayColor } from '@/components/pipeline/stage-colors'
 import { 
   ArrowLeft, 
   Mail, 
@@ -735,8 +735,8 @@ export default function ProspectDetail() {
                         return (
                           <span className="flex items-center gap-2">
                             <span
-                              className="inline-block w-2.5 h-2.5 rounded-full"
-                              style={{ backgroundColor: getStageColor(current.color) }}
+                              className="inline-block w-2.5 h-2.5 rounded-full border border-[#59191F]/20"
+                              style={{ backgroundColor: getStageDisplayColor(current.color) }}
                             />
                             {current.name}
                           </span>
@@ -749,8 +749,8 @@ export default function ProspectDetail() {
                       <SelectItem key={s.id} value={s.id}>
                         <span className="flex items-center gap-2">
                           <span
-                            className="inline-block w-2.5 h-2.5 rounded-full"
-                            style={{ backgroundColor: getStageColor(s.color) }}
+                            className="inline-block w-2.5 h-2.5 rounded-full border border-[#59191F]/20"
+                            style={{ backgroundColor: getStageDisplayColor(s.color) }}
                           />
                           {s.name}
                         </span>
