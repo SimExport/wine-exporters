@@ -237,7 +237,7 @@ const CampaignsMock = () => (
         </div>
         <div className="flex flex-wrap gap-1.5">
           {c.markets.map(m => (
-            <Badge key={m} variant="outline" className="font-normal">{m}</Badge>
+            <Badge key={m} variant="outline" className="font-normal gap-1.5"><CountryFlag emoji={Array.from(m).slice(0, 2).join("")} />{Array.from(m).slice(2).join("").trim()}</Badge>
           ))}
         </div>
         <div className="space-y-1.5">
@@ -399,7 +399,7 @@ const VideoCtaButton = ({
   className?: string;
   variant?: "outline" | "secondary";
 }) => (
-  <Button size="lg" variant={variant} className={`text-lg px-8 ${className}`} onClick={openDemo}>
+  <Button size="lg" variant={variant} className={`max-w-full whitespace-normal text-center h-auto py-3 text-base sm:text-lg px-5 sm:px-8 ${className}`} onClick={openDemo}>
     <PlayCircle className="mr-2 h-5 w-5" />
     {label}
   </Button>
@@ -494,7 +494,7 @@ const LandingPage = () => {
                     <ArrowRight className="ml-2 h-5 w-5" />
                   </Link>
                 </Button>
-                <Button size="lg" variant="outline" asChild className="text-lg px-8">
+                <Button size="lg" variant="outline" asChild className="max-w-full whitespace-normal text-center h-auto py-3 text-base sm:text-lg px-5 sm:px-8">
                   <Link to="/decouvrir">
                     {t("landing.hero.ctaSecondary")}
                   </Link>
@@ -572,7 +572,7 @@ const LandingPage = () => {
                     }>
 
                     {/* Text */}
-                    <div className="flex-1 space-y-5">
+                    <div className="flex-1 min-w-0 w-full space-y-5">
                       <h3 className="font-display text-2xl sm:text-3xl font-bold leading-tight">
                         {t(`landing.method.${p.id}.title`)}
                       </h3>
@@ -593,7 +593,7 @@ const LandingPage = () => {
                       </ul>
                     </div>
                     {/* Visual */}
-                    <div className="flex-1 w-full max-w-md lg:max-w-none">
+                    <div className="flex-1 min-w-0 w-full max-w-md lg:max-w-none">
                       <PillarVisual id={p.id} />
                     </div>
                   </div>
@@ -703,10 +703,10 @@ const LandingPage = () => {
 
           <FadeIn delay={0.15}>
             <Card className="border-2 border-primary">
-              <CardContent className="p-10">
+              <CardContent className="p-5 sm:p-10">
                 <div className="text-center mb-8">
                   <h3 className="text-2xl font-bold mb-2">{t("landing.pricing.planName")}</h3>
-                  <div className="flex items-baseline justify-center gap-1">
+                  <div className="flex flex-wrap items-baseline justify-center gap-1">
                     <span className="font-display text-5xl font-extrabold text-primary">199€</span>
                     <span className="text-muted-foreground text-lg">{t("landing.pricing.priceSuffix")}</span>
                   </div>
@@ -718,7 +718,7 @@ const LandingPage = () => {
                       <span>{item}</span>
                     </li>)}
                 </ul>
-                <Button size="lg" className="w-full text-lg" onClick={openDemo}>
+                <Button size="lg" className="w-full min-w-0 whitespace-normal text-center h-auto py-3 px-3 sm:px-8 text-base sm:text-lg" onClick={openDemo}>
                   <PlayCircle className="mr-2 h-5 w-5" />
                   {t("landing.hero.ctaVideo")}
                 </Button>
@@ -768,8 +768,8 @@ const LandingPage = () => {
               {t("landing.finalCta.subtitle")}
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <VideoCtaButton label={t("landing.hero.ctaVideo")} className="px-10" />
-              <Button size="lg" variant="outline" asChild className="text-lg px-10">
+              <VideoCtaButton label={t("landing.hero.ctaVideo")} className="px-5 sm:px-10" />
+              <Button size="lg" variant="outline" asChild className="max-w-full whitespace-normal text-center h-auto py-3 text-base sm:text-lg px-5 sm:px-10">
                 <Link to="/demande-demo">
                   {t("landing.finalCta.button")}
                   <ArrowRight className="ml-2 h-5 w-5" />
@@ -787,7 +787,7 @@ const LandingPage = () => {
             <BrandLogo variant="markCream" className="h-10 w-10" />
             {t("landing.footer.copyright")}
           </span>
-          <div className="flex gap-6">
+          <div className="flex flex-wrap justify-center gap-6">
             <a href="mailto:contact@exportvins.com" className="hover:text-white hover:underline transition-colors">
               {t("landing.footer.contact")}
             </a>
