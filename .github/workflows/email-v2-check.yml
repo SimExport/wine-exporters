@@ -22,4 +22,4 @@ jobs:
       - name: Native auth and weekly source checks (read-only)
         run: deno test --allow-read=supabase/templates,supabase/functions/we-opportunity-weekly/index.ts,supabase/functions/weekly-importer-recommendations/index.ts supabase/functions/_shared/email-auth-weekly.test.ts
       - name: Weekly function type diagnostics (no function invocation)
-        run: deno check supabase/functions/we-opportunity-weekly/index.ts supabase/functions/weekly-importer-recommendations/index.ts
+        run: deno check --node-modules-dir=none supabase/functions/we-opportunity-weekly/index.ts supabase/functions/weekly-importer-recommendations/index.ts
