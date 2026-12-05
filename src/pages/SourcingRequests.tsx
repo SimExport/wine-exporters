@@ -1,3 +1,4 @@
+import { BrandLoading } from '@/components/BrandLoading';
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -233,9 +234,7 @@ export default function SourcingRequests() {
 
   if (subLoading) {
     return (
-      <div className="container mx-auto max-w-5xl px-4 py-8 flex items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-      </div>
+      <BrandLoading compact />
     );
   }
 
