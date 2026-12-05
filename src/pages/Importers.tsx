@@ -1,3 +1,4 @@
+import { BrandLoading } from '@/components/BrandLoading';
 import { useState, useEffect, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -470,11 +471,7 @@ const Importers = () => {
 
   // Show loading state while checking subscription
   if (subscriptionLoading) {
-    return <div className="we-page-shell">
-        <div className="flex items-center justify-center h-64">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-        </div>
-      </div>;
+    return <BrandLoading compact />;
   }
 
   return <div className="we-page-shell">
