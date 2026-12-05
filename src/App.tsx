@@ -9,6 +9,7 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import DashboardLayout from "@/components/DashboardLayout";
 import AdminRoute from "@/components/AdminRoute";
 import LandingPage from "./pages/LandingPage";
+import { BrandLoading } from "@/components/BrandLoading";
 import Auth from "./pages/Auth";
 import DemoRequest from "./pages/DemoRequest";
 import SpotVideoPage from "./pages/SpotVideoPage";
@@ -70,9 +71,7 @@ const AuthenticatedApp = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-      </div>
+      <BrandLoading />
     );
   }
 
