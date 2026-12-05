@@ -1,3 +1,4 @@
+import { BrandLoading } from "@/components/BrandLoading";
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -122,9 +123,7 @@ export function LeadsWorldMap({ campaignIds }: LeadsWorldMapProps) {
       </CardHeader>
       <CardContent>
         {loading ? (
-          <div className="flex items-center justify-center h-48">
-            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary" />
-          </div>
+          <BrandLoading compact />
         ) : bubbles.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-48 text-center">
             <Globe className="h-10 w-10 text-muted-foreground/30 mb-3" />
