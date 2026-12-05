@@ -145,16 +145,16 @@ const Discover = () => {
     <div className="min-h-screen bg-[#F6EFE4] font-sans text-[#2A0D10]">
       <SEO title={t.seoTitle} description={t.seoDesc} path="/decouvrir" />
 
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-7">
+      <header className="we-public-header"><div className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-4">
         <Link to="/" className="inline-block">
-          <BrandLogo className="h-20 w-auto max-w-[360px] sm:h-24" />
+          <BrandLogo variant="whiteTransparent" className="h-12 w-auto max-w-[200px] sm:h-14" />
         </Link>
-        <LanguageSwitcher />
-      </header>
+        <LanguageSwitcher variant="sidebar" />
+      </div></header>
 
       <main className="mx-auto grid w-full max-w-6xl gap-12 px-6 pb-20 pt-4 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-16">
         <section>
-          <p className="mb-6 inline-flex items-center gap-2 rounded-full bg-[#EEF9C8] px-3 py-1 text-[13px] font-medium uppercase tracking-[0.12em] text-[#6B4A4D]">
+          <p className="mb-6 inline-flex items-center gap-2 rounded-full bg-[#EEF9C8] px-3 py-1 text-[13px] font-semibold uppercase tracking-[0.12em] text-[#3E5406]">
             {t.eyebrow}
           </p>
           <h1 className="font-display text-[2.4rem] font-extrabold leading-[1.12] text-[#59191F] sm:text-[3.1rem]">
