@@ -460,6 +460,6 @@ body:has(.we-app, .we-public, .we-loading) {
 .we-public .we-home-header .we-home-signin { color: white; }
 .we-public .we-home-header .we-home-signin:hover { color: white; background: #6E252C; }
 .we-public .we-home-stat { background: #FFFFFF; border: 1px solid #E8DACA; border-radius: 24px; padding: 26px 12px; }
-.we-public .we-home-stat:nth-child(2) { background: #C8F031; border-color: #C8F031; }
-.we-public .we-home-stat:nth-child(3) { background: #59191F; border-color: #59191F; color: white; }
-.we-public .we-home-stat:nth-child(3) .we-home-stat-number, .we-public .we-home-stat:nth-child(3) .we-home-stat-label { color: white; }
+.we-public .we-home-stat-grid > :nth-child(2) .we-home-stat { background: #C8F031; border-color: #C8F031; }
+.we-public .we-home-stat-grid > :nth-child(3) .we-home-stat { background: #59191F; border-color: #59191F; color: white; }
+.we-public .we-home-stat-grid > :nth-child(3) .we-home-stat .we-home-stat-number, .we-public .we-home-stat-grid > :nth-child(3) .we-home-stat .we-home-stat-label { color: white; }
