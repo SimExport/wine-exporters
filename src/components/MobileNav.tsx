@@ -40,7 +40,7 @@ const navigationItems = [
   { key: 'dashboard', url: '/dashboard', icon: LayoutDashboard },
   { key: 'profile', url: '/profile', icon: User },
   { key: 'importers', url: '/importers', icon: Database },
-  { key: 'campaigns', url: '/campaigns', icon: Target },
+  { key: 'campaigns', url: '/campaigns', icon: Mail },
   { key: 'sourcing', url: '/recherches', icon: FileSearch },
   { key: 'opportunities', url: '/opportunites', icon: Sparkles },
   { key: 'crm', url: '/pipeline', icon: Kanban },
