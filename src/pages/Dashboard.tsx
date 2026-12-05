@@ -229,7 +229,7 @@ const Dashboard = () => {
           </div>
         )}
 
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] items-start">
+        <div className={`grid grid-cols-1 gap-4 items-start ${!profileError && !isProfileIncomplete && Object.values(steps).every(step => step === true) ? "" : "xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"}`}>
           <PriorityActions actions={priorityActions} profileIncomplete={isProfileIncomplete} />
           <GettingStartedCard done={{ profile: profileError ? null : !isProfileIncomplete, ...steps }} />
         </div>
