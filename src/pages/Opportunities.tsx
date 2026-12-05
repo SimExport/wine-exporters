@@ -525,7 +525,7 @@ export default function Opportunities() {
                 const origins = splitMulti(pick(r, 'origins'));
                 const volumeDisplay = pick(r, 'volume');
                 return (
-                  <Card key={r.id} data-opportunity-key={`importer:${r.id}`} aria-current={focusKey === `importer:${r.id}` ? 'true' : undefined} className={`flex flex-col scroll-mt-24${focusClass(`importer:${r.id}`)}`}>
+                  <Card key={r.id} data-opportunity-key={`importer:${r.id}`} aria-current={focusKey === `importer:${r.id}` ? 'true' : undefined} className={`we-interactive-card flex flex-col scroll-mt-24${focusClass(`importer:${r.id}`)}`}>
                     <CardContent className="pt-5 px-5 pb-4 flex-1 space-y-3">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
@@ -608,7 +608,7 @@ export default function Opportunities() {
                   </div>
                 );
                 return (
-                  <Card key={t.id} data-opportunity-key={`tender:${t.id}`} aria-current={focusKey === `tender:${t.id}` ? 'true' : undefined} className={`flex min-w-0 flex-col border-primary/20 scroll-mt-24${focusClass(`tender:${t.id}`)}`}>
+                  <Card key={t.id} data-opportunity-key={`tender:${t.id}`} aria-current={focusKey === `tender:${t.id}` ? 'true' : undefined} className={`we-interactive-card flex min-w-0 flex-col border-primary/20 scroll-mt-24${focusClass(`tender:${t.id}`)}`}>
                     <CardContent className="pt-5 px-5 pb-4 flex-1 space-y-3">
                       <div className="flex flex-col items-start justify-between gap-3 sm:flex-row">
                         <div className="min-w-0">
@@ -681,7 +681,7 @@ export default function Opportunities() {
               });
 
   return (
-    <div className="container mx-auto py-6 px-4 space-y-6">
+    <div className="we-page-shell space-y-6">
       <SEO
         title={tr('opportunitiesPage.seoTitle')}
         description={tr('opportunitiesPage.seoDescription')}
