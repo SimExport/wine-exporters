@@ -1,3 +1,4 @@
+import { BrandLoading } from "@/components/BrandLoading";
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
@@ -143,9 +144,7 @@ const DomainProfile = () => {
 
   if (initialLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-      </div>
+      <BrandLoading compact />
     );
   }
 
@@ -154,7 +153,7 @@ const DomainProfile = () => {
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-4xl mx-auto">
           <div className="mb-8">
-            <h1 className="text-3xl font-bold text-foreground">{t('domainProfile.title')}</h1>
+            <h1 className="we-page-title text-foreground">{t('domainProfile.title')}</h1>
             <p className="text-muted-foreground mt-2">
               {t('domainProfile.subtitle')}
             </p>
