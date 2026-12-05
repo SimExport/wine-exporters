@@ -530,16 +530,16 @@ export default function Pipeline() {
   }
 
   return (
-    <div className="container mx-auto py-8 px-4">
+    <div className="we-page-shell">
       <div className="space-y-6">
         {/* Header */}
-        <div className="flex justify-between items-center">
+        <div className="we-page-header">
           <div>
             <h1 className="we-page-title">{t('pipeline.title')}</h1>
             <p className="text-muted-foreground">{t('pipeline.subtitle')}</p>
           </div>
 
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm">
@@ -751,7 +751,7 @@ export default function Pipeline() {
             return (
               <div
                 key={stage.id}
-                className="flex-shrink-0 w-72 rounded-lg bg-muted/40 overflow-hidden"
+                className="we-pipeline-column flex-shrink-0 w-72 overflow-hidden"
                 onDragOver={handleDragOver}
                 onDrop={() => handleDrop(stage.id)}
               >
@@ -778,7 +778,7 @@ export default function Pipeline() {
                         key={prospect.id}
                         draggable
                         onDragStart={() => handleDragStart(prospect.id)}
-                        className="cursor-grab active:cursor-grabbing hover:shadow-md transition-shadow"
+                        className="we-pipeline-card cursor-grab active:cursor-grabbing"
                       >
                         <CardContent className="p-3">
                           <div className="flex items-start gap-2">
