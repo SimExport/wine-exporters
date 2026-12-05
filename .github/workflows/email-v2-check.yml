@@ -19,3 +19,7 @@ jobs:
           deno-version: v2.x
       - name: Pure renderer tests (no network permission)
         run: deno test supabase/functions/_shared/email-brand.test.ts
+      - name: Native auth and weekly source checks (read-only)
+        run: deno test --allow-read=supabase/templates,supabase/functions/we-opportunity-weekly/index.ts,supabase/functions/weekly-importer-recommendations/index.ts supabase/functions/_shared/email-auth-weekly.test.ts
+      - name: Weekly function type diagnostics (no function invocation)
+        run: deno check supabase/functions/we-opportunity-weekly/index.ts supabase/functions/weekly-importer-recommendations/index.ts
