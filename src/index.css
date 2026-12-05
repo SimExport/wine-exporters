@@ -187,8 +187,8 @@ body:has(.we-app) {
   --importer-profile-heading: 354.375 56.140% 22.353%;
   --enriched-badge-bg: 73.469 80.328% 88.039%;
   --enriched-badge-fg: 76.923 86.667% 17.647%;
-  --gold: 72.565 86.425% 56.667%;
-  --gold-foreground: 353.793 52.727% 10.784%;
+  --gold: var(--primary);
+  --gold-foreground: var(--primary-foreground);
   --cream: 36.667 50.000% 92.941%;
   --cream-foreground: 354.375 56.140% 22.353%;
   --radius: 14px;
@@ -225,6 +225,9 @@ body:has(.we-app) {
   .we-card { @apply rounded-lg border bg-card text-card-foreground shadow-sm; }
   .we-card-title { @apply text-2xl font-semibold leading-none tracking-tight; }
   .we-input { @apply bg-background; }
+  .we-badge { @apply text-xs font-semibold; }
+  .we-badge-default { @apply bg-primary text-primary-foreground hover:bg-primary/80; }
+  .we-badge-alert { @apply bg-destructive text-destructive-foreground hover:bg-destructive/80; }
 
   :where(body:has(.we-app)) .we-button-primary {
     background: var(--we-action);
@@ -262,6 +265,8 @@ body:has(.we-app) {
   :where(body:has(.we-app)) .we-badge { font-size: 11px; font-weight: 700; }
   :where(body:has(.we-app)) .we-badge-default { background: var(--we-positive-bg); color: var(--we-positive-fg); }
   :where(body:has(.we-app)) .we-badge-alert { background: var(--we-alert-bg); color: var(--we-alert-fg); }
+  :where(body:has(.we-app)) .we-badge-default:hover { background: var(--we-positive-bg); }
+  :where(body:has(.we-app)) .we-badge-alert:hover { background: var(--we-alert-bg); }
   :where(.we-app) h1, :where(.we-app) h2, :where(.we-app) h3,
   :where(.we-app) .font-display { font-family: "Bricolage Grotesque", Inter, Arial, sans-serif; }
   :where(.we-app) .we-page-title {
