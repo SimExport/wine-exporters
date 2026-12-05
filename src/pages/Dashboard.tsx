@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
+import { BrandLoading } from '@/components/BrandLoading';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Grape, Search, Send, Store, Kanban, ArrowRight, AlertCircle, Sparkles, BellRing } from 'lucide-react';
+import { Search, Send, Store, Kanban, ArrowRight, AlertCircle, Sparkles, BellRing } from 'lucide-react';
 import { useCredits } from '@/hooks/useCredits';
 import { GettingStartedCard } from '@/components/dashboard/GettingStartedCard';
 import { PriorityActions } from '@/components/dashboard/PriorityActions';
@@ -103,12 +104,7 @@ const Dashboard = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <Grape className="h-12 w-12 text-primary mx-auto mb-4 animate-pulse" />
-          <p className="text-muted-foreground">{t('dashboardPage.loading')}</p>
-        </div>
-      </div>
+      <BrandLoading label={t('dashboardPage.loading')} />
     );
   }
 
