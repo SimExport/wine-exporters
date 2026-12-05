@@ -19,7 +19,8 @@ export default {
 		},
 		extend: {
 			fontFamily: {
-				display: ['var(--we-display-font, "Caacupe One")', 'Georgia', 'serif']
+				display: ['"Bricolage Grotesque"', 'Inter', 'Arial', 'sans-serif'],
+				sans: ['Inter', 'Arial', 'sans-serif']
 			},
 			colors: {
 				border: 'hsl(var(--border))',
