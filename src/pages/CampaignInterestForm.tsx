@@ -1,3 +1,4 @@
+import { BrandLoading } from "@/components/BrandLoading";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
@@ -105,22 +106,20 @@ export default function CampaignInterestForm() {
   const producerName = info?.producer_name || info?.campaign_name || "";
 
   return (
-    <div className="min-h-screen bg-muted/30 flex flex-col">
+    <div className="min-h-screen bg-background flex flex-col">
       <Helmet>
         <title>{producerName ? `${producerName} — Interest form` : "Interest form"}</title>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
 
-      <header className="py-7 px-4 flex items-center justify-center">
-        <BrandLogo className="h-16 w-auto max-w-[320px]" />
+      <header className="bg-[#59191F] py-5 px-4 flex items-center justify-center">
+        <BrandLogo variant="whiteTransparent" className="h-12 w-auto max-w-[240px]" />
       </header>
 
-      <main className="flex-1 flex items-start justify-center px-4 pb-16">
-        <Card className="w-full max-w-xl">
+      <main className="flex-1 flex items-start justify-center px-4 py-8">
+        <Card className="w-full max-w-xl rounded-[26px]">
           {loading ? (
-            <CardContent className="py-16 text-center text-muted-foreground">
-              Loading…
-            </CardContent>
+            <CardContent><BrandLoading compact label="Loading…" /></CardContent>
           ) : !info ? (
             <CardContent className="py-16 text-center text-muted-foreground">
               This campaign link is invalid or no longer available.
@@ -128,7 +127,7 @@ export default function CampaignInterestForm() {
           ) : submitted ? (
             <CardContent className="py-16 text-center space-y-4">
               <CheckCircle2 className="h-12 w-12 text-primary mx-auto" />
-              <h1 className="text-2xl font-bold">Thank you!</h1>
+              <h1 className="font-display text-[32px] font-extrabold text-primary">Thank you!</h1>
               <p className="text-muted-foreground">
                 {producerName} will be in touch shortly.
               </p>
@@ -136,8 +135,8 @@ export default function CampaignInterestForm() {
           ) : (
             <>
               <CardHeader>
-                <CardTitle className="text-2xl">{producerName}</CardTitle>
-                <p className="text-sm text-muted-foreground pt-1">
+                <CardTitle className="font-display text-[28px] font-extrabold text-primary">{producerName}</CardTitle>
+                <p className="text-[15px] leading-relaxed text-muted-foreground pt-1">
                   Fill in your details and {producerName} will get back to you directly within a few days.
                 </p>
               </CardHeader>
@@ -201,13 +200,13 @@ export default function CampaignInterestForm() {
                       {INTEREST_OPTIONS.map(({ slug, label }) => (
                         <label
                           key={slug}
-                          className="flex items-center gap-2 rounded-md border border-input p-3 cursor-pointer hover:bg-accent transition-colors"
+                          className="flex items-center gap-2 rounded-[14px] border border-input bg-[#FBF7F1] p-3 cursor-pointer hover:bg-[#EEF9C8] transition-colors"
                         >
                           <Checkbox
                             checked={interests.includes(slug)}
                             onCheckedChange={(c) => toggleInterest(slug, c === true)}
                           />
-                          <span className="text-sm">{label}</span>
+                          <span className="text-[14px] font-medium">{label}</span>
                         </label>
                       ))}
                     </div>
