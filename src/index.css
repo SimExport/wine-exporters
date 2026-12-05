@@ -409,3 +409,26 @@ body:has(.we-app) {
     :where(.we-app) .we-page-header > div:first-child { width: 100%; }
   }
 }
+
+@layer components {
+  .we-dialog-overlay { @apply bg-black/80; }
+  .we-dialog-surface { @apply bg-background shadow-lg sm:rounded-lg; }
+  .we-sheet-surface { @apply bg-background shadow-lg; }
+  :where(body:has(.we-app)) .we-dialog-overlay { background: rgba(42,13,16,.44); }
+  :where(body:has(.we-app)) .we-dialog-surface {
+    background: white;
+    border-radius: 26px;
+    max-width: min(calc(100vw - 24px), var(--we-modal-max, 32rem));
+    box-shadow: 0 12px 40px rgba(89,25,31,.14);
+  }
+  :where(body:has(.we-app)) .we-sheet-surface { background: #FBF7F1; }
+  :where(body:has(.we-app)) .we-dialog-title {
+    font-family: "Bricolage Grotesque", Inter, Arial, sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .we-progress-indicator { @apply bg-primary; }
+  :where(body:has(.we-app)) .we-progress-indicator { background: var(--we-action); }
+  :where(body:has(.we-app)) .importer-profile-panel .font-display { font-family: "Bricolage Grotesque", Inter, Arial, sans-serif; }
+}
