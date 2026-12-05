@@ -50,9 +50,9 @@ interface Prospect {
 }
 
 const LEAD_TAG_KEYS = [
-  { key: 'hot',  classes: 'bg-red-100 text-red-700 border-red-200' },
-  { key: 'warm', classes: 'bg-amber-100 text-amber-700 border-amber-200' },
-  { key: 'cold', classes: 'bg-blue-100 text-blue-700 border-blue-200' },
+  { key: 'hot',  classes: 'bg-[#FFE1D6] text-[#9A2A08] border-transparent' },
+  { key: 'warm', classes: 'bg-[#FFF1C9] text-[#7A5300] border-transparent' },
+  { key: 'cold', classes: 'bg-[#DDEBFF] text-[#1B4A8A] border-transparent' },
 ] as const
 
 interface Campaign {
@@ -435,7 +435,7 @@ export default function Prospects() {
       <div className="space-y-6">
         {/* Header */}
         <div>
-          <h1 className="text-3xl font-bold">{t('prospects.title')}</h1>
+          <h1 className="we-page-title">{t('prospects.title')}</h1>
           <p className="text-muted-foreground">{t('prospects.subtitle')}</p>
         </div>
 
