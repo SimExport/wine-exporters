@@ -2568,7 +2568,7 @@
       "badge": "Your export sales office",
       "titleLead": "Find your next",
       "titleHighlight": "international customers.",
-      "subtitle": "Identify the importers that suit your wines, get in touch with them directly and grow your international sales.\nNo middleman, no commission on your sales.",
+      "subtitle": "Find the right buyers, reach them directly and grow your sales.\nNo middlemen, no commission.",
       "ctaPrimary": "Find my future buyers",
       "ctaSecondary": "Request a demo",
       "haveAccount": "I already have an account → Sign in",
@@ -2579,7 +2579,7 @@
       },
       "statsAttribution": "Results achieved through ExportVins support and the WineExporters platform.",
       "database": "27,000+ wine buyer & importer contact records across 145+ countries",
-      "ctaVideo": "Explore the platform — Interactive demo",
+      "ctaVideo": "Explore WineExporters",
       "demoShort": "Interactive demo"
     },
     "pain": {
@@ -2610,8 +2610,8 @@
       "historicalTitle": "More examples of markets opened"
     },
     "pricing": {
-      "title": "Every month, grow your international customer base.",
-      "subtitle": "Explore your markets, receive a selection of importers, launch a managed campaign, respond to buyer requests and follow up on your conversations: all for €199 excl. VAT / month.",
+      "title": "Your export sales office.",
+      "subtitle": "New markets to explore, every month.",
       "planName": "WineExporters",
       "priceSuffix": "excl. VAT / month",
       "commitment": "No commitment. Cancel anytime.",
@@ -2638,7 +2638,7 @@
         },
         {
           "q": "Is there a commitment?",
-          "a": "Yes, a 3-month commitment. After that, the subscription is €199/month with no commitment."
+          "a": "No. There is no minimum commitment. You can cancel at any time."
         },
         {
           "q": "How long until the first order?",
@@ -2651,8 +2651,8 @@
       ]
     },
     "finalCta": {
-      "title": "Your next export customer starts with the right contact.",
-      "subtitle": "See how WineExporters helps you find, contact and follow up with your buyers around the world.",
+      "title": "Ready to find your next customers?",
+      "subtitle": "Grow your international sales with WineExporters.",
       "button": "Request a demo"
     },
     "footer": {
@@ -2673,8 +2673,8 @@
     "punchline": {
       "two": "5 years opening markets for estates like yours. Not in theory — in signed orders.",
       "founderRole": "Founder of WineExporters and ExportVins",
-      "founderBio": "After two years of commercial experience in the wine industry in Canada, Simon has supported wineries in their international development through ExportVins since 2021.",
-      "founderMission": "WineExporters grew out of that hands-on experience: to make export prospecting more accessible and effective, and help wineries develop international sales independently."
+      "founderBio": "Since 2021, Simon has helped wineries grow their exports through ExportVins.",
+      "founderMission": "WineExporters puts that experience at your fingertips."
     },
     "bigStats": {
       "title": "A platform built on years of export prospecting.",
@@ -2709,28 +2709,28 @@
       "home": "Back to home"
     },
     "pillars": {
-      "title": "Three steps to grow your export sales.",
+      "title": "Find. Connect. Sell.",
       "find": {
         "title": "Find your future customers",
-        "text": "Spot the importers and buyers that match your wines, market by market, and act on requests buyers have already made.",
-        "bullet1": "A directory of 27,000+ wine buyer & importer contact records across 145+ countries, filterable by market and profile.",
-        "bullet2": "A personalised selection of importers based on your wines and your prices, in the market you choose, checked by our team.",
-        "bullet3": "Direct requests from importers and tenders, all in one place."
+        "text": "Identify buyers suited to your wines.",
+        "bullet1": "27,000+ contact records across 145+ countries.",
+        "bullet2": "A personalised shortlist each month.",
+        "bullet3": "Direct buyer requests and tenders."
       },
       "contact": {
-        "title": "Get in touch with your buyers",
-        "text": "Write directly to the right people, or let us run a fully managed outreach campaign for you.",
-        "bullet1": "The available contact details for each importer, so you can reach them with no middleman.",
-        "bullet2": "Identified decision-makers, when they are listed on the record.",
-        "bullet3": "A managed campaign: copy adapted to the market, sent once you approve it, with reporting in your account."
+        "title": "Reach the right buyers",
+        "text": "Prospect directly or let us manage your campaigns.",
+        "bullet1": "Contact details and decision-makers where available.",
+        "bullet2": "One managed campaign each month.",
+        "bullet3": "Copywriting, sending and reporting."
       },
       "grow": {
-        "title": "Grow your export sales",
-        "text": "From the first reply to the order, keep every opportunity in sight and move your negotiations forward.",
-        "bullet1": "Follow your conversations with each buyer in a pipeline built for wine export.",
-        "bullet2": "Follow up at the right time with reminders.",
-        "bullet3": "Manage your sample shipments.",
-        "bullet4": "Carry your negotiations through to the order."
+        "title": "Grow your sales",
+        "text": "Move your conversations towards an order.",
+        "bullet1": "Keep contacts and conversations together.",
+        "bullet2": "Organise your follow-ups.",
+        "bullet3": "Track your samples.",
+        "bullet4": "Manage your negotiations."
       }
     },
     "mocks": {
