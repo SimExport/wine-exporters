@@ -124,12 +124,6 @@ const BigStats = ({
   </section>
 );
 
-const painPointsConfig = [
-  { id: "search", icon: Search },
-  { id: "silence", icon: MailQuestion },
-  { id: "tracking", icon: FileSpreadsheet },
-] as const;
-
 const pillarsConfig = [
   { id: "find", bulletIcons: [Filter, Users, Inbox], bulletKeys: ["bullet1", "bullet2", "bullet3"] },
   { id: "contact", bulletIcons: [Send, Eye, Eye], bulletKeys: ["bullet1", "bullet2", "bullet3"] },
@@ -328,7 +322,7 @@ const OpportunitiesMock = () => {
 };
 
 const PillarVisual = ({ id }: { id: PillarId }) => {
-  if (id === "find") return <ImportersMock />;
+  if (id === "find") return <div className="space-y-3"><ImportersMock /><OpportunitiesMock /></div>;
   if (id === "contact") return <CampaignsMock />;
   return <PipelineMock />;
 };
@@ -520,37 +514,6 @@ const LandingPage = () => {
       {/* ── A. BANDEAU MARQUEE ── */}
       <Marquee items={marqueeItems} />
 
-      {/* ── 2. PROBLÉMATIQUES ── */}
-      <section className="py-24 bg-muted/50">
-        <div className="max-w-6xl mx-auto px-6">
-          <FadeIn>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-center mb-14">
-              {t("landing.pain.title")}
-            </h2>
-          </FadeIn>
-          <div className="grid md:grid-cols-3 gap-8">
-            {painPointsConfig.map((p, i) => <FadeIn key={p.id} delay={i * 0.1}>
-                <Card className="h-full border-border bg-card transition-all duration-200 hover:shadow-[0_10px_24px_rgba(89,25,31,.14)] hover:-translate-y-[3px]">
-                  <CardContent className="p-8">
-                    <div className="h-12 w-12 rounded-xl bg-destructive/10 flex items-center justify-center mb-5">
-                      <p.icon className="h-6 w-6 text-destructive" />
-                    </div>
-                    <h3 className="text-lg font-semibold mb-2">{t(`landing.pain.items.${p.id}.title`)}</h3>
-                    <p className="text-muted-foreground leading-relaxed">{t(`landing.pain.items.${p.id}.text`)}</p>
-                  </CardContent>
-                </Card>
-              </FadeIn>
-            )}
-          </div>
-          </div>
-          <FadeIn delay={0.3}>
-            <p className="text-center text-muted-foreground text-lg mt-14 max-w-2xl mx-auto leading-relaxed">
-              {t("landing.pain.transition")}
-            </p>
-          </FadeIn>
-      </section>
-
-
       {/* ── 3. PILIERS (Zigzag) ── */}
       <section id="method" className="py-24 scroll-mt-20">
         <div className="max-w-6xl mx-auto px-6">
@@ -604,39 +567,11 @@ const LandingPage = () => {
         </div>
       </section>
 
-      {/* ── B. DÉMO INTERACTIVE (Supademo) ── */}
-      <section id="demo" className="py-20 scroll-mt-20 bg-muted/50">
-        <div className="max-w-3xl mx-auto px-6 text-center">
-          <FadeIn>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold mb-4">{t("landing.demo.title")}</h2>
-            <p className="text-lg text-muted-foreground mb-8">{t("landing.demo.subtitle")}</p>
-            <VideoCtaButton label={t("landing.hero.demoShort")} />
-          </FadeIn>
-        </div>
-      </section>
-
       {/* ── C. COMPTEURS STATISTIQUES ── */}
       <BigStats
         items={bigStats}
-        title={t("landing.bigStats.title")}
-        text={t("landing.bigStats.text")}
+        
       />
-
-      {/* ── 4. SYNTHÈSE & EXPERTISE ── */}
-      <section className="py-24 bg-primary text-primary-foreground">
-        <div className="max-w-3xl mx-auto px-6 text-center">
-          <FadeIn>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold mb-6">
-              {t("landing.synthesis.title")}
-            </h2>
-          </FadeIn>
-          <FadeIn delay={0.1}>
-            <p className="text-lg leading-relaxed opacity-90 whitespace-pre-line">
-              {t("landing.synthesis.text")}
-            </p>
-          </FadeIn>
-        </div>
-      </section>
 
       {/* ── 4b. TÉMOIGNAGES ── */}
       <section id="testimonials" aria-labelledby="testimonials-title" className="py-16 sm:py-24 bg-muted/50 scroll-mt-32">
