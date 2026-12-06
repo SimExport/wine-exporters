@@ -1,8 +1,8 @@
 {
   "seo": {
     "landing": {
-      "title": "WineExporters — Exporter ses vins à l'international",
-      "description": "Trouvez des importateurs qualifiés pour vos vins. Campagnes ciblées, CRM intégré, recherche sur-mesure."
+      "title": "WineExporters — Votre bureau commercial export pour le vin",
+      "description": "Trouvez vos prochains clients à l’export : identifiez les importateurs adaptés à vos vins, contactez-les directement et développez vos ventes. Sans intermédiaire, sans commission."
     },
     "demo": {
       "title": "Demander une démo — WineExporters",
@@ -2184,7 +2184,13 @@
     }
   },
   "prospectDetail": {
-    "importerNeeds": {"title": "Besoins de l'importateur", "requirements": "Recherche", "styles": "Styles de vins", "origins": "Origines", "volume": "Volume"},
+    "importerNeeds": {
+      "title": "Besoins de l'importateur",
+      "requirements": "Recherche",
+      "styles": "Styles de vins",
+      "origins": "Origines",
+      "volume": "Volume"
+    },
     "back": "Retour",
     "notFound": "Prospect non trouvé",
     "backToProspects": "Retour aux prospects",
@@ -2559,11 +2565,11 @@
       "requestDemo": "Demander une démo"
     },
     "hero": {
-      "badge": "La plateforme export des domaines viticoles",
-      "titleLead": "Trouvez les bons importateurs.\n",
-      "titleHighlight": "Développez vos ventes à l'export.",
-      "subtitle": "Accédez à plus de 27 000 fiches de contacts acheteurs et importateurs de vin, ciblez les bons acheteurs et confiez-nous vos campagnes de prospection — le tout depuis une seule plateforme.",
-      "ctaPrimary": "Trouver mes importateurs gratuitement",
+      "badge": "Votre bureau commercial export",
+      "titleLead": "Trouvez vos prochains clients",
+      "titleHighlight": "à l’export.",
+      "subtitle": "Identifiez les bons acheteurs, contactez-les directement et développez vos ventes.\nSans intermédiaire, sans commission.",
+      "ctaPrimary": "Trouver mes futurs acheteurs",
       "ctaSecondary": "Demander une démo",
       "haveAccount": "J'ai déjà un compte → Se connecter",
       "stats": {
@@ -2573,12 +2579,11 @@
       },
       "statsAttribution": "Résultats obtenus via l'accompagnement ExportVins et la plateforme WineExporters.",
       "database": "Plus de 27 000 fiches de contacts acheteurs et importateurs de vin dans 145+ pays",
-      "ctaVideo": "Explorer la plateforme — Démo interactive",
+      "ctaVideo": "Découvrir WineExporters",
       "demoShort": "Démo interactive"
     },
     "pain": {
       "title": "Vous savez produire vos vins. Trouver les bons importateurs est une autre histoire.",
-      "transition": "WineExporters réunit la recherche, la prospection et le suivi export dans une seule plateforme.",
       "items": {
         "search": {
           "title": "Des heures à chercher les bons contacts",
@@ -2592,52 +2597,8 @@
           "title": "Des opportunités difficiles à suivre",
           "text": "Échantillons, relances, tarifs et négociations se retrouvent vite dispersés entre emails, Excel et notes."
         }
-      }
-    },
-    "method": {
-      "title": "Tout ce qu'il faut pour développer vos marchés export.",
-      "step1": {
-        "step": "ÉTAPE 2",
-        "title": "Vous choisissez le marché. Nous faisons le tri.",
-        "text": "Chaque mois, demandez une recherche sur un marché précis. WineExporters analyse votre profil et vos vins, identifie les importateurs correspondants, puis notre équipe vérifie et enrichit la sélection avant de vous la livrer.",
-        "bullet1": "Filtrage par marché et par profil d'acheteur.",
-        "bullet2": "Une recherche ciblée incluse chaque mois, livrée par notre équipe."
       },
-      "step2": {
-        "step": "ÉTAPE 3",
-        "title": "Choisissez vos marchés et vos vins. Nous gérons la campagne.",
-        "text": "Vous sélectionnez les pays à cibler et les cuvées à mettre en avant. WineExporters prend en charge la rédaction, l'envoi, la délivrabilité et le reporting.",
-        "bullet1": "Rédaction adaptée au marché.",
-        "bullet2": "Envoi et délivrabilité gérés.",
-        "bullet3": "Résultats centralisés dans votre espace."
-      },
-      "step3": {
-        "step": "ÉTAPE 4",
-        "title": "De la première prise de contact à la commande, gardez chaque opportunité sous les yeux.",
-        "text": "Contacts, réponses, échantillons, relances et négociations avancent dans un pipeline conçu pour l'export de vins.",
-        "bullet1": "Pipeline visuel.",
-        "bullet2": "Suivi des échantillons.",
-        "bullet3": "Historique des échanges.",
-        "bullet4": "Relances centralisées."
-      },
-      "databaseCallout": "Plus de 27 000 fiches de contacts acheteurs et importateurs de vin dans 145+ pays.",
-      "step0": {
-        "step": "ÉTAPE 1",
-        "title": "Plus de 27 000 fiches de contacts acheteurs et importateurs de vin",
-        "text": "Explorez une base de fiches de contacts spécialisée dans le vin, construite au fil de plusieurs années de prospection. 145+ pays, coordonnées disponibles, filtres par marché et profil. Les informations disponibles et leur niveau de vérification varient selon les fiches."
-      },
-      "step4": {
-        "step": "ÉTAPE 5",
-        "title": "Ne vous contentez pas de prospecter. Profitez aussi de la demande entrante.",
-        "text": "Retrouvez les demandes directes d'importateurs et les appels d'offres correspondant à vos vins, puis ajoutez les opportunités pertinentes à votre pipeline.",
-        "bullet1": "Demandes directes d'importateurs.",
-        "bullet2": "Appels d'offres et monopoles.",
-        "bullet3": "Ajout au CRM en un clic."
-      }
-    },
-    "synthesis": {
-      "title": "Autonome quand vous le voulez. Accompagné quand vous en avez besoin.",
-      "text": "Explorez la base, consultez vos opportunités et pilotez votre pipeline en autonomie. Pour les tâches les plus chronophages, comme la recherche ciblée et les campagnes, notre équipe prend le relais."
+      "transition": "WineExporters devient votre bureau commercial export : un seul espace pour trouver vos acheteurs, les contacter et suivre chaque échange."
     },
     "testimonials": {
       "title": "De nouveaux marchés. Pas seulement de nouveaux contacts.",
@@ -2649,8 +2610,8 @@
       "historicalTitle": "D'autres exemples de marchés ouverts"
     },
     "pricing": {
-      "title": "Un abonnement. Toute la plateforme.",
-      "subtitle": "Tout votre développement export pour 199 € HT / mois.",
+      "title": "Votre bureau commercial export.",
+      "subtitle": "De nouveaux marchés à explorer, chaque mois.",
       "planName": "WineExporters",
       "priceSuffix": "HT / mois",
       "commitment": "Sans engagement. Résiliable à tout moment.",
@@ -2690,8 +2651,8 @@
       ]
     },
     "finalCta": {
-      "title": "Votre prochain marché commence par le bon importateur.",
-      "subtitle": "Découvrez comment WineExporters peut vous aider à cibler, contacter et suivre de nouveaux acheteurs à l'international.",
+      "title": "Prêt à trouver vos prochains clients ?",
+      "subtitle": "Développez vos ventes à l’international avec WineExporters.",
       "button": "Demander une démo"
     },
     "footer": {
@@ -2701,6 +2662,8 @@
     },
     "marquee": {
       "items": [
+        "SANS INTERMÉDIAIRE",
+        "SANS COMMISSION SUR VOS VENTES",
         "27 000+ FICHES DE CONTACTS",
         "145+ PAYS",
         "1 RECHERCHE CIBLÉE / MOIS",
@@ -2710,8 +2673,8 @@
     "punchline": {
       "two": "5 ans à ouvrir des marchés pour des domaines comme le vôtre. Pas en théorie, en commandes signées.",
       "founderRole": "Fondateur de WineExporters et d'ExportVins",
-      "founderBio": "Après deux années d’expérience commerciale au Canada dans le secteur du vin, Simon accompagne depuis 2021 les domaines viticoles dans leur développement international avec ExportVins.",
-      "founderMission": "WineExporters est né de cette expérience de terrain : rendre la prospection export plus accessible, plus efficace et permettre aux vignerons de développer leurs ventes en toute autonomie."
+      "founderBio": "Depuis 2021, Simon accompagne les domaines dans leur développement export avec ExportVins.",
+      "founderMission": "WineExporters met cette expérience à votre disposition."
     },
     "bigStats": {
       "title": "Une plateforme construite sur plusieurs années de prospection export.",
@@ -2744,6 +2707,94 @@
       "share": "Copier le lien",
       "copied": "Lien copié",
       "home": "Retour à l'accueil"
+    },
+    "pillars": {
+      "title": "Trouvez. Contactez. Vendez.",
+      "find": {
+        "title": "Trouvez vos futurs clients",
+        "text": "Identifiez les acheteurs adaptés à vos vins.",
+        "bullet1": "27 000+ fiches de contacts dans 145+ pays.",
+        "bullet2": "Une sélection personnalisée chaque mois.",
+        "bullet3": "Demandes directes et appels d’offres."
+      },
+      "contact": {
+        "title": "Contactez les bons acheteurs",
+        "text": "Prospectez en direct ou confiez-nous vos campagnes.",
+        "bullet1": "Coordonnées et décisionnaires, selon les fiches.",
+        "bullet2": "Une campagne gérée chaque mois.",
+        "bullet3": "Rédaction, envoi et suivi des résultats."
+      },
+      "grow": {
+        "title": "Développez vos ventes",
+        "text": "Faites avancer vos échanges jusqu’à la commande.",
+        "bullet1": "Centralisez vos contacts et échanges.",
+        "bullet2": "Organisez vos relances.",
+        "bullet3": "Suivez vos échantillons.",
+        "bullet4": "Pilotez vos négociations."
+      }
+    },
+    "mocks": {
+      "search": "Rechercher un importateur…",
+      "marketAll": "Marché : Tous",
+      "colImporter": "Importateur",
+      "colCountry": "Pays",
+      "colType": "Type",
+      "colStatus": "Statut",
+      "kanban": "Kanban",
+      "list": "Liste",
+      "countries": {
+        "es": "Espagne",
+        "jp": "Japon",
+        "se": "Suède",
+        "us": "USA",
+        "de": "Allemagne",
+        "sg": "Singapour",
+        "kr": "Corée",
+        "dk": "Danemark",
+        "nl": "Pays-Bas",
+        "uk": "UK",
+        "ca": "Canada"
+      },
+      "wineTypes": {
+        "red": "Rouge",
+        "white": "Blanc",
+        "rose": "Rosé",
+        "sparkling": "Pétillant"
+      },
+      "statuses": {
+        "new": "Nouveau",
+        "active": "Actif",
+        "contacted": "Contacté",
+        "inProgress": "En cours",
+        "done": "Terminée",
+        "interested": "Intéressé",
+        "negotiation": "Négociation",
+        "converted": "Converti"
+      },
+      "campaigns": {
+        "c1Title": "Export Premium — Asie",
+        "c1Result": "18 importateurs contactés",
+        "c2Title": "Bio & Biodynamie — Europe du Nord",
+        "c2Result": "7 importateurs contactés",
+        "c3Title": "Cuvée Tradition — UK & USA",
+        "c3Result": "24 mises en relation générées"
+      },
+      "opportunities": {
+        "heading": "Opportunités",
+        "newCount": "3 nouvelles",
+        "direct": "Demande directe",
+        "tender": "Appel d'offres",
+        "o1Title": "Recherche de vins rouges bio",
+        "o1Detail": "6 000 bouteilles / an",
+        "o2Title": "Appel d'offres — Crémant & effervescents",
+        "o2Detail": "Monopole provincial",
+        "o3Title": "Importateur cherche Bordeaux AOC",
+        "o3Detail": "Référencement CHR"
+      }
+    },
+    "synthesis": {
+      "title": "Autonome quand vous le voulez. Accompagné quand vous en avez besoin.",
+      "text": "Explorez l’annuaire, consultez vos opportunités et pilotez votre pipeline en autonomie. Pour la recherche ciblée et les campagnes incluses dans votre offre, notre équipe prend le relais."
     },
     "demo": {
       "title": "Explorer la plateforme — Démo interactive",
