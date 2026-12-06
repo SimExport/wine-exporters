@@ -1,4 +1,3 @@
-import { AiAnnouncement } from "@/components/AiAnnouncement";
 import { Link } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
@@ -436,7 +435,6 @@ const LandingPage = () => {
       <SEO title={t("seo.landing.title")} description={t("seo.landing.description")} path="/" jsonLd={faqJsonLd} />
       {/* ── Header ── */}
       <header className="we-home-header sticky top-0 z-50 border-b">
-        <AiAnnouncement />
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-20 sm:h-24 flex items-center justify-between gap-2">
           <Link to="/" className="flex items-center">
             <BrandLogo variant="whiteTransparent" className="w-[140px] sm:w-[180px] h-auto" />

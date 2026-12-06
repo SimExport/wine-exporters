@@ -1,3 +1,4 @@
+import { AiAnnouncement } from '@/components/AiAnnouncement';
 import { ReactNode, useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { Navigate, useLocation } from 'react-router-dom';
@@ -47,6 +48,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
         <AppSidebar />
         <MobileNav />
         <main className="flex-1 min-w-0 overflow-auto pt-[68px] md:pt-0">
+          <AiAnnouncement />
           {children}
         </main>
         <OnboardingWizard
