@@ -86,6 +86,12 @@
     "errorDescription": "Impossible de sauvegarder le rappel"
   },
   "nav": {
+    "prospecting": "Prospection",
+    "followUp": "Suivi commercial",
+    "support": "Ressources et aide",
+    "creditBalance": "Crédits disponibles",
+    "searchCredits": "Recherches",
+    "exportCredits": "Exports de contacts",
     "navigation": "Navigation",
     "administration": "Administration",
     "configuration": "Configuration",
@@ -674,6 +680,7 @@
     "title": "Navigation"
   },
   "sidebar": {
+    "clearNotifications": "Effacer les notifications",
     "notifications": "Notifications",
     "noNotifications": "Aucune notification",
     "markAllRead": "Tout lire",
@@ -709,7 +716,7 @@
     "accountCreated": "Compte créé avec succès",
     "accountCreatedDescription": "Vérifiez votre email pour confirmer votre compte",
     "signedIn": "Connexion réussie",
-    "welcome": "Bienvenue sur ExportVins !",
+    "welcome": "Bienvenue sur WineExporters !",
     "noAccountQ": "Pas encore de compte ?",
     "requestDemo": "Demander une démo",
     "showPassword": "Afficher le mot de passe",
@@ -922,6 +929,10 @@
       "addedOn": "ajouté le {{date}}"
     },
     "weekly": {
+      "subtitle": "Une sélection d'acheteurs potentiels en lien avec votre domaine.",
+      "why": "Pourquoi cet importateur ?",
+      "count_one": "{{count}} suggestion",
+      "count_other": "{{count}} suggestions",
       "title": "Vos importateurs de la semaine",
       "loading": "Chargement des suggestions…",
       "purchaseRequest": "Demande d'achat",
@@ -1854,6 +1865,13 @@
     }
   },
   "pipeline": {
+    "metrics": {
+      "title": "Chiffres clés du pipeline",
+      "prospects": "Prospects non archivés",
+      "reminders": "Rappels à traiter",
+      "samples": "Envois d’échantillons renseignés",
+      "orders": "Commandes renseignées"
+    },
     "title": "Pipeline",
     "subtitle": "Vue Kanban de vos prospects",
     "listView": "Vue liste",
@@ -1881,13 +1899,13 @@
       }
     },
     "stageColors": {
-      "slate": "Ardoise",
+      "slate": "Sable",
       "bordeaux": "Bordeaux",
-      "amber": "Ambre",
-      "green": "Vert",
+      "amber": "Orange",
+      "green": "Vert olive",
       "blue": "Bleu",
-      "violet": "Violet",
-      "gray": "Gris",
+      "violet": "Menthe",
+      "gray": "Taupe",
       "rose": "Rose"
     },
     "customize": {

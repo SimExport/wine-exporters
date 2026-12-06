@@ -171,8 +171,8 @@ const MarketAnalysisResult = () => {
               </p>
             )}
           </div>
-          <div className="flex shrink-0 flex-col items-center rounded-lg border border-primary/20 bg-primary/5 px-3 py-2">
-            <span className="font-display text-xl font-semibold leading-none text-primary">
+          <div className="flex shrink-0 flex-col items-center rounded-[14px] bg-[#EEF9C8] px-3 py-2">
+            <span className="font-display text-[22px] font-extrabold leading-none text-[#3E5406]">
               {item.score ?? "-"}
               <span className="text-xs font-normal text-muted-foreground">/10</span>
             </span>
@@ -229,12 +229,12 @@ const MarketAnalysisResult = () => {
         noindex
       />
 
-      <header className="border-b border-border bg-background/80 backdrop-blur-md">
+      <header className="we-public-header border-b">
         <div className="mx-auto flex h-20 max-w-4xl items-center justify-between px-6">
           <Link to="/" className="flex items-center">
-            <BrandLogo className="h-12 w-auto max-w-[240px]" />
+            <BrandLogo variant="whiteTransparent" className="h-12 w-auto max-w-[240px]" />
           </Link>
-          <LanguageSwitcher />
+          <LanguageSwitcher variant="sidebar" />
         </div>
       </header>
 

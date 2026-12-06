@@ -1,3 +1,4 @@
+import { BrandLoading } from '@/components/BrandLoading';
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -138,9 +139,9 @@ const Billing = () => {
   const getStatusBadge = (status: 'active' | 'inactive' | 'past_due') => {
     switch (status) {
       case 'active':
-        return <Badge className="bg-green-100 text-green-800 border-green-200 hover:bg-green-100">{t('billing.status.active')}</Badge>;
+        return <Badge className="bg-[#EEF9C8] text-[#3E5406] border-transparent hover:bg-[#EEF9C8]">{t('billing.status.active')}</Badge>;
       case 'past_due':
-        return <Badge className="bg-orange-100 text-orange-800 border-orange-200 hover:bg-orange-100">{t('billing.status.pastDue')}</Badge>;
+        return <Badge className="bg-[#FBE3D4] text-[#9A2A08] border-transparent hover:bg-[#FBE3D4]">{t('billing.status.pastDue')}</Badge>;
       default:
         return <Badge variant="outline">{t('billing.status.inactive')}</Badge>;
     }
@@ -148,17 +149,15 @@ const Billing = () => {
 
   if (subscriptionLoading) {
     return (
-      <div className="p-6 max-w-6xl mx-auto flex items-center justify-center min-h-[400px]">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-      </div>
+      <BrandLoading compact />
     );
   }
 
   return (
-    <div className="p-6 max-w-6xl mx-auto space-y-8">
+    <div className="we-page-shell space-y-6">
       {/* En-tête de page */}
       <div>
-        <h1 className="text-3xl font-bold text-foreground">{t('billing.title')}</h1>
+        <h1 className="we-page-title text-foreground">{t('billing.title')}</h1>
         <p className="text-muted-foreground mt-2">
           {t('billing.subtitle')}
         </p>
@@ -168,7 +167,7 @@ const Billing = () => {
 
       {/* Plan Selection for non-subscribers */}
       {!isSubscribed && (
-        <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-primary/10">
+        <Card className="border-border bg-card">
           <CardHeader>
             <div className="flex items-center gap-2">
               <Crown className="h-6 w-6 text-primary" />
@@ -180,7 +179,7 @@ const Billing = () => {
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
-              <p className="text-3xl font-bold text-foreground">
+              <p className="we-stat-number text-foreground">
                 {t('billing.premium.price')} <span className="text-base font-normal text-muted-foreground">{t('billing.premium.priceUnit')}</span>
               </p>
             </div>
@@ -226,7 +225,7 @@ const Billing = () => {
             <CardContent className="space-y-4">
               <div>
                 <p className="text-2xl font-bold text-foreground">{t('billing.subscription.planName')}</p>
-                <p className="text-3xl font-bold mt-1 text-primary">
+                <p className="we-stat-number mt-1 text-primary">
                   {t('billing.premium.price')} <span className="text-base font-normal text-muted-foreground">{t('billing.premium.priceUnit')}</span>
                 </p>
               </div>

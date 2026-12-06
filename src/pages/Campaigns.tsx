@@ -1,3 +1,4 @@
+import { BrandLoading } from '@/components/BrandLoading';
 import { fetchMySendSlots, displayCampaignStatus, formatParisSlotLong, type SlotMap } from '@/lib/producer-campaign-status';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -27,16 +28,16 @@ interface Campaign {
   prospect_count?: number;
 }
 
-const CAMPAIGN_STATUS_COLORS = {
-  draft: 'secondary',
-  pending_validation: 'yellow',
-  scheduled: 'default',
-  send_review: 'outline',
-  approved: 'green',
-  sending: 'blue',
-  results: 'purple',
-  failed: 'red'
-} as const;
+const CAMPAIGN_STATUS_COLORS: Record<string, string> = {
+  draft: 'bg-muted text-muted-foreground',
+  pending_validation: 'bg-[#FFF1C9] text-[#7A5300]',
+  scheduled: 'bg-[#EEF9C8] text-[#3E5406]',
+  send_review: 'bg-[#FFF1C9] text-[#7A5300]',
+  approved: 'bg-[#EEF9C8] text-[#3E5406]',
+  sending: 'bg-[#DDEBFF] text-[#1B4A8A]',
+  results: 'bg-[#EEF9C8] text-[#3E5406]',
+  failed: 'bg-[#FBE3D4] text-[#9A2A08]',
+};
 
 const Campaigns = () => {
   const { user } = useAuth();
@@ -118,16 +119,14 @@ const Campaigns = () => {
   };
 
   const getStatusBadge = (status: string) => {
-    const color = CAMPAIGN_STATUS_COLORS[status as keyof typeof CAMPAIGN_STATUS_COLORS] || 'secondary';
-    return <Badge variant={color as any}>
+    const color = CAMPAIGN_STATUS_COLORS[status] || 'bg-muted text-muted-foreground';
+    return <Badge variant="outline" className={`border-transparent ${color}`}>
         {t(`campaigns.status.${status}`, { defaultValue: status })}
       </Badge>;
   };
 
   if (listLoading) {
-    return <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-      </div>;
+    return <BrandLoading compact />;
   }
 
   const STATUS_FILTERS = [
@@ -143,10 +142,10 @@ const Campaigns = () => {
     ? campaigns
     : campaigns.filter(c => shown(c) === statusFilter);
 
-      return <div className="container mx-auto p-6 space-y-6">
-          <div className="flex justify-between items-center">
+      return <div className="we-page-shell space-y-6">
+          <div className="we-page-header">
             <div>
-              <h1 className="text-3xl font-bold">{t('campaigns.list.title')}</h1>
+              <h1 className="we-page-title">{t('campaigns.list.title')}</h1>
               <p className="text-muted-foreground mt-1">
                 {t('campaigns.list.subtitle')}
               </p>
@@ -180,14 +179,12 @@ const Campaigns = () => {
                         <button
                           key={f.key}
                           onClick={() => setStatusFilter(f.key)}
-                          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-all border ${
-                            isActive
-                              ? 'border-primary ring-1 ring-primary shadow-sm ' + f.color
-                              : 'border-border ' + f.color + ' opacity-70 hover:opacity-100'
-                          }`}
+                          data-active={isActive}
+                          aria-pressed={isActive}
+                          className="we-filter-chip inline-flex items-center gap-1.5 border"
                         >
                           {f.label}
-                          <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${isActive ? 'bg-background/60' : 'bg-background/40'}`}>
+                          <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${isActive ? 'bg-white/15' : 'bg-muted'}`}>
                             {count}
                           </span>
                         </button>

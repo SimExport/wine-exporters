@@ -1,0 +1,47 @@
+name: Redesign V2 build check
+on:
+  push:
+    branches:
+      - redesign-v2
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: redesign-preview-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # Existing lockfile is stale; resolve only in the disposable runner.
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - name: TypeScript diagnostics
+        continue-on-error: true
+        run: npx tsc --noEmit -p tsconfig.app.json
+      - name: Legacy style audit
+        run: |
+          git grep -ilE 'Caacupe One|Caacupe\+One|#C9A84C|#521F30|Rubik|from-purple-50|to-indigo-100|text-gold|bg-gold' -- src index.html tailwind.config.ts || true
+      - name: Install isolated browser test
+        run: |
+          npm install --prefix "$RUNNER_TEMP/we-browser" --no-audit --no-fund playwright
+          "$RUNNER_TEMP/we-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Public pages desktop and mobile
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/we-preview.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ > /dev/null && break; sleep 1; done
+          node scripts/redesign-public-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: redesign-public-screenshots
+          path: redesign-screenshots/
+          if-no-files-found: ignore
+          retention-days: 7

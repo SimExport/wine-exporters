@@ -1,3 +1,4 @@
+import { CountryFlag } from '@/components/CountryFlag';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -525,13 +526,13 @@ export default function Opportunities() {
                 const origins = splitMulti(pick(r, 'origins'));
                 const volumeDisplay = pick(r, 'volume');
                 return (
-                  <Card key={r.id} data-opportunity-key={`importer:${r.id}`} aria-current={focusKey === `importer:${r.id}` ? 'true' : undefined} className={`flex flex-col scroll-mt-24${focusClass(`importer:${r.id}`)}`}>
+                  <Card key={r.id} data-opportunity-key={`importer:${r.id}`} aria-current={focusKey === `importer:${r.id}` ? 'true' : undefined} className={`we-interactive-card flex flex-col scroll-mt-24${focusClass(`importer:${r.id}`)}`}>
                     <CardContent className="pt-5 px-5 pb-4 flex-1 space-y-3">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
                           <h3 className="text-lg font-bold leading-snug text-foreground break-words">{r.company_name || '—'}</h3>
                           <div className="mt-0.5 flex items-center gap-1.5 text-[15px] text-muted-foreground">
-                            <span className="text-lg leading-none" aria-hidden>{countryFlag(r.country)}</span>
+                            <CountryFlag emoji={countryFlag(r.country)} />
                             <span>{r.country ? countryLabel(canonicalCountry(r.country), r.country, locale) : '—'}</span>
                           </div>
                         </div>
@@ -575,7 +576,7 @@ export default function Opportunities() {
                       {r.volume && (
                         <div>
                           <div className={`${labelCol} mb-1.5`}>{tr('opportunitiesPage.labels.volume')}</div>
-                          <span className={`bg-gold text-gold-foreground font-medium inline-block ${chip}`}>{volumeDisplay}</span>
+                          <span className={`bg-[#E9DFD2] text-primary font-medium inline-block ${chip}`}>{volumeDisplay}</span>
                         </div>
                       )}
                     </CardContent>
@@ -608,13 +609,13 @@ export default function Opportunities() {
                   </div>
                 );
                 return (
-                  <Card key={t.id} data-opportunity-key={`tender:${t.id}`} aria-current={focusKey === `tender:${t.id}` ? 'true' : undefined} className={`flex min-w-0 flex-col border-primary/20 scroll-mt-24${focusClass(`tender:${t.id}`)}`}>
+                  <Card key={t.id} data-opportunity-key={`tender:${t.id}`} aria-current={focusKey === `tender:${t.id}` ? 'true' : undefined} className={`we-interactive-card flex min-w-0 flex-col border-primary/20 scroll-mt-24${focusClass(`tender:${t.id}`)}`}>
                     <CardContent className="pt-5 px-5 pb-4 flex-1 space-y-3">
                       <div className="flex flex-col items-start justify-between gap-3 sm:flex-row">
                         <div className="min-w-0">
                           <h3 className="text-lg font-bold leading-snug text-foreground break-words">{t.agent?.company || t.reference}</h3>
                           <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[15px] text-muted-foreground">
-                            <span className="flex items-center gap-1.5"><span className="text-lg leading-none" aria-hidden>{countryFlag(t.market)}</span>{tenderMarketLabel(t.market, lang)}</span>
+                            <span className="flex items-center gap-1.5"><CountryFlag emoji={countryFlag(t.market)} />{tenderMarketLabel(t.market, lang)}</span>
                             <span className="font-mono text-[13px]">{t.reference}</span>
                           </div>
                         </div>
@@ -651,7 +652,7 @@ export default function Opportunities() {
                         )}
                         {t.available_volume && (
                           <Row label={tr('opportunitiesPage.labels.availableVolume')}>
-                            <span className={`bg-gold text-gold-foreground font-medium inline-block ${chip}`}>{tVolume}</span>
+                            <span className={`bg-[#E9DFD2] text-primary font-medium inline-block ${chip}`}>{tVolume}</span>
                           </Row>
                         )}
                         {t.vintage && (
@@ -681,21 +682,21 @@ export default function Opportunities() {
               });
 
   return (
-    <div className="container mx-auto py-6 px-4 space-y-6">
+    <div className="we-page-shell space-y-6">
       <SEO
         title={tr('opportunitiesPage.seoTitle')}
         description={tr('opportunitiesPage.seoDescription')}
         path="/opportunites"
       />
-      <header className="rounded-xl border border-primary/15 bg-card px-5 py-5 md:px-7 md:py-6">
+      <header className="rounded-[26px] border border-border bg-card px-5 py-5 md:px-7 md:py-6">
         <div className="inline-block rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] bg-[hsl(var(--opportunity-badge))] text-[hsl(var(--opportunity-badge-foreground))]">{ui('heroKicker')}</div>
-        <h1 className="mt-2 text-3xl font-semibold text-foreground" style={{ fontFamily: 'Georgia, serif' }}>
+        <h1 className="mt-2 we-page-title text-foreground">
           {ui('pageTitle')}
         </h1>
         <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-foreground">{ui('heroSubtitle')}</p>
         <div className="mt-3 flex flex-wrap gap-x-8 gap-y-2">
-          <div className="flex items-baseline gap-2"><span className="text-3xl font-bold text-primary tabular-nums">{importers.length}</span><span className="text-[15px] text-foreground">{ui('buyerRequests', { count: importers.length })}</span></div>
-          <div className="flex items-baseline gap-2"><span className="text-3xl font-bold text-primary tabular-nums">{tenders.length}</span><span className="text-[15px] text-foreground">{ui('tenders', { count: tenders.length })}</span></div>
+          <div className="flex items-baseline gap-2"><span className="we-stat-number text-primary tabular-nums">{importers.length}</span><span className="text-[15px] text-foreground">{ui('buyerRequests', { count: importers.length })}</span></div>
+          <div className="flex items-baseline gap-2"><span className="we-stat-number text-primary tabular-nums">{tenders.length}</span><span className="text-[15px] text-foreground">{ui('tenders', { count: tenders.length })}</span></div>
         </div>
         <p className="mt-3 flex max-w-3xl items-start gap-2 text-sm leading-relaxed text-muted-foreground"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />{ui('reassurance')}</p>
       </header>

@@ -86,6 +86,12 @@
     "errorDescription": "Unable to save the reminder"
   },
   "nav": {
+    "prospecting": "Prospecting",
+    "followUp": "Sales follow-up",
+    "support": "Resources & support",
+    "creditBalance": "Available credits",
+    "searchCredits": "Searches",
+    "exportCredits": "Contact exports",
     "navigation": "Navigation",
     "administration": "Administration",
     "configuration": "Configuration",
@@ -674,6 +680,7 @@
     "title": "Navigation"
   },
   "sidebar": {
+    "clearNotifications": "Clear notifications",
     "notifications": "Notifications",
     "noNotifications": "No notifications",
     "markAllRead": "Mark all read",
@@ -709,7 +716,7 @@
     "accountCreated": "Account created",
     "accountCreatedDescription": "Check your email to confirm your account",
     "signedIn": "Signed in successfully",
-    "welcome": "Welcome to ExportVins!",
+    "welcome": "Welcome to WineExporters!",
     "noAccountQ": "No account yet?",
     "requestDemo": "Request a demo",
     "showPassword": "Show password",
@@ -922,6 +929,10 @@
       "addedOn": "added {{date}}"
     },
     "weekly": {
+      "subtitle": "A selection of potential buyers matched to your winery.",
+      "why": "Why this importer?",
+      "count_one": "{{count}} suggestion",
+      "count_other": "{{count}} suggestions",
       "title": "Your importers of the week",
       "loading": "Loading suggestions…",
       "purchaseRequest": "Purchase request",
@@ -1854,6 +1865,13 @@
     }
   },
   "pipeline": {
+    "metrics": {
+      "title": "Pipeline overview",
+      "prospects": "Non-archived prospects",
+      "reminders": "Reminders due",
+      "samples": "Recorded sample shipments",
+      "orders": "Recorded orders"
+    },
     "title": "Pipeline",
     "subtitle": "Kanban view of your prospects",
     "listView": "List view",
@@ -1881,13 +1899,13 @@
       }
     },
     "stageColors": {
-      "slate": "Slate",
+      "slate": "Sand",
       "bordeaux": "Bordeaux",
-      "amber": "Amber",
-      "green": "Green",
+      "amber": "Orange",
+      "green": "Olive green",
       "blue": "Blue",
-      "violet": "Violet",
-      "gray": "Gray",
+      "violet": "Mint",
+      "gray": "Taupe",
       "rose": "Rose"
     },
     "customize": {

@@ -100,12 +100,12 @@ export function ReminderPopover({ leadId, remindAt, remindNote, onUpdate, size =
 
   const panelBody = (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex items-center gap-2 px-4 pt-4 pb-3 shrink-0">
-        <CalendarClock className="w-4 h-4 text-primary" />
-        <span className="font-semibold text-sm">{t('reminders.title')}</span>
+      <div className="flex items-center gap-3 px-5 py-4 shrink-0 bg-[#59191F] text-white">
+        <CalendarClock className="w-5 h-5 text-white" />
+        <span className="font-display text-[20px] font-bold">{t('reminders.title')}</span>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 space-y-3">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 space-y-4 bg-[#FBF7F1]">
         {/* Quick buttons */}
         <div className="flex gap-2">
           {[
@@ -117,7 +117,7 @@ export function ReminderPopover({ leadId, remindAt, remindNote, onUpdate, size =
               key={days}
               variant="outline"
               size="sm"
-              className="flex-1 text-xs"
+              className="flex-1 text-[13px] font-semibold whitespace-normal h-auto min-h-10"
               onClick={() => handleQuickSet(days)}
               disabled={saving}
             >
@@ -134,7 +134,7 @@ export function ReminderPopover({ leadId, remindAt, remindNote, onUpdate, size =
             onSelect={(d) => setDate(d)}
             disabled={(d) => d < new Date(new Date().setHours(0, 0, 0, 0))}
             initialFocus
-            className={cn('p-0 pointer-events-auto')}
+            className={cn('p-2 rounded-[16px] border border-border bg-white pointer-events-auto')}
             locale={dateLocale}
           />
         </div>
@@ -144,7 +144,7 @@ export function ReminderPopover({ leadId, remindAt, remindNote, onUpdate, size =
           placeholder={t('reminders.notePlaceholder')}
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          className="text-sm resize-none"
+          className="text-[14px] resize-none"
           rows={2}
         />
       </div>
@@ -182,7 +182,7 @@ export function ReminderPopover({ leadId, remindAt, remindNote, onUpdate, size =
           <PopoverContent
             align="start"
             collisionPadding={12}
-            className="w-[min(20rem,calc(100vw-2rem))] p-0 max-h-[min(80vh,34rem)] overflow-hidden flex flex-col"
+            className="w-[min(400px,calc(100vw-24px))] p-0 max-h-[min(85dvh,620px)] rounded-[22px] overflow-hidden flex flex-col"
           >
             {panelBody}
           </PopoverContent>
@@ -192,10 +192,10 @@ export function ReminderPopover({ leadId, remindAt, remindNote, onUpdate, size =
       {/* Inline badge */}
       {remindAt && status !== 'none' && (
         <span
-          className={cn('text-[10px] font-medium rounded-full px-1.5 py-0.5 leading-none flex items-center gap-1', {
+          className={cn('text-[12px] font-semibold rounded-full px-2 py-1 leading-none flex items-center gap-1', {
             'bg-destructive/10 text-destructive': status === 'overdue',
-            'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400': status === 'today',
-            'bg-primary/10 text-primary': status === 'upcoming',
+            'bg-[#FFF1C9] text-[#7A5300]': status === 'today',
+            'bg-[#EEF9C8] text-[#3E5406]': status === 'upcoming',
           })}
         >
           {status === 'overdue' && '⚠ '}

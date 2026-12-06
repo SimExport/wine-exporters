@@ -48,9 +48,9 @@ async function post(path: "details" | "connections" | "disconnect", fields: Reco
 }
 function Screen({children, title, description}: {children: React.ReactNode; title: string; description: string}) {
   return <main className="min-h-screen flex items-center justify-center bg-background p-4">
-    <Card className="w-full max-w-lg">
-      <CardHeader><div className="flex justify-center mb-4"><BrandLogo className="h-16 w-auto max-w-[300px]" /></div>
-        <CardTitle>{title}</CardTitle><CardDescription>{description}</CardDescription>
+    <Card className="w-full max-w-lg overflow-hidden rounded-[26px]">
+      <div className="flex justify-center bg-[#59191F] px-5 py-5"><BrandLogo variant="whiteTransparent" className="h-12 w-auto max-w-[240px]" /></div><CardHeader>
+        <CardTitle className="font-display text-[28px] font-extrabold leading-tight">{title}</CardTitle><CardDescription className="text-[15px] leading-relaxed">{description}</CardDescription>
       </CardHeader><CardContent className="space-y-4">{children}</CardContent>
     </Card></main>;
 }
@@ -142,8 +142,8 @@ export function McpConnections() {
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     {!error && grants===null && <p className="text-sm">Chargement…</p>}
     {grants?.length===0 && <p className="text-sm">Aucune autorisation active.</p>}
-    {grants?.map(g=><div className="border rounded-md p-3 space-y-2" key={g.grant_id}>
-      <p className="font-medium">{g.client_name}</p><p className="text-xs text-muted-foreground">{g.scopes.map(s=>labels[s]||s).join(" · ")}</p>
+    {grants?.map(g=><div className="border border-border rounded-[18px] bg-[#FBF7F1] p-4 space-y-3" key={g.grant_id}>
+      <p className="font-display text-[18px] font-bold text-primary">{g.client_name}</p><p className="text-[14px] leading-relaxed text-muted-foreground">{g.scopes.map(s=>labels[s]||s).join(" · ")}</p>
       <Button variant="outline" disabled={busy} onClick={()=>void disconnect(g.grant_id)}>Déconnecter</Button></div>)}
     <a href="/settings" className="text-sm underline">Retour aux paramètres</a>
   </Screen>;

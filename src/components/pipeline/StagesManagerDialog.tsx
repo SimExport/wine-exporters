@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/dialog'
 import { GripVertical, Trash2, Plus } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { STAGE_COLOR_PALETTE, getStageColor } from './stage-colors'
+import { STAGE_COLOR_PALETTE, getStageColor, getStageDisplayColor } from './stage-colors'
 import { cn } from '@/lib/utils'
 
 export interface PipelineStage {
@@ -186,7 +186,7 @@ export function StagesManagerDialog({ open, onOpenChange, stages, prospectsCount
               onDragLeave={() => setDragOverId(prev => prev === stage.id ? null : prev)}
               onDrop={() => handleDropOn(stage.id)}
               className={cn(
-                'flex items-center gap-2 p-2 rounded-md border bg-card transition-colors',
+                'flex items-center gap-2 p-2 rounded-xl border bg-card transition-colors',
                 dragOverId === stage.id && draggedId && draggedId !== stage.id && 'border-primary border-2',
                 draggedId === stage.id && 'opacity-50'
               )}
@@ -197,7 +197,7 @@ export function StagesManagerDialog({ open, onOpenChange, stages, prospectsCount
                   <button
                     type="button"
                     className="w-5 h-5 rounded-full border border-border flex-shrink-0 hover:scale-110 transition-transform"
-                    style={{ backgroundColor: getStageColor(stage.color) }}
+                    style={{ backgroundColor: getStageDisplayColor(stage.color) }}
                     aria-label={t('pipeline.manageStages.colorAria')}
                   />
                 </PopoverTrigger>
@@ -212,7 +212,7 @@ export function StagesManagerDialog({ open, onOpenChange, stages, prospectsCount
                           'w-7 h-7 rounded-full border-2 transition-transform hover:scale-110',
                           getStageColor(stage.color) === c.value ? 'border-foreground' : 'border-transparent'
                         )}
-                        style={{ backgroundColor: c.value }}
+                        style={{ backgroundColor: getStageDisplayColor(c.value) }}
                         aria-label={t(c.labelKey)}
                       />
                     ))}

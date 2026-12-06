@@ -94,13 +94,13 @@ const DemoRequest = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEO title={t("seo.demo.title")} description={t("seo.demo.description")} path="/demande-demo" />
-      <header className="sticky top-0 z-40 backdrop-blur-md bg-background/80 border-b border-border">
+      <header className="we-public-header sticky top-0 z-40 border-b">
         <div className="max-w-4xl mx-auto px-6 h-24 flex items-center justify-between">
           <Link to="/" className="flex items-center">
-            <BrandLogo className="h-14 w-auto max-w-[280px]" />
+            <BrandLogo variant="whiteTransparent" className="h-14 w-auto max-w-[280px]" />
           </Link>
           <div className="flex items-center gap-3">
-            <LanguageSwitcher />
+            <LanguageSwitcher variant="sidebar" />
             <Button variant="ghost" size="sm" asChild>
               <Link to="/auth">{t("demoRequest.haveAccount")}</Link>
             </Button>

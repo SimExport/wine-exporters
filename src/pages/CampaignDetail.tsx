@@ -1,3 +1,4 @@
+import { BrandLoading } from '@/components/BrandLoading';
 import { fetchMySendSlots, displayCampaignStatus, formatParisSlotLong , type SendSlot } from '@/lib/producer-campaign-status';
 import { useEffect, useState } from 'react';
 import { EmailPreviewFrame } from '@/components/campaigns/email-editor/EmailPreviewFrame';
@@ -339,9 +340,7 @@ const CampaignDetail = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-      </div>
+      <BrandLoading compact />
     );
   }
 
@@ -362,9 +361,9 @@ const CampaignDetail = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="max-w-4xl mx-auto p-6">
+      <div className="we-page-shell">
         {/* Header */}
-        <div className="flex items-center gap-4 mb-6">
+        <div className="we-page-header rounded-[26px] border border-border bg-card p-5 sm:p-6">
           <Button 
             variant="ghost" 
             size="sm" 
@@ -373,9 +372,9 @@ const CampaignDetail = () => {
             <ArrowLeft className="h-4 w-4 mr-2" />
             {t('campaigns.detail.back')}
           </Button>
-          <div className="flex-1">
-            <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-bold">{campaign.name}</h1>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="we-page-title break-words">{campaign.name}</h1>
               {getStatusBadge(shownStatus)}
             </div>
             <p className="text-muted-foreground">
@@ -403,7 +402,7 @@ const CampaignDetail = () => {
           </Card>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
           {/* Markets & Targeting */}
           <Card>
             <CardHeader>
@@ -490,7 +489,7 @@ const CampaignDetail = () => {
                     href={campaign.techs_link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-sm text-blue-600 hover:underline"
+                    className="text-sm text-primary hover:underline"
                   >
                     {campaign.techs_link}
                   </a>
@@ -510,11 +509,11 @@ const CampaignDetail = () => {
             <CardContent className="space-y-4">
               <div>
                 <h5 className="font-medium text-sm">{t('campaigns.detail.prospectsLabel')}</h5>
-                <p className="text-2xl font-bold">{campaign.prospect_count || 0}</p>
+                <p className="we-stat-number">{campaign.prospect_count || 0}</p>
               </div>
               <div>
                 <h5 className="font-medium text-sm">{t('campaigns.detail.openRateLabel')}</h5>
-                <p className="text-2xl font-bold">
+                <p className="we-stat-number">
                   {campaign.stats_opens != null ? campaign.stats_opens : '—'}
                   {campaign.stats_opens != null && campaign.audience_estimate
                     ? (
@@ -539,7 +538,7 @@ const CampaignDetail = () => {
                     </TooltipContent>
                   </Tooltip>
                 </h5>
-                <p className="text-2xl font-bold">
+                <p className="we-stat-number">
                   {campaign.stats_clicks != null ? campaign.stats_clicks : '—'}
                   {campaign.stats_clicks != null && campaign.audience_estimate
                     ? (

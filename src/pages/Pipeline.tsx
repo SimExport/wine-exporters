@@ -1,5 +1,6 @@
+import { BrandLoading } from '@/components/BrandLoading';
 import { useState, useEffect } from 'react'
-import { getLeadOriginLabel } from '@/lib/lead-origin'
+import { getLeadOriginLabel, getLeadOriginKey } from '@/lib/lead-origin'
 import { ProspectSourceFields } from '@/components/pipeline/ProspectSourceFields'
 import { hasRequiredCampaign, resolveProspectCampaign, type ProspectSource } from '@/lib/prospect-source'
 import { Link } from 'react-router-dom'
@@ -17,15 +18,17 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Label } from '@/components/ui/label'
 import { Checkbox } from '@/components/ui/checkbox'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { Plus, GripVertical, MapPin, AlertTriangle, Clock, Tag, Mail, Phone, Eye, StickyNote, Package } from 'lucide-react'
+import { Plus, GripVertical, MapPin, AlertTriangle, Clock, Tag, Mail, Phone, Eye, StickyNote, Package, UsersRound, BellRing } from 'lucide-react'
 import { ReminderPopover } from '@/components/ReminderPopover'
 import { format, differenceInDays } from 'date-fns'
 import { fr, enUS } from 'date-fns/locale'
 import { useTranslation } from 'react-i18next'
 import { StagesManagerDialog, type PipelineStage } from '@/components/pipeline/StagesManagerDialog'
 import { Settings2 } from 'lucide-react'
-import { DEFAULT_STAGE_COLORS, getStageColor } from '@/components/pipeline/stage-colors'
+import { DEFAULT_STAGE_COLORS, getStageDisplayColor } from '@/components/pipeline/stage-colors'
 import { getCountryFlag } from '@/lib/country-flag'
+import { CountryFlag } from '@/components/CountryFlag'
+import { COUNTRIES } from '@/components/importers/country-data'
 
 interface Prospect {
   id: string
@@ -55,12 +58,33 @@ interface Prospect {
   }
   last_note?: string | null
   samples_count?: number
+  samples_sent_at?: string | null
+  order_won?: boolean | null
+}
+
+const ORIGIN_TONES = {
+  manual: 'bg-[#E9DFD2] text-[#59191F]',
+  campaign: 'bg-[#DDEBFF] text-[#1B4A8A]',
+  sourcing: 'bg-[#EEF9C8] text-[#3E5406]',
+  opportunity: 'bg-[#F4DFE5] text-[#59191F]',
+  buyerRequest: 'bg-[#F4DFE5] text-[#59191F]',
+  tender: 'bg-[#FFF1C9] text-[#7A5300]',
+} as const
+
+function stageTextColor(color: string) {
+  const match = /^#([0-9a-f]{6})$/i.exec(color)
+  if (!match) return '#2A0D10'
+  const rgb = match[1].match(/../g)!.map(v => {
+    const n = parseInt(v, 16) / 255
+    return n <= .04045 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4
+  })
+  return .2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2] < .19 ? '#FFFFFF' : '#2A0D10'
 }
 
 const LEAD_TAG_KEYS = [
-  { key: 'hot',  classes: 'bg-red-100 text-red-700 border-red-200' },
-  { key: 'warm', classes: 'bg-amber-100 text-amber-700 border-amber-200' },
-  { key: 'cold', classes: 'bg-blue-100 text-blue-700 border-blue-200' },
+  { key: 'hot',  classes: 'bg-[#FFE1D6] text-[#9A2A08] border-transparent' },
+  { key: 'warm', classes: 'bg-[#FFF1C9] text-[#7A5300] border-transparent' },
+  { key: 'cold', classes: 'bg-[#DDEBFF] text-[#1B4A8A] border-transparent' },
 ] as const
 
 interface Campaign {
@@ -125,6 +149,12 @@ export default function Pipeline() {
   const { t, i18n } = useTranslation()
   const { user } = useAuth()
   const { toast } = useToast()
+
+  const countryLabel = (name: string) => {
+    const norm = name.trim().toLowerCase()
+    const c = COUNTRIES.find(item => [item.name, item.englishName, ...(item.dbAliases || [])].some(v => v.toLowerCase() === norm))
+    return c ? (i18n.language?.startsWith('en') ? c.englishName : c.name) : name
+  }
 
   const getInactivityInfo = (lastActivityAt?: string): { label: string; isAlert: boolean } => {
     if (!lastActivityAt) return { label: t('crm.inactivity.none'), isAlert: false }
@@ -523,23 +553,21 @@ export default function Pipeline() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-      </div>
+      <BrandLoading compact />
     )
   }
 
   return (
-    <div className="container mx-auto py-8 px-4">
-      <div className="space-y-6">
+    <div className="we-page-shell we-crm-pipeline">
+      <div className="space-y-3">
         {/* Header */}
-        <div className="flex justify-between items-center">
+        <div className="we-page-header we-crm-header">
           <div>
-            <h1 className="text-3xl font-bold">{t('pipeline.title')}</h1>
+            <h1 className="we-page-title">{t('pipeline.title')}</h1>
             <p className="text-muted-foreground">{t('pipeline.subtitle')}</p>
           </div>
 
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm">
@@ -743,51 +771,58 @@ export default function Pipeline() {
           </div>
         </div>
 
+        {/* Counts derived only from the loaded, non-archived leads. */}
+        <section className="grid grid-cols-2 gap-2 xl:grid-cols-4" aria-label={t('pipeline.metrics.title')}>
+          {[
+            { label: t('pipeline.metrics.prospects'), value: prospects.length, tone: 'bg-white text-[#2A0D10] border border-border', Icon: UsersRound },
+            { label: t('pipeline.metrics.reminders'), value: prospects.filter(p => p.remind_at && new Date(p.remind_at).getTime() <= Date.now()).length, tone: 'bg-[#FF7A3D] text-[#2A0D10]', Icon: BellRing },
+            { label: t('pipeline.metrics.samples'), value: prospects.filter(p => !!p.samples_sent_at).length, tone: 'bg-[#8FD3C1] text-[#2A0D10]', Icon: Package },
+            { label: t('pipeline.metrics.orders'), value: prospects.filter(p => p.order_won === true).length, tone: 'bg-[#59191F] text-white', Icon: Tag },
+          ].map(({ label, value, tone, Icon }) => (
+            <div key={label} className={`min-w-0 rounded-[16px] px-3 py-2.5 flex items-center gap-2.5 sm:gap-3 ${tone}`}>
+              <Icon className="h-5 w-5 shrink-0" aria-hidden />
+              <span className="font-display text-[28px] sm:text-[30px] font-extrabold leading-none shrink-0 tabular-nums">{value}</span>
+              <span className="text-[12px] sm:text-[13px] leading-tight font-semibold min-w-0">{label}</span>
+            </div>
+          ))}
+        </section>
+
         {/* Kanban Board */}
-        <div className="flex gap-4 overflow-x-auto pb-4">
+        <div className="flex gap-3 overflow-x-auto pb-3">
           {stages.map((stage, idx) => {
             const statusProspects = getProspectsByStageId(stage.id, idx === 0)
             
             return (
               <div
                 key={stage.id}
-                className="flex-shrink-0 w-72 rounded-lg bg-muted/40 overflow-hidden"
+                className="we-pipeline-column flex-shrink-0 w-[min(320px,85vw)] overflow-hidden"
                 onDragOver={handleDragOver}
                 onDrop={() => handleDrop(stage.id)}
               >
-                <div className="h-1" style={{ backgroundColor: getStageColor(stage.color) }} />
-                <div className="p-3 border-b border-border/50">
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-semibold text-sm flex items-center gap-2">
-                      <span
-                        className="inline-block w-2.5 h-2.5 rounded-full flex-shrink-0"
-                        style={{ backgroundColor: getStageColor(stage.color) }}
-                      />
-                      {stage.name}
-                    </h3>
-                    <Badge variant="secondary" className="text-xs">
-                      {statusProspects.length}
-                    </Badge>
+                <div className="px-4 py-3" style={{ backgroundColor: getStageDisplayColor(stage.color), color: stageTextColor(getStageDisplayColor(stage.color)) }}>
+                  <div className="flex items-center justify-between gap-3">
+                    <h3 className="font-display font-bold text-[17px] leading-tight break-words min-w-0">{stage.name}</h3>
+                    <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-[13px] font-bold text-[#59191F]">{statusProspects.length}</span>
                   </div>
                 </div>
-                
-                <ScrollArea className="h-[calc(100vh-280px)]">
-                  <div className="p-2 space-y-2">
+
+                <ScrollArea className="we-kanban-scroll">
+                  <div className="p-3 space-y-3">
                     {statusProspects.map(prospect => (
                       <Card
                         key={prospect.id}
                         draggable
                         onDragStart={() => handleDragStart(prospect.id)}
-                        className="cursor-grab active:cursor-grabbing hover:shadow-md transition-shadow"
+                        className="we-pipeline-card rounded-[16px] cursor-grab active:cursor-grabbing"
                       >
-                        <CardContent className="p-3">
+                        <CardContent className="p-4">
                           <div className="flex items-start gap-2">
                             <GripVertical className="w-4 h-4 text-muted-foreground mt-0.5 flex-shrink-0" />
                             <div className="flex-1 min-w-0">
                               <div className="flex items-start justify-between gap-1">
                                 <Link 
                                   to={`/prospects/${prospect.id}`}
-                                  className="font-medium text-sm hover:underline block truncate"
+                                  className="font-display font-bold text-[18px] leading-tight text-primary hover:underline block min-w-0 break-words"
                                 >
                                   {prospect.company_name || t('pipeline.noName')}
                                 </Link>
@@ -797,11 +832,11 @@ export default function Pipeline() {
                                   <DropdownMenuTrigger asChild>
                                     <button className="flex-shrink-0 focus:outline-none">
                                       {prospect.status && LEAD_TAG_KEYS.find(tg => tg.key === prospect.status) ? (
-                                        <span className={`text-[10px] px-1.5 py-0.5 rounded-full border font-medium ${LEAD_TAG_KEYS.find(tg => tg.key === prospect.status)!.classes}`}>
+                                        <span className={`text-[11px] px-2 py-0.5 rounded-full border font-bold ${LEAD_TAG_KEYS.find(tg => tg.key === prospect.status)!.classes}`}>
                                           {t(`crm.tags.${prospect.status}`)}
                                         </span>
                                       ) : (
-                                        <Tag className="w-3 h-3 text-muted-foreground opacity-50 hover:opacity-100" />
+                                        <Tag className="w-4 h-4 text-muted-foreground hover:text-primary" />
                                       )}
                                     </button>
                                   </DropdownMenuTrigger>
@@ -820,79 +855,78 @@ export default function Pipeline() {
                               </div>
                               
                               {visibleFields.has('contactName') && (prospect.first_name || prospect.last_name) && (
-                                <p className="text-xs text-muted-foreground truncate">
+                                <p className="text-[13px] text-muted-foreground break-words mt-1">
                                   {prospect.first_name} {prospect.last_name}
                                 </p>
                               )}
 
                               {((visibleFields.has('email') && prospect.email) || (visibleFields.has('phone') && prospect.phone)) && (
-                                <div className="mt-1 space-y-0.5">
+                                <div className="mt-3 space-y-1.5">
                                   {visibleFields.has('email') && prospect.email && (
                                     <a
                                       href={`mailto:${prospect.email}`}
                                       onClick={(e) => e.stopPropagation()}
-                                      className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground truncate"
+                                      className="flex items-start gap-2 text-[14px] leading-relaxed text-muted-foreground hover:text-primary min-w-0"
                                     >
-                                      <Mail className="w-3 h-3 flex-shrink-0" />
-                                      <span className="truncate">{prospect.email}</span>
+                                      <Mail className="w-4 h-4 mt-0.5 flex-shrink-0 text-primary" />
+                                      <span className="min-w-0 [overflow-wrap:anywhere]">{prospect.email}</span>
                                     </a>
                                   )}
                                   {visibleFields.has('phone') && prospect.phone && (
                                     <a
                                       href={`tel:${prospect.phone}`}
                                       onClick={(e) => e.stopPropagation()}
-                                      className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground truncate"
+                                      className="flex items-start gap-2 text-[14px] leading-relaxed text-muted-foreground hover:text-primary min-w-0"
                                     >
-                                      <Phone className="w-3 h-3 flex-shrink-0" />
-                                      <span className="truncate">{prospect.phone}</span>
+                                      <Phone className="w-4 h-4 mt-0.5 flex-shrink-0 text-primary" />
+                                      <span className="min-w-0 break-words">{prospect.phone}</span>
                                     </a>
                                   )}
                                 </div>
                               )}
 
-                              {((visibleFields.has('country') && prospect.country) || (visibleFields.has('source') && prospect.source === 'sourcing')) && (
-                              <div className="flex items-center gap-2 mt-2 text-xs text-muted-foreground">
-                                {visibleFields.has('country') && prospect.country && (
-                                  <span className="flex items-center gap-1">
-                                    <MapPin className="w-3 h-3" />
-                                    {getCountryFlag(prospect.country) && (
-                                      <span aria-hidden>{getCountryFlag(prospect.country)}</span>
-                                    )}
-                                    {prospect.country}
-                                  </span>
-                                )}
-                                {visibleFields.has('source') && prospect.source === 'sourcing' && (
-                                  <Badge variant="outline" className="text-[10px] px-1 py-0 border-primary/40 text-primary">
-                                    {t('crm.card.sourcingBadge', { defaultValue: 'Sur-mesure' })}
-                                    {typeof prospect.source_score === 'number' ? ` · ${prospect.source_score}/10` : ''}
-                                  </Badge>
-                                )}
-                              </div>
+                              {((visibleFields.has('country') && prospect.country) || visibleFields.has('source')) && (
+                                <div className="flex flex-wrap items-center gap-2 mt-3">
+                                  {visibleFields.has('country') && prospect.country && (
+                                    <span className="flex items-center gap-1.5 text-[13px] font-medium">
+                                      <CountryFlag emoji={getCountryFlag(prospect.country)} />
+                                      {countryLabel(prospect.country)}
+                                    </span>
+                                  )}
+                                  {visibleFields.has('source') && (
+                                    <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${ORIGIN_TONES[getLeadOriginKey(prospect.source)]}`}>
+                                      {t(`crm.origin.${getLeadOriginKey(prospect.source)}`)}
+                                    </span>
+                                  )}
+                                  {visibleFields.has('source') && prospect.source === 'sourcing' && typeof prospect.source_score === 'number' && (
+                                    <span className="rounded-full bg-[#EEF9C8] px-2 py-1 text-[12px] font-bold text-[#3E5406]">{prospect.source_score}/10</span>
+                                  )}
+                                </div>
                               )}
 
                               {visibleFields.has('actions') && prospect.requested_actions && prospect.requested_actions.length > 0 && (
                                 <div className="flex flex-wrap gap-1 mt-2">
                                   {prospect.requested_actions.slice(0, 2).map(action => (
-                                    <Badge key={action} variant="outline" className="text-[10px] px-1 py-0">
+                                    <Badge key={action} variant="outline" className="text-[11px] px-2 py-0.5">
                                       {t(`crm.actions.${action}`)}
                                     </Badge>
                                   ))}
                                   {prospect.requested_actions.length > 2 && (
-                                    <Badge variant="outline" className="text-[10px] px-1 py-0">
+                                    <Badge variant="outline" className="text-[11px] px-2 py-0.5">
                                       +{prospect.requested_actions.length - 2}
                                     </Badge>
                                   )}
                                 </div>
                               )}
 
-                              {visibleFields.has('campaign') && (
-                                <p className="text-[10px] text-muted-foreground mt-2">
+                              {visibleFields.has('campaign') && (!visibleFields.has('source') || getLeadOriginLabel(prospect, t) !== t(`crm.origin.${getLeadOriginKey(prospect.source)}`)) && (
+                                <p className="text-[12px] text-muted-foreground mt-2 break-words">
                                   {getLeadOriginLabel(prospect, t)}
                                 </p>
                               )}
 
                               {visibleFields.has('address') && (prospect.address_line1 || prospect.city || prospect.postal_code) && (
-                                <p className="flex items-start gap-1 text-[10px] text-muted-foreground mt-1.5">
+                                <p className="flex items-start gap-1 text-[12px] text-muted-foreground mt-2">
                                   <MapPin className="w-3 h-3 mt-0.5 flex-shrink-0" />
                                   <span className="line-clamp-2">
                                     {[prospect.address_line1, [prospect.postal_code, prospect.city].filter(Boolean).join(' ')].filter(Boolean).join(', ')}
@@ -901,32 +935,32 @@ export default function Pipeline() {
                               )}
 
                               {visibleFields.has('samples') && (prospect.samples_count ?? 0) > 0 && (
-                                <p className="flex items-center gap-1 text-[10px] text-muted-foreground mt-1.5">
+                                <p className="flex items-center gap-1 text-[12px] text-muted-foreground mt-2">
                                   <Package className="w-3 h-3 flex-shrink-0" />
                                   {t('crm.card.samplesCount', { count: prospect.samples_count!, defaultValue: '{{count}} échantillon(s) demandé(s)' })}
                                 </p>
                               )}
 
                               {visibleFields.has('lastNote') && prospect.last_note && (
-                                <p className="flex items-start gap-1 text-[10px] text-muted-foreground mt-1.5 italic">
+                                <p className="flex items-start gap-1 text-[12px] text-muted-foreground mt-2 italic">
                                   <StickyNote className="w-3 h-3 mt-0.5 flex-shrink-0" />
                                   <span className="line-clamp-2">{prospect.last_note}</span>
                                 </p>
                               )}
 
                               {visibleFields.has('createdAt') && prospect.created_at && (
-                                <p className="text-[10px] text-muted-foreground mt-1">
+                                <p className="text-[13px] leading-snug text-muted-foreground mt-2">
                                   {format(new Date(prospect.created_at), 'P', { locale: i18n.language?.startsWith('fr') ? fr : enUS })}
                                 </p>
                               )}
 
                               {/* Inactivity + Reminder row */}
                               {(visibleFields.has('inactivity') || visibleFields.has('reminder')) && (
-                              <div className="flex items-center justify-between mt-1.5">
+                              <div className="flex items-center justify-between gap-2 mt-3 pt-3 border-t border-border">
                                 {visibleFields.has('inactivity') ? (() => {
                                   const info = getInactivityInfo(prospect.last_activity_at)
                                   return (
-                                    <div className={`flex items-center gap-1 text-[10px] ${info.isAlert ? 'text-orange-500' : 'text-muted-foreground'}`}>
+                                    <div className={`flex items-center gap-1.5 text-[12px] font-semibold ${info.isAlert ? 'rounded-lg bg-[#FBE3D4] px-2 py-1.5 text-[#9A2A08]' : 'text-muted-foreground'}`}>
                                       {info.isAlert ? <AlertTriangle className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
                                       {info.label}
                                     </div>

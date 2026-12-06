@@ -2,124 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-ExportVins brand color: #521F30 -> HSL: 345 45% 22%
-*/
-
-@layer base {
-  :root {
-    --opportunity-badge: 354 57% 22%;
-    --opportunity-badge-foreground: 0 0% 100%;
-    --background: 0 0% 100%;
-    --foreground: 345 30% 10%;
-
-    --card: 0 0% 100%;
-    --card-foreground: 345 30% 10%;
-
-    --popover: 0 0% 100%;
-    --popover-foreground: 345 30% 10%;
-
-    --primary: 345 45% 22%;
-    --primary-foreground: 0 0% 98%;
-
-    --secondary: 345 20% 95%;
-    --secondary-foreground: 345 45% 22%;
-
-    --muted: 345 15% 95%;
-    --muted-foreground: 345 15% 45%;
-
-    --accent: 345 30% 90%;
-    --accent-foreground: 345 45% 22%;
-
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-
-    --border: 345 20% 88%;
-    --input: 345 20% 88%;
-    --ring: 345 45% 22%;
-
-    --radius: 0.5rem;
-
-    /* Wine color variants for gradients */
-    --wine-light: 345 45% 35%;
-    --wine-dark: 345 50% 15%;
-
-    --importer-profile-heading: 354 56% 22%;
-    --enriched-badge-bg: 43 74% 88%;
-    --enriched-badge-fg: 354 56% 24%;
-
-    /* Accent doré */
-    --gold: 42 55% 60%;
-    --gold-foreground: 345 50% 15%;
-
-    /* Crème éditoriale #FAF6F0 */
-    --cream: 34 50% 96%;
-    --cream-foreground: 345 45% 22%;
-
-    --sidebar-background: 345 45% 22%;
-    --sidebar-foreground: 0 0% 98%;
-    --sidebar-primary: 0 0% 98%;
-    --sidebar-primary-foreground: 345 45% 22%;
-    --sidebar-accent: 345 40% 28%;
-    --sidebar-accent-foreground: 0 0% 98%;
-    --sidebar-border: 345 40% 28%;
-    --sidebar-ring: 345 45% 35%;
-  }
-
-  .dark {
-    --background: 345 30% 5%;
-    --foreground: 0 0% 98%;
-
-    --card: 345 30% 8%;
-    --card-foreground: 0 0% 98%;
-
-    --popover: 345 30% 8%;
-    --popover-foreground: 0 0% 98%;
-
-    --primary: 345 45% 45%;
-    --primary-foreground: 0 0% 98%;
-
-    --secondary: 345 30% 15%;
-    --secondary-foreground: 0 0% 98%;
-
-    --muted: 345 30% 15%;
-    --muted-foreground: 345 15% 65%;
-
-    --accent: 345 30% 18%;
-    --accent-foreground: 0 0% 98%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-
-    --border: 345 30% 18%;
-    --input: 345 30% 18%;
-    --ring: 345 45% 45%;
-
-    /* Wine color variants for gradients */
-    --wine-light: 345 45% 55%;
-    --wine-dark: 345 50% 35%;
-
-    --importer-profile-heading: 345 45% 65%;
-    --enriched-badge-bg: 43 45% 22%;
-    --enriched-badge-fg: 43 80% 78%;
-    --gold: 42 55% 55%;
-    --gold-foreground: 0 0% 98%;
-
-    --cream: 345 30% 12%;
-    --cream-foreground: 0 0% 98%;
-
-    --sidebar-background: 345 30% 8%;
-    --sidebar-foreground: 0 0% 98%;
-    --sidebar-primary: 345 45% 45%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 345 30% 15%;
-    --sidebar-accent-foreground: 0 0% 98%;
-    --sidebar-border: 345 30% 15%;
-    --sidebar-ring: 345 45% 45%;
-  }
-}
-
 @layer base {
   * {
     @apply border-border;
@@ -150,4 +32,427 @@ ExportVins brand color: #521F30 -> HSL: 345 45% 22%
 @layer utilities {
   .bg-enriched-badge { background-color: hsl(var(--enriched-badge-bg)); }
   .text-enriched-badge-foreground { color: hsl(var(--enriched-badge-fg)); }
+}
+
+
+/* WineExporters V2 — global design system.
+   Lime is an action/background color, not a text color. */
+:root {
+  --opportunity-badge: 354.375 56.140% 22.353%;
+  --opportunity-badge-foreground: 0 0% 100%;
+  --destructive: 9 75% 38%;
+  --destructive-foreground: 0 0% 100%;
+  --background: 36.667 50.000% 92.941%;
+  --foreground: 353.793 52.727% 10.784%;
+  --card: 0.000 0.000% 100.000%;
+  --card-foreground: 353.793 52.727% 10.784%;
+  --popover: 0.000 0.000% 100.000%;
+  --popover-foreground: 353.793 52.727% 10.784%;
+  --primary: 354.375 56.140% 22.353%;
+  --primary-foreground: 0.000 0.000% 100.000%;
+  --secondary: 36.000 55.556% 96.471%;
+  --secondary-foreground: 354.375 56.140% 22.353%;
+  --muted: 36.000 55.556% 96.471%;
+  --muted-foreground: 354.545 18.232% 35.490%;
+  --accent: 73.469 80.328% 88.039%;
+  --accent-foreground: 76.923 86.667% 17.647%;
+  --border: 32.000 39.474% 85.098%;
+  --input: 32.000 39.474% 85.098%;
+  --ring: 354.375 56.140% 22.353%;
+  --sidebar-background: 354.375 56.140% 22.353%;
+  --sidebar-foreground: 0.000 0.000% 100.000%;
+  --sidebar-primary: 72.565 86.425% 56.667%;
+  --sidebar-primary-foreground: 353.793 52.727% 10.784%;
+  --sidebar-accent: 354.247 49.660% 28.824%;
+  --sidebar-accent-foreground: 0.000 0.000% 100.000%;
+  --sidebar-border: 354.247 49.660% 28.824%;
+  --sidebar-ring: 72.565 86.425% 56.667%;
+  --wine-light: 354.247 49.660% 28.824%;
+  --wine-dark: 354.375 56.140% 22.353%;
+  --importer-profile-heading: 354.375 56.140% 22.353%;
+  --enriched-badge-bg: 73.469 80.328% 88.039%;
+  --enriched-badge-fg: 76.923 86.667% 17.647%;
+  --gold: var(--primary);
+  --gold-foreground: var(--primary-foreground);
+  --cream: 36.667 50.000% 92.941%;
+  --cream-foreground: 354.375 56.140% 22.353%;
+  --radius: 14px;
+  --we-display-font: "Bricolage Grotesque";
+  --we-body-font: Inter;
+  --we-wine-50: 36.000 55.556% 96.471%;
+  --we-wine-100: 36.667 50.000% 92.941%;
+  --we-wine-200: 32.000 39.474% 85.098%;
+  --we-wine-300: 343.385 57.522% 77.843%;
+  --we-wine-400: 352.895 34.545% 56.863%;
+  --we-wine-500: 354.247 49.660% 28.824%;
+  --we-wine-600: 354.375 56.140% 22.353%;
+  --we-wine-700: 354.375 56.140% 22.353%;
+  --we-wine-800: 355.000 55.814% 16.863%;
+  --we-wine-900: 353.793 52.727% 10.784%;
+  --we-burgundy: #59191F;
+  --we-burgundy-light: #6E252C;
+  --we-action: #C8F031;
+  --we-action-shadow: #9BBE1A;
+  --we-positive-bg: #EEF9C8;
+  --we-positive-fg: #3E5406;
+  --we-olive: #4F6B0A;
+  --we-urgent: #FF7A3D;
+  --we-alert-bg: #FBE3D4;
+  --we-alert-fg: #9A2A08;
+  --we-field: #FBF7F1;
+  --we-divider: #EFE3D4;
+  --we-mint: #8FD3C1;
+  --we-pink: #E7A6B8;
+  --we-sand: #E9DFD2;
+  --we-hot-bg: #FFE1D6;
+  --we-hot-fg: #9A2A08;
+  --we-warm-bg: #FFF1C9;
+  --we-warm-fg: #7A5300;
+  --we-cold-bg: #DDEBFF;
+  --we-cold-fg: #1B4A8A;
+}
+body {
+  font-family: Inter, Arial, sans-serif;
+  font-size: 14px;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+:where(h1,h2,h3) { font-family: "Bricolage Grotesque", Inter, Arial, sans-serif; }
+@layer components {
+  .we-button { @apply rounded-md font-medium; }
+  .we-button-size-default { @apply h-10 px-4 py-2; }
+  :where(body) .we-button-size-default { min-height: 44px; height: auto; padding: 13px 18px; }
+  .we-button-primary { @apply bg-primary text-primary-foreground hover:bg-primary/90; }
+  .we-button-secondary { @apply bg-secondary text-secondary-foreground hover:bg-secondary/80; }
+  .we-button-outline { @apply border border-input bg-background hover:bg-accent hover:text-accent-foreground; }
+  .we-card { @apply rounded-lg border bg-card text-card-foreground shadow-sm; }
+  .we-card-title { @apply text-2xl font-semibold leading-none tracking-tight; }
+  .we-input { @apply bg-background; }
+  .we-badge { @apply text-xs font-semibold; }
+  .we-badge-default { @apply bg-primary text-primary-foreground hover:bg-primary/80; }
+  .we-badge-alert { @apply bg-destructive text-destructive-foreground hover:bg-destructive/80; }
+
+  :where(body) .we-button-primary {
+    background: var(--we-action);
+    color: hsl(var(--foreground));
+    font-weight: 700;
+    border-radius: 14px;
+    box-shadow: 0 3px 0 var(--we-action-shadow);
+  }
+  :where(body) .we-button-primary:hover { background: #BFE32E; }
+  :where(body) .we-button-primary:active { box-shadow: 0 1px 0 var(--we-action-shadow); }
+  :where(body) .we-button-secondary {
+    background: var(--we-burgundy);
+    color: white;
+    font-weight: 700;
+    border-radius: 12px;
+  }
+  :where(body) .we-button-secondary:hover { background: var(--we-burgundy-light); }
+  :where(body) .we-button-outline {
+    background: white;
+    color: var(--we-burgundy);
+    font-weight: 600;
+    border-radius: 12px;
+  }
+  :where(body) .we-button-outline:hover { background: var(--we-field); }
+  :where(body) .we-card {
+    border-radius: 22px;
+    box-shadow: none;
+  }
+  :where(body) .we-card-title {
+    font-family: "Bricolage Grotesque", Inter, Arial, sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    line-height: 1.25;
+  }
+  :where(body) .we-input { background: var(--we-field); }
+  :where(body) .we-badge { font-size: 11px; font-weight: 700; }
+  :where(body) .we-badge-default { background: var(--we-positive-bg); color: var(--we-positive-fg); }
+  :where(body) .we-badge-alert { background: var(--we-alert-bg); color: var(--we-alert-fg); }
+  :where(body) .we-badge-default:hover { background: var(--we-positive-bg); }
+  :where(body) .we-badge-alert:hover { background: var(--we-alert-bg); }
+  :where(.we-app) h1, :where(.we-app) h2, :where(.we-app) h3,
+  :where(.we-app) .font-display { font-family: "Bricolage Grotesque", Inter, Arial, sans-serif; }
+  :where(.we-app) .we-page-title {
+    font-family: "Bricolage Grotesque", Inter, Arial, sans-serif;
+    font-size: clamp(30px, 3.5vw, 44px);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+  }
+  :where(.we-app) .we-stat-number {
+    font-family: "Bricolage Grotesque", Inter, Arial, sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+  :where(.we-app) .we-interactive-card { transition: transform 160ms ease, box-shadow 160ms ease; }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    :where(.we-app) .we-interactive-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px rgba(89,25,31,.14);
+    }
+  }
+}
+
+
+/* Workspace refinements — shared surfaces, dense lists, and navigation. */
+@layer components {
+  .we-tabs-list { @apply rounded-md bg-muted p-1; }
+  .we-tabs-trigger { @apply rounded-sm font-medium; }
+  .we-tabs-trigger[data-state=active] { @apply bg-background text-foreground shadow-sm; }
+  .we-table-head { @apply font-medium text-muted-foreground; }
+  .we-table-cell { @apply p-4; }
+  :where(.we-app) .we-page-shell {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding: 28px 32px;
+  }
+  :where(.we-app) .we-page-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+  :where(.we-app) .we-page-header > div:first-child { min-width: 0; }
+  :where(.we-app) .we-filter-panel {
+    border: 1px solid hsl(var(--border));
+    border-radius: 22px;
+    background: hsl(var(--card));
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  :where(body) .we-tabs-list {
+    border: 1px solid hsl(var(--border));
+    border-radius: 999px;
+    background: white;
+    gap: 4px;
+    padding: 4px;
+  }
+  :where(body) .we-tabs-trigger {
+    border-radius: 999px;
+    font-weight: 600;
+    box-shadow: none;
+    transition: transform 160ms ease, background-color 160ms ease;
+  }
+  :where(body) .we-tabs-trigger[data-state=active] {
+    background: var(--we-burgundy);
+    color: white;
+    box-shadow: none;
+  }
+  :where(.we-app) .we-filter-chip {
+    border-radius: 999px;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: transform 160ms ease, background-color 160ms ease;
+  }
+  :where(.we-app) .we-filter-chip[data-active=true] {
+    background: var(--we-burgundy);
+    color: white;
+    border-color: var(--we-burgundy);
+  }
+  :where(.we-app) .we-filter-chip[data-active=false] {
+    background: white;
+    color: var(--we-burgundy);
+    border-color: hsl(var(--border));
+  }
+  :where(body) .we-table-head {
+    background: var(--we-field);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .025em;
+    color: hsl(var(--muted-foreground));
+  }
+  :where(body) .we-table-cell { padding-block: 13px; }
+  :where(.we-app) .we-pipeline-column {
+    border: 1px solid hsl(var(--border));
+    border-radius: 22px;
+    background: #EDE3D7;
+  }
+  :where(.we-app) .we-pipeline-card {
+    border-radius: 16px;
+    transition: transform 160ms ease, box-shadow 160ms ease;
+  }
+  :where(.we-app) .we-credit-panel {
+    background: var(--we-burgundy);
+    color: white;
+    border-color: var(--we-burgundy);
+  }
+  :where(.we-app) .we-credit-panel .text-muted-foreground { color: #F6EFE4; }
+  :where(.we-app) .we-credit-panel .text-foreground { color: white; }
+  :where(.we-app) .we-credit-number {
+    font-family: "Bricolage Grotesque", Inter, Arial, sans-serif;
+    font-size: 34px;
+    font-weight: 800;
+    line-height: 1.1;
+    color: #2A0D10;
+    background: var(--we-action);
+    padding: 8px 14px;
+    border-radius: 14px;
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    :where(.we-app) .we-filter-chip:hover,
+    :where(body) .we-tabs-trigger:hover { transform: scale(1.04); }
+    :where(.we-app) .we-pipeline-card:hover {
+      transform: translateY(-3px) rotate(-.4deg);
+      box-shadow: 0 10px 24px rgba(89,25,31,.14);
+    }
+  }
+  @media (max-width: 767px) {
+    :where(.we-app) .we-page-shell { padding: 20px 16px; }
+    :where(.we-app) .we-page-header { gap: 12px; }
+    :where(.we-app) .we-page-header > div:first-child { width: 100%; }
+  }
+}
+
+@layer components {
+  .we-dialog-overlay { @apply bg-black/80; }
+  .we-dialog-surface { @apply w-full bg-background shadow-lg sm:rounded-lg; }
+  .we-sheet-surface { @apply bg-background shadow-lg; }
+  :where(body) .we-dialog-overlay { background: rgba(42,13,16,.44); }
+  :where(body) .we-dialog-surface {
+    background: white;
+    border-radius: 26px;
+    width: calc(100% - 24px);
+    box-shadow: 0 12px 40px rgba(89,25,31,.14);
+  }
+  :where(body) .we-sheet-surface { background: #FBF7F1; }
+  :where(body) .we-dialog-title {
+    font-family: "Bricolage Grotesque", Inter, Arial, sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .we-progress-indicator { @apply bg-primary; }
+  :where(body) .we-progress-indicator { background: var(--we-action); }
+  :where(body) .importer-profile-panel .font-display { font-family: "Bricolage Grotesque", Inter, Arial, sans-serif; }
+}
+
+/* Explicit navigation contrast: Radix Slot and legacy link rules must not override it. */
+.we-app [data-sidebar="menu-button"] { color: #FFFFFF; }
+.we-app [data-sidebar="menu-button"]:hover { background-color: #6E252C; color: #FFFFFF; }
+.we-app [data-sidebar="menu-button"][aria-current="page"] {
+  background-color: #C8F031;
+  color: #2A0D10;
+  font-weight: 700;
+}
+.we-app [data-sidebar="menu-button"][aria-current="page"]:hover { background-color: #BFE32E; color: #2A0D10; }
+.we-app [data-sidebar="group-label"] { color: #FFFFFF; opacity: .8; }
+.we-public h1, .we-public h2, .we-public h3 { font-family: "Bricolage Grotesque", Inter, Arial, sans-serif; }
+.we-public .we-home-highlight { color: #2A0D10; background-color: #C8F031; border-radius: .2em; padding: 0 .12em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.we-public .we-home-header { background: #59191F; color: white; border-color: #6E252C; }
+.we-public .we-home-header .we-home-signin { color: white; }
+.we-public .we-home-header .we-home-signin:hover { color: white; background: #6E252C; }
+.we-public .we-home-stat { background: #FFFFFF; border: 1px solid #E8DACA; border-radius: 24px; padding: 26px 12px; }
+.we-public .we-home-stat-grid > :nth-child(2) .we-home-stat { background: #C8F031; border-color: #C8F031; }
+.we-public .we-home-stat-grid > :nth-child(3) .we-home-stat { background: #59191F; border-color: #59191F; color: white; }
+.we-public .we-home-stat-grid > :nth-child(3) .we-home-stat .we-home-stat-number, .we-public .we-home-stat-grid > :nth-child(3) .we-home-stat .we-home-stat-label { color: white; }
+
+/* Explicit typography for CRM cards and sourcing results (including Radix portal). */
+.we-app .we-pipeline-card, .we-sourcing-results { font-family: Inter, Arial, sans-serif; }
+.we-app .we-pipeline-card .font-display, .we-app .we-pipeline-column h3,
+.we-sourcing-results .font-display, .we-sourcing-results h3, .we-sourcing-results h4 {
+  font-family: "Bricolage Grotesque", Inter, Arial, sans-serif;
+}
+.we-sourcing-results { background: #F6EFE4 !important; }
+.we-sourcing-results [role="tablist"] { flex-shrink: 0; }
+.we-app .we-pipeline-column { background: #E9DFD2; }
+.we-app .we-crm-view [data-state="on"] { background: #59191F; color: white; }
+.we-app .we-crm-view [data-state="off"] { background: white; color: #59191F; }
+
+/* Shared public headers and readable notifications. */
+.we-public-header { background: #59191F; color: white; border-color: #6E252C; }
+.we-public-header a:not(.we-button-primary), .we-public-header .we-button:not(.we-button-primary) { color: white; }
+.we-public-header .we-button:not(.we-button-primary):hover { background: #6E252C; color: white; }
+.we-public-footer { background: #59191F; color: white; border-color: #6E252C; }
+.we-public-footer a:hover { color: white; text-decoration: underline; }
+.we-toast { font-family: Inter, Arial, sans-serif; }
+.we-toast:not(.destructive) { background: white; color: #2A0D10; border-left: 4px solid #59191F; }
+.we-toast.destructive { background: #FBE3D4; color: #9A2A08; border-color: #FF7A3D; }
+.we-toast.destructive [toast-close] { color: #9A2A08; }
+.we-toast [toast-close] { opacity: .8; }
+
+.we-app [data-sidebar="menu-button"][data-crm-active="true"] { background: #C8F031; color: #2A0D10; font-weight: 700; }
+.we-app [data-sidebar="menu-button"][data-crm-active="true"]:hover { background: #BFE32E; color: #2A0D10; }
+
+/* Keep the public acquisition journey usable at narrow viewport widths. */
+@media (max-width: 639px) {
+  .we-home-header > div, .we-public-header > div {
+    height: auto;
+    min-height: 64px;
+    padding: 12px 16px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .we-home-header img, .we-public-header img {
+    width: min(140px, 40vw);
+    height: auto;
+  }
+  .we-home-header nav, .we-public-header nav { flex-wrap: wrap; }
+}
+
+/* CRM: maximize the board rather than reserving a tall row for four counters. */
+.we-app .we-crm-pipeline { max-width:none; padding-top:14px; padding-bottom:12px; }
+.we-app .we-crm-pipeline .we-crm-header { margin-bottom:0; align-items:center; gap:10px; }
+.we-app .we-crm-pipeline .we-page-title { font-size:clamp(28px,3vw,36px); }
+.we-app .we-kanban-scroll { height:max(340px,calc(100dvh - 275px)); }
+@media (max-width:767px) {
+  .we-app .we-crm-pipeline { padding-top:12px; }
+  .we-app .we-kanban-scroll { height:max(340px,calc(100dvh - 335px)); }
+}
+
+/* Importer directory: table semantics and selection preserved, visually distinct records. */
+.we-importer-directory { container-type:inline-size; }
+.we-app .we-importer-search { padding:14px; margin-bottom:8px; }
+.we-app .we-importer-search > button { min-height:48px; }
+.we-importer-market { border-radius:20px; background:#59191F; color:white; padding:16px 18px; }
+.we-importer-market .we-button-outline { background:white; color:#59191F; }
+.we-app .we-importer-list { background:transparent; border:0; box-shadow:none; border-radius:20px; }
+.we-importer-list > .we-importer-selection-bar { border:1px solid #E8DACA; border-radius:14px; }
+.we-importer-table { border-collapse:separate; border-spacing:0 10px; table-layout:fixed; }
+.we-importer-table thead tr { background:transparent; }
+.we-importer-table thead th { color:#6B4A4D; background:transparent; height:36px; font-size:12px; font-weight:700; padding:6px 12px; }
+.we-importer-table .we-importer-select { width:42px; }
+.we-importer-table .we-importer-company { width:29%; }
+.we-importer-table .we-importer-location { width:14%; }
+.we-importer-table .we-importer-contact { width:26%; }
+.we-importer-table .we-importer-website { width:11%; }
+.we-importer-table .we-importer-actions { width:15%; }
+.we-importer-table .we-importer-row { background:transparent; }
+.we-importer-table .we-importer-row td { background:#FFFFFF; border-top:1px solid #E8DACA; border-bottom:1px solid #E8DACA; padding:16px 12px; vertical-align:middle; }
+.we-importer-table .we-importer-row td:first-child { border-left:1px solid #E8DACA; border-radius:18px 0 0 18px; }
+.we-importer-table .we-importer-row td:last-child { border-right:1px solid #E8DACA; border-radius:0 18px 18px 0; }
+.we-importer-table .we-importer-row:hover td { background:#FBF7F1; border-color:#CFB9AE; }
+.we-importer-table .we-importer-row[data-selected="true"] td { background:#F8FBEA; border-color:#9BBE1A; }
+.we-importer-table .we-importer-action-group { flex-direction:column; align-items:stretch; }
+.we-importer-table .we-importer-action-group .we-button { min-width:0; height:auto; min-height:36px; padding:8px; white-space:normal; line-height:1.2; text-align:center; }
+.we-importer-table .we-importer-company button { font-family:"Bricolage Grotesque",Inter,Arial,sans-serif; font-size:18px; font-weight:700; overflow-wrap:anywhere; }
+.we-importer-table .we-importer-company p { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+@container (max-width:950px) {
+  .we-importer-table { display:block; }
+  .we-importer-table thead { display:block; }
+  .we-importer-table thead tr { display:flex; align-items:center; }
+  .we-importer-table thead th:not(.we-importer-select) { display:none; }
+  .we-importer-table tbody { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  .we-importer-table .we-importer-row { display:flex; flex-direction:column; position:relative; border:1px solid #E8DACA; border-radius:20px; background:white; padding:16px; gap:12px; min-width:0; }
+  .we-importer-table .we-importer-row td { display:block; width:100%; min-width:0; border:0; padding:0; background:transparent; }
+  .we-importer-table .we-importer-row td:first-child,.we-importer-table .we-importer-row td:last-child { border:0; border-radius:0; }
+  .we-importer-table .we-importer-row td.we-importer-select { position:absolute; top:14px; right:14px; width:auto; }
+  .we-importer-table .we-importer-row:has(td.we-importer-select) td.we-importer-company { padding-right:25px; }
+  .we-importer-table .we-importer-row td.we-importer-actions { margin-top:auto; padding-top:12px; border-top:1px solid #E8DACA; }
+  .we-importer-table .we-importer-action-group { flex-direction:row; }
+  .we-importer-table .we-importer-row:hover { background:#FBF7F1; }
+  .we-importer-table .we-importer-row[data-selected="true"] { background:#F8FBEA; border-color:#9BBE1A; }
+  .we-importer-table .we-importer-row:hover td,.we-importer-table .we-importer-row[data-selected="true"] td { background:transparent; }
+}
+@container (max-width:550px) {
+  .we-importer-table tbody { grid-template-columns:minmax(0,1fr); }
+  .we-importer-market { padding:14px; }
+  .we-importer-market > div { min-width:0; max-width:100%; }
+  .we-importer-market button { max-width:100%; white-space:normal; }
 }

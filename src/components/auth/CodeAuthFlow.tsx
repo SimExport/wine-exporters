@@ -1,3 +1,4 @@
+import { BrandLoading } from '@/components/BrandLoading';
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -188,7 +189,7 @@ export default function CodeAuthFlow({ mode }: { mode: Mode }) {
   };
 
   if (step === "checking") {
-    return <div className="min-h-screen flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" /></div>;
+    return <BrandLoading />;
   }
 
   return (

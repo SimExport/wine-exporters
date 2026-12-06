@@ -1,3 +1,5 @@
+import { CountryFlag } from '@/components/CountryFlag';
+import { BrandLoading } from '@/components/BrandLoading';
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -515,23 +517,21 @@ const CreateCampaign = () => {
     return doc ? doc.title : '';
   };
   if (loadingDraft || editorLoading) {
-    return <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-      </div>;
+    return <BrandLoading compact />;
   }
   return <div className="min-h-screen bg-background">
-      <div className={cn("mx-auto p-6", editorEnabled && step === 2 ? "max-w-7xl" : "max-w-4xl")}>
+      <div className={cn("mx-auto p-4 sm:p-6", editorEnabled && step === 2 ? "max-w-7xl" : "max-w-4xl")}>
         {/* Header */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-8">
-          <div className="flex min-w-0 items-center gap-4">
+          <div className="flex min-w-0 flex-wrap items-center gap-3">
             <Button variant="ghost" size="sm" onClick={() => navigate('/campaigns')}>
               <ArrowLeft className="h-4 w-4 mr-2" />
               {t('createCampaign.back')}
             </Button>
-            <h1 className="min-w-0 text-2xl font-bold">{t('createCampaign.title')}</h1>
+            <h1 className="min-w-0 we-page-title">{t('createCampaign.title')}</h1>
           </div>
           
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button variant="outline" onClick={saveDraft} disabled={loading || uploadingPriceList}>
               <Save className="h-4 w-4 mr-2" />
               {t('createCampaign.saveDraft')}
@@ -543,11 +543,11 @@ const CreateCampaign = () => {
           </div>
         </div>
 
-        {editorEnabled && <div className="flex items-center gap-2 mb-6 text-sm">
+        {editorEnabled && <div className="flex flex-wrap items-center gap-2 mb-6 text-[14px]">
             {[t('emailEditor.stepConfig'), t('emailEditor.stepEmail'), t('emailEditor.stepValidation')].map((label, i) => (
               <React.Fragment key={label}>
                 {i > 0 && <span className="h-px w-6 bg-border" />}
-                <span className={cn('rounded-full px-3 py-1', step === i + 1 ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground')}>{i + 1}. {label}</span>
+                <span className={cn('rounded-full px-3 py-2 font-bold', step === i + 1 ? 'bg-[#C8F031] text-[#2A0D10]' : 'bg-white border border-border text-muted-foreground')}>{i + 1}. {label}</span>
               </React.Fragment>
             ))}
           </div>}
@@ -575,30 +575,30 @@ const CreateCampaign = () => {
                   <Label>{t('createCampaign.step1.marketsLabel')}</Label>
 
                   {/* Counter + progress */}
-                  <div className="mt-3 mb-4 p-3 rounded-lg bg-muted/40 border">
+                  <div className="mt-3 mb-4 p-4 rounded-[18px] bg-[#59191F] text-white">
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm font-medium">
+                      <span className="font-display text-[19px] font-bold">
                         {t('createCampaign.step1.marketsBadge', { count: selectedMarkets.length, max: MAX_MARKETS })}
                       </span>
-                      <span className="text-xs text-muted-foreground">min {MIN_MARKETS}</span>
+                      <span className="text-[13px] text-white/90">min {MIN_MARKETS}</span>
                     </div>
                     <Progress
                       value={(selectedMarkets.length / MAX_MARKETS) * 100}
                       className={cn(
                         selectedMarkets.length >= MIN_MARKETS
-                          ? '[&>div]:bg-emerald-500'
-                          : '[&>div]:bg-orange-500'
+                          ? 'bg-[#6E252C] [&>div]:bg-[#C8F031]'
+                          : 'bg-[#6E252C] [&>div]:bg-[#FF7A3D]'
                       )}
                     />
                   </div>
 
                   <div className="space-y-4 mt-3">
                     {groupCampaignMarkets(marketOptions).filter(([, markets]) => markets.length > 0).map(([continentKey, markets]) => (
-                      <div key={continentKey} className="rounded-lg border bg-card overflow-hidden">
-                        <div className="bg-muted/60 px-3 py-2 border-b">
-                          <p className="text-sm font-semibold">{t(`createCampaign.continents.${continentKey}`)}</p>
+                      <div key={continentKey} className="rounded-[20px] border bg-card overflow-hidden">
+                        <div className="bg-[#F6EFE4] px-4 py-3 border-b">
+                          <p className="font-display text-[18px] font-bold text-primary">{t(`createCampaign.continents.${continentKey}`)}</p>
                         </div>
-                        <div className="grid grid-cols-2 md:grid-cols-3 gap-2 p-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 p-3">
                           {markets.map(({ value: name, label, flag, sendBlockReason }) => {
                             const isSelected = selectedMarkets.some(m => normalizeCampaignMarket(m) === normalizeCampaignMarket(name));
                             const isDisabled = !isSelected && selectedMarkets.length >= MAX_MARKETS;
@@ -612,16 +612,16 @@ const CreateCampaign = () => {
                                 aria-pressed={isSelected}
                                 title={sendBlockReason ? `${label} — ${t(`createCampaign.markets.blockReasons.${sendBlockReason}`)}` : label}
                                 className={cn(
-                                  'flex h-auto min-h-12 items-center justify-between gap-2 px-3 py-2 rounded-md border text-sm text-left transition-colors',
+                                  'flex h-auto min-h-12 items-center justify-between gap-2 px-3 py-3 rounded-[14px] border text-[14px] text-left transition-colors',
                                   isSelected
-                                    ? 'border-primary bg-primary/10 text-primary font-medium'
+                                    ? 'border-[#9BBE1A] bg-[#EEF9C8] text-[#3E5406] font-bold'
                                     : 'border-border bg-card hover:bg-muted/50',
                                   isDisabled && 'opacity-50 cursor-not-allowed'
                                 )}
                               >
                                 <span className="flex items-center gap-2 min-w-0">
-                                  <span aria-hidden className="text-base leading-none">{flag}</span>
-                                  <span className="min-w-0 whitespace-normal break-words leading-snug">{label}{sendBlockReason && <span className="block text-xs font-normal text-muted-foreground">{t(`createCampaign.markets.blockReasons.${sendBlockReason}`)}</span>}</span>
+                                  <CountryFlag emoji={flag} />
+                                  <span className="min-w-0 whitespace-normal break-words leading-snug">{label}{sendBlockReason && <span className="block text-[13px] font-normal text-muted-foreground">{t(`createCampaign.markets.blockReasons.${sendBlockReason}`)}</span>}</span>
                                 </span>
                                 {isSelected && <Check className="h-4 w-4 shrink-0" />}
                               </Button>
@@ -716,7 +716,7 @@ const CreateCampaign = () => {
 
                 {/* Documents */}
                 <div className="space-y-4">
-                  <h3 className="font-medium">{t('createCampaign.step1.documentsRequired')}</h3>
+                  <h3 className="font-display text-[18px] font-bold">{t('createCampaign.step1.documentsRequired')}</h3>
                   
                   {/* Presentation */}
                   <div>
@@ -746,7 +746,7 @@ const CreateCampaign = () => {
                           </SelectItem>)}
                       </SelectContent>
                     </Select>
-                    <p className="mt-2 text-xs text-muted-foreground">{t('createCampaign.step1.pricelistUpload.hint')}</p>
+                    <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">{t('createCampaign.step1.pricelistUpload.hint')}</p>
                     <input ref={priceListInputRef} type="file" accept={PRICE_LIST_ACCEPT} className="hidden" onChange={e => {
                       const f = e.target.files?.[0];
                       if (f) handlePriceListUpload(f);

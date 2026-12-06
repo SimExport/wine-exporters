@@ -42,8 +42,9 @@ export default function CRM() {
     <div>
       <TrialCrmBanner />
       {access.isTrialAccount && access.isClosed ? null : (<>
-      <div className="container mx-auto pt-6 px-4 flex justify-end">
+      <div className="we-page-shell !pb-0 flex justify-end">
         <ToggleGroup
+          className="we-crm-view"
           type="single"
           value={view}
           onValueChange={(v) => v && setView(v as View)}

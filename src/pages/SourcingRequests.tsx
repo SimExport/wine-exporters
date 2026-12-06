@@ -1,3 +1,4 @@
+import { BrandLoading } from '@/components/BrandLoading';
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -233,9 +234,7 @@ export default function SourcingRequests() {
 
   if (subLoading) {
     return (
-      <div className="container mx-auto max-w-5xl px-4 py-8 flex items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-      </div>
+      <BrandLoading compact />
     );
   }
 
@@ -248,10 +247,10 @@ export default function SourcingRequests() {
   }
 
   return (
-    <div className="container mx-auto max-w-5xl px-4 py-6">
-      <div className="mb-6 flex items-start justify-between gap-4">
+    <div className="we-page-shell">
+      <div className="we-page-header">
         <div>
-          <h1 className="text-3xl font-bold text-foreground">{t('sourcing.title')}</h1>
+          <h1 className="we-page-title text-foreground">{t('sourcing.title')}</h1>
           <p className="text-muted-foreground mt-2">{t('sourcing.subtitle')}</p>
         </div>
 
@@ -338,15 +337,13 @@ export default function SourcingRequests() {
         </Dialog>
       </div>
 
-      <Card className="mb-6">
+      <Card className="we-credit-panel mb-6">
         <CardContent className="py-4 flex items-center justify-between">
           <div>
             <p className="text-sm font-medium">{t('sourcing.monthlyCredit')}</p>
             <p className="text-xs text-muted-foreground">{t('sourcing.resetOn', { date: resetDateLabel })}</p>
           </div>
-          <Badge variant={searchCredits > 0 ? 'default' : 'secondary'} className="text-base px-3 py-1">
-            {searchCredits} / 1
-          </Badge>
+          <span className="we-credit-number">{searchCredits} / 1</span>
         </CardContent>
       </Card>
 
@@ -365,7 +362,7 @@ export default function SourcingRequests() {
           ) : (
             <div className="space-y-3">
               {requests.map(req => (
-                <div key={req.id} className="border rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div key={req.id} className="border rounded-2xl bg-muted p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-medium">{marketLabel(req.target_market)}</span>

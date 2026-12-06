@@ -16,7 +16,8 @@ import { cn } from '@/lib/utils';
 import {
   Menu,
   X,
-  Target,
+  LayoutDashboard,
+  Mail,
   User,
   Database,
   FileSearch,
@@ -36,10 +37,10 @@ import {
 import { BrandLogo } from '@/components/BrandLogo';
 
 const navigationItems = [
-  { key: 'dashboard', url: '/dashboard', icon: Target },
+  { key: 'dashboard', url: '/dashboard', icon: LayoutDashboard },
   { key: 'profile', url: '/profile', icon: User },
   { key: 'importers', url: '/importers', icon: Database },
-  { key: 'campaigns', url: '/campaigns', icon: Target },
+  { key: 'campaigns', url: '/campaigns', icon: Mail },
   { key: 'sourcing', url: '/recherches', icon: FileSearch },
   { key: 'opportunities', url: '/opportunites', icon: Sparkles },
   { key: 'crm', url: '/pipeline', icon: Kanban },
@@ -83,7 +84,7 @@ export function MobileNav() {
 
   const renderLink = (item: typeof navigationItems[number]) => {
     const Icon = item.icon;
-    const active = isActive(item.url);
+    const active = isActive(item.url) || (item.key === 'crm' && currentPath.startsWith('/prospects/'));
     return (
       <DrawerClose asChild key={item.key}>
         <NavLink
@@ -91,7 +92,7 @@ export function MobileNav() {
           className={cn(
             'flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors',
             active
-              ? 'bg-primary/10 text-primary'
+              ? 'bg-sidebar-primary text-sidebar-primary-foreground'
               : 'text-foreground hover:bg-muted'
           )}
         >
@@ -103,12 +104,12 @@ export function MobileNav() {
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between border-b bg-background px-4 py-3 md:hidden">
-      <BrandLogo className="h-11 w-auto max-w-[220px]" />
+    <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between border-b border-sidebar-border bg-sidebar text-sidebar-foreground px-4 py-3 md:hidden">
+      <BrandLogo variant="whiteTransparent" className="h-11 w-auto max-w-[220px]" />
 
       <Drawer open={open} onOpenChange={setOpen}>
         <DrawerTrigger asChild>
-          <Button variant="ghost" size="icon" aria-label={t('mobileNav.menu')}>
+          <Button variant="ghost" size="icon" className="text-white hover:bg-sidebar-accent hover:text-white" aria-label={t('mobileNav.menu')}>
             <Menu className="h-6 w-6" />
           </Button>
         </DrawerTrigger>
@@ -123,10 +124,17 @@ export function MobileNav() {
           </DrawerHeader>
 
           <nav className="mt-2 flex flex-col gap-1 overflow-y-auto">
-            <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              {t('nav.navigation')}
-            </p>
-            {navigationItems.map(renderLink)}
+            {[
+              { label: 'nav.navigation', keys: ['dashboard', 'profile'] },
+              { label: 'nav.prospecting', keys: ['importers', 'campaigns', 'sourcing', 'opportunities'] },
+              { label: 'nav.followUp', keys: ['crm'] },
+              { label: 'nav.support', keys: ['roadmap', 'resources', 'help'] },
+            ].map(group => (
+              <div key={group.label}>
+                <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t(group.label)}</p>
+                {navigationItems.filter(item => group.keys.includes(item.key)).map(renderLink)}
+              </div>
+            ))}
 
             {isAdmin && (
               <>
@@ -143,7 +151,7 @@ export function MobileNav() {
                         className={cn(
                           'flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors',
                           active
-                            ? 'bg-primary/10 text-primary'
+                            ? 'bg-sidebar-primary text-sidebar-primary-foreground'
                             : 'text-foreground hover:bg-muted'
                         )}
                       >
@@ -169,7 +177,7 @@ export function MobileNav() {
                     className={cn(
                       'flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors',
                       active
-                        ? 'bg-primary/10 text-primary'
+                        ? 'bg-sidebar-primary text-sidebar-primary-foreground'
                         : 'text-foreground hover:bg-muted'
                     )}
                   >

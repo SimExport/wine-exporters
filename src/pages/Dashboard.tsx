@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
+import { BrandLoading } from '@/components/BrandLoading';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Grape, Search, Send, Store, Kanban, ArrowRight, AlertCircle, Sparkles } from 'lucide-react';
+import { Search, Send, Store, Kanban, ArrowRight, AlertCircle, Sparkles, BellRing } from 'lucide-react';
 import { useCredits } from '@/hooks/useCredits';
 import { GettingStartedCard } from '@/components/dashboard/GettingStartedCard';
 import { PriorityActions } from '@/components/dashboard/PriorityActions';
+import { WeeklyImporterRecommendations } from '@/components/dashboard/WeeklyImporterRecommendations';
 import { QualifiedProspects } from '@/components/dashboard/QualifiedProspects';
 import { getPriorityActions, pickQualifiedProspects, type ActionLead, type InterestedContact, type PriorityAction } from '@/lib/dashboard-actions';
 import { EnrichmentActivityCard } from '@/components/importers/EnrichmentActivityCard';
@@ -103,12 +105,7 @@ const Dashboard = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <Grape className="h-12 w-12 text-primary mx-auto mb-4 animate-pulse" />
-          <p className="text-muted-foreground">{t('dashboardPage.loading')}</p>
-        </div>
-      </div>
+      <BrandLoading label={t('dashboardPage.loading')} />
     );
   }
 
@@ -173,18 +170,43 @@ const Dashboard = () => {
 
   const badgeClass = (v: 'success' | 'info' | 'muted') =>
     v === 'success'
-      ? 'bg-primary text-primary-foreground border-transparent'
+      ? 'bg-[#EEF9C8] text-[#3E5406] border-transparent'
       : v === 'info'
       ? 'bg-secondary text-primary border-border'
       : 'bg-muted text-muted-foreground border-transparent';
 
   return (
     <div className="min-h-screen bg-background">
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="we-page-shell">
         {/* Greeting */}
-        <h1 className="text-3xl font-bold text-foreground mb-6">
-          {t('dashboardPage.hub.hello')}, <span className="text-primary">{firstName}</span> 👋
+        <h1 className="we-page-title text-foreground mb-6">
+          {t('dashboardPage.hub.hello')}, <span className="text-primary">{firstName}</span>
         </h1>
+
+        {/* Existing live data, presented as three prominent action panels. */}
+        <section className="grid grid-cols-1 gap-4 mb-6 lg:grid-cols-3">
+          <Link to="/pipeline" className={`we-interactive-card flex min-w-0 flex-col gap-2 rounded-[24px] p-5 ${priorityActions?.length ? 'bg-[#FF7A3D] text-[#2A0D10]' : 'bg-white border border-border text-foreground'}`}>
+            <BellRing className="h-5 w-5" />
+            <span className="we-stat-number">{priorityActions === null ? '—' : priorityActions.length}</span>
+            <h2 className="text-xl font-bold">{t('dashboardPage.priority.title')}</h2>
+            <p className="text-sm leading-snug">{priorityActions === null ? t('dashboardPage.priority.unavailable') : priorityActions.length === 0 ? t('dashboardPage.priority.empty') : t('dashboardPage.hub.pipeline.desc')}</p>
+            <span className="mt-auto inline-flex items-center gap-1 pt-2 text-sm font-bold">{t('dashboardPage.priority.openCrm')} <ArrowRight className="h-4 w-4" /></span>
+          </Link>
+          <Link to="/opportunites" className="we-interactive-card flex min-w-0 flex-col gap-2 rounded-[24px] bg-[#C8F031] p-5 text-[#2A0D10]">
+            <Sparkles className="h-5 w-5" />
+            <span className="we-stat-number">{errors.opportunities ? '—' : opportunitiesCount}</span>
+            <h2 className="text-xl font-bold">{t('dashboardPage.hub.opportunities.title')}</h2>
+            <p className="text-sm leading-snug">{errors.opportunities ? t('dashboardPage.hub.loadError') : t('dashboardPage.hub.opportunities.desc')}</p>
+            <span className="mt-auto inline-flex items-center gap-1 pt-2 text-sm font-bold">{t('dashboardPage.hub.opportunities.cta')} <ArrowRight className="h-4 w-4" /></span>
+          </Link>
+          <Link to={cards[1].to} className="we-interactive-card flex min-w-0 flex-col gap-2 rounded-[24px] bg-[#59191F] p-5 text-white">
+            <Send className="h-5 w-5" />
+            <h2 className="font-display text-[26px] font-bold leading-tight">{cards[1].badge}</h2>
+            <p className="font-semibold">{cards[1].title}</p>
+            <p className="text-sm leading-snug text-[#F6EFE4] break-words">{errors.campaigns ? t('dashboardPage.hub.loadError') : shownCampaign ? shownCampaign.name : cards[1].desc}</p>
+            <span className="mt-auto inline-flex items-center gap-1 pt-2 text-sm font-bold">{cards[1].cta} <ArrowRight className="h-4 w-4" /></span>
+          </Link>
+        </section>
 
         {/* Profile incomplete banner */}
         {isProfileIncomplete && (
@@ -204,28 +226,31 @@ const Dashboard = () => {
           </div>
         )}
 
-        <GettingStartedCard done={{ profile: profileError ? null : !isProfileIncomplete, ...steps }} />
+        <div className={`grid grid-cols-1 gap-4 items-start ${!profileError && !isProfileIncomplete && Object.values(steps).every(step => step === true) ? "" : "xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"}`}>
+          <PriorityActions actions={priorityActions} />
+          <GettingStartedCard done={{ profile: profileError ? null : !isProfileIncomplete, ...steps }} />
+        </div>
 
-        <PriorityActions actions={priorityActions} profileIncomplete={isProfileIncomplete} />
+        <WeeklyImporterRecommendations profileIncomplete={isProfileIncomplete} />
 
         <EnrichmentActivityCard />
 
-        {/* 2x2 action cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-8">
-          {cards.map((c) => {
+        {/* Remaining shortcuts — campaign and CRM already have a prominent panel. */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+          {cards.filter(c => c.key !== 'campaign' && c.key !== 'pipeline').map((c) => {
             const Icon = c.icon;
             return (
-              <div key={c.key} className="rounded-xl border border-border bg-card p-5 hover:shadow-md transition-shadow flex flex-col">
+              <div key={c.key} className="we-interactive-card rounded-[22px] border border-border bg-card p-5 flex flex-col">
                 <div className="flex items-start justify-between mb-4">
                   <div className="bg-secondary/60 rounded-lg p-2.5">
                     <Icon className="h-5 w-5 text-primary" />
                   </div>
-                  <Badge className={`${badgeClass(c.badgeVariant)} hover:${badgeClass(c.badgeVariant)} font-medium`} variant="outline">
+                  <Badge className={`${badgeClass(c.badgeVariant)} font-medium`} variant="outline">
                     {c.badge}
                   </Badge>
                 </div>
-                <h3 className="font-semibold text-foreground mb-1">{c.title}</h3>
-                <p className="text-sm text-muted-foreground mb-4 flex-1">{c.desc}</p>
+                <h3 className="font-display text-[20px] font-bold text-primary mb-2">{c.title}</h3>
+                <p className="text-[15px] leading-relaxed text-muted-foreground mb-4 flex-1">{c.desc}</p>
                 <Link to={c.to} className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:gap-2 transition-all">
                   <ArrowRight className="h-4 w-4" />
                   {c.cta}
@@ -238,41 +263,24 @@ const Dashboard = () => {
         <QualifiedProspects prospects={qualified} campaignNames={campaignNames} />
 
         {/* Pipeline strip */}
-        <div className="rounded-xl border border-border bg-card p-5 mb-8 hover:shadow-md transition-shadow">
-          <div className="flex items-start justify-between mb-4">
-            <div className="bg-secondary/60 rounded-lg p-2.5">
-              <Sparkles className="h-5 w-5 text-primary" />
-            </div>
-            <Badge className="bg-secondary text-primary border-border hover:bg-secondary font-medium" variant="outline">
-              {errors.opportunities ? unavailable : t('dashboardPage.hub.opportunities.available', { count: opportunitiesCount })}
-            </Badge>
-          </div>
-          <h3 className="font-semibold text-foreground mb-1">{t('dashboardPage.hub.opportunities.title')}</h3>
-          <p className="text-sm text-muted-foreground mb-4">{t('dashboardPage.hub.opportunities.desc')}</p>
-          <Link to="/opportunites" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:gap-2 transition-all">
-            <ArrowRight className="h-4 w-4" />
-            {t('dashboardPage.hub.opportunities.cta')}
-          </Link>
-        </div>
-
-        <div className="rounded-xl border border-border bg-card p-5">
+        <div className="rounded-[22px] border border-border bg-card p-5">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold text-foreground">{t('dashboardPage.hub.pipelineStrip.title')}</h3>
+            <h3 className="font-display text-[22px] font-bold text-foreground">{t('dashboardPage.hub.pipelineStrip.title')}</h3>
             <Link to="/pipeline" className="inline-flex items-center gap-1 text-sm font-medium text-primary">
               {t('dashboardPage.hub.pipelineStrip.viewAll')} <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             {[
-              { label: t('dashboardPage.hub.pipelineStrip.newProspects'), sub: t('dashboardPage.hub.pipelineStrip.newProspectsSub'), value: pipeline.newProspects },
-              { label: t('dashboardPage.hub.pipelineStrip.samples'), sub: t('dashboardPage.hub.pipelineStrip.samplesSub'), value: pipeline.samples },
-              { label: t('dashboardPage.hub.pipelineStrip.negotiation'), sub: t('dashboardPage.hub.pipelineStrip.negotiationSub'), value: pipeline.negotiation },
-              { label: t('dashboardPage.hub.pipelineStrip.won'), sub: t('dashboardPage.hub.pipelineStrip.wonSub'), value: pipeline.won },
+              { label: t('dashboardPage.hub.pipelineStrip.newProspects'), sub: t('dashboardPage.hub.pipelineStrip.newProspectsSub'), value: pipeline.newProspects, tone: 'bg-[#FBF7F1] text-[#2A0D10] border border-border' },
+              { label: t('dashboardPage.hub.pipelineStrip.samples'), sub: t('dashboardPage.hub.pipelineStrip.samplesSub'), value: pipeline.samples, tone: 'bg-[#8FD3C1] text-[#2A0D10]' },
+              { label: t('dashboardPage.hub.pipelineStrip.negotiation'), sub: t('dashboardPage.hub.pipelineStrip.negotiationSub'), value: pipeline.negotiation, tone: 'bg-[#E7A6B8] text-[#2A0D10]' },
+              { label: t('dashboardPage.hub.pipelineStrip.won'), sub: t('dashboardPage.hub.pipelineStrip.wonSub'), value: pipeline.won, tone: 'bg-[#59191F] text-white' },
             ].map((col) => (
-              <div key={col.label} className="rounded-lg bg-secondary/40 p-4">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">{col.label}</p>
-                <p className="text-3xl font-bold text-foreground leading-none">{errors.pipeline ? '—' : col.value}</p>
-                <p className="text-xs text-muted-foreground mt-1">{col.sub}</p>
+              <div key={col.label} className={`rounded-[18px] p-4 min-w-0 ${col.tone}`}>
+                <p className="text-[13px] font-bold mb-2">{col.label}</p>
+                <p className="we-stat-number">{errors.pipeline ? '—' : col.value}</p>
+                <p className="text-[13px] leading-snug mt-2">{col.sub}</p>
               </div>
             ))}
           </div>

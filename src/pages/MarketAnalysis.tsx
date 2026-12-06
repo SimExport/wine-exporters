@@ -178,12 +178,12 @@ const MarketAnalysis = () => {
         noindex
       />
 
-      <header className="border-b border-border bg-background/80 backdrop-blur-md">
+      <header className="we-public-header border-b">
         <div className="mx-auto flex h-20 max-w-3xl items-center justify-between px-6">
           <Link to="/" className="flex items-center">
-            <BrandLogo className="h-12 w-auto max-w-[240px]" />
+            <BrandLogo variant="whiteTransparent" className="h-12 w-auto max-w-[240px]" />
           </Link>
-          <LanguageSwitcher />
+          <LanguageSwitcher variant="sidebar" />
         </div>
       </header>
 

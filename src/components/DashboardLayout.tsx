@@ -1,3 +1,4 @@
+import { AiAnnouncement } from '@/components/AiAnnouncement';
 import { ReactNode, useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { Navigate, useLocation } from 'react-router-dom';
@@ -7,6 +8,7 @@ import { MobileNav } from '@/components/MobileNav';
 import { OnboardingWizard } from '@/components/onboarding/OnboardingWizard';
 import { useOnboarding } from '@/hooks/useOnboarding';
 import { SupportWidget } from '@/components/SupportWidget';
+import { BrandLoading } from '@/components/BrandLoading';
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -32,9 +34,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-      </div>
+      <BrandLoading />
     );
   }
 
@@ -44,10 +44,11 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 
   return (
     <SidebarProvider>
-      <div className="min-h-screen flex w-full bg-background">
+      <div className="we-app min-h-screen flex w-full bg-background">
         <AppSidebar />
         <MobileNav />
-        <main className="flex-1 overflow-auto pt-[60px] md:pt-0">
+        <main className="flex-1 min-w-0 overflow-auto pt-[68px] md:pt-0">
+          <AiAnnouncement />
           {children}
         </main>
         <OnboardingWizard

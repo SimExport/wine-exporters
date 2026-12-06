@@ -1,3 +1,6 @@
+import { CountryFlag } from '@/components/CountryFlag';
+import { getCountryFlag } from '@/lib/country-flag';
+import { BrandLoading } from '@/components/BrandLoading';
 import { useState, useEffect, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -8,7 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
-import { ExternalLink, Mail, ChevronLeft, ChevronRight, Target, Loader2, Copy, Check, Download, ChevronDown, Search, Sparkles, UserPlus } from 'lucide-react';
+import { ExternalLink, Mail, ChevronLeft, ChevronRight, Target, Loader2, Copy, Check, Download, ChevronDown, Search, Sparkles, UserPlus, Phone, Building2, Eye } from 'lucide-react';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { useAddImporterToCrm } from '@/components/importers/use-add-importer-to-crm';
 import { Input } from '@/components/ui/input';
@@ -51,10 +54,10 @@ const CopyButton = ({ value }: { value: string }) => {
   return (
     <button
       onClick={handleCopy}
-      className="ml-1 inline-flex items-center text-muted-foreground hover:text-foreground transition-colors"
+      className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-transparent text-muted-foreground hover:border-border hover:bg-[#F6EFE4] hover:text-primary transition-colors"
       title={t('importers.table.copy')}
     >
-      {copied ? <Check className="h-3 w-3 text-green-500" /> : <Copy className="h-3 w-3" />}
+      {copied ? <Check className="h-4 w-4 text-[#4F6B0A]" /> : <Copy className="h-3.5 w-3.5" />}
     </button>
   );
 };
@@ -470,18 +473,14 @@ const Importers = () => {
 
   // Show loading state while checking subscription
   if (subscriptionLoading) {
-    return <div className="container mx-auto max-w-7xl px-4 py-6">
-        <div className="flex items-center justify-center h-64">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-        </div>
-      </div>;
+    return <BrandLoading compact />;
   }
 
-  return <div className="container mx-auto max-w-7xl px-4 py-6">
+  return <div className="we-page-shell we-importer-directory">
       {/* Header */}
-      <div className="mb-6 flex items-start justify-between">
+      <div className="we-page-header">
         <div>
-          <h1 className="text-3xl font-bold text-foreground">{t('importers.title')}</h1>
+          <h1 className="we-page-title text-foreground">{t('importers.title')}</h1>
           <p className="text-muted-foreground mt-2">
             {totalDbContacts > 0
               ? t('importers.subtitleWithCount', { count: totalDbContacts.toLocaleString(localeCode) })
@@ -540,17 +539,17 @@ const Importers = () => {
       </div>
 
       {/* Compact market picker + search first */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="we-filter-panel we-importer-search flex flex-col gap-3 sm:flex-row sm:items-center">
         <ImporterCountryPicker value={selectedCountry} onChange={setSelectedCountry} />
-        <div className="relative w-full max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <div className="relative flex-1 min-w-0 w-full">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
           <Input
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder={t('importers.search.placeholder')}
             aria-label={t('importers.search.placeholder')}
             disabled={!selectedCountry}
-            className="pl-9"
+            className="pl-10 h-12 text-[15px]"
           />
         </div>
       </div>
@@ -558,26 +557,27 @@ const Importers = () => {
         <p className="mt-2 text-sm text-muted-foreground">{t('importerProfile.searchDisabledHint')}</p>
       )}
       {selectedCountry && (
-        <p className="mt-2 text-xs text-muted-foreground">{t('importers.search.coverageHint')}</p>
+        <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">{t('importers.search.coverageHint')}</p>
       )}
 
       {/* Selected country info */}
       {selectedCountry && (
-        <div ref={contactsSectionRef} className="flex items-center justify-between gap-3 mt-4 mb-2 scroll-mt-4 flex-wrap">
+        <div ref={contactsSectionRef} className="we-importer-market flex items-center justify-between gap-3 mt-5 mb-3 scroll-mt-4 flex-wrap">
           <div className="flex items-center gap-3 flex-wrap">
-            <span className="text-sm font-medium text-foreground">
-              {COUNTRIES.find(c => c.code === selectedCountry)?.name}
+            <span className="flex items-center gap-2 font-display text-[22px] leading-tight font-bold text-white">
+              <CountryFlag code={COUNTRIES.find(c => c.code === selectedCountry)?.isoA2} />
+              {i18n.language.startsWith('en') ? COUNTRIES.find(c => c.code === selectedCountry)?.englishName : COUNTRIES.find(c => c.code === selectedCountry)?.name}
             </span>
-            <span className="text-sm text-muted-foreground">
+            <span className="rounded-full bg-[#6E252C] px-3 py-1.5 text-[13px] font-semibold text-white">
               {t('importers.selected.contactsCount', { count: totalCount })}
             </span>
-            <Button variant="ghost" size="sm" onClick={() => setSelectedCountry('')} className="text-xs h-6 px-2">
+            <Button variant="ghost" size="sm" onClick={() => setSelectedCountry('')} className="text-[12px] h-8 px-2 text-white hover:bg-[#6E252C] hover:text-white">
               {t('importers.selected.clearFilter')}
             </Button>
           </div>
           {hasPaidAccess && contacts.length > 0 && (
             <div className="flex items-center gap-3 flex-wrap">
-              <span className="text-xs text-muted-foreground">
+              <span className="text-[12px] font-medium text-white">
                 {t('importers.exportCredits.balance', { remaining: cap })}
               </span>
               <div className="flex items-center">
@@ -587,7 +587,7 @@ const Importers = () => {
                   onClick={handleDownloadClick}
                   disabled={exporting || selecting || cap <= 0}
                   title={exportCredits <= 0 ? t('importers.exportCredits.quotaExhausted', { date: resetDateLabel }) : undefined}
-                  className="rounded-r-none"
+                  className="rounded-r-none bg-white text-primary"
                 >
                   {exporting ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Download className="h-4 w-4 mr-2" />}
                   {(effectiveSelectionCount > 0
@@ -600,7 +600,7 @@ const Importers = () => {
                       variant="outline"
                       size="sm"
                       disabled={exporting || selecting || cap <= 0}
-                      className="rounded-l-none border-l-0 px-2"
+                      className="rounded-l-none border-l-0 px-2 bg-white text-primary"
                       aria-label={t('importers.exportCredits.chooseFormat')}
                     >
                       <ChevronDown className="h-4 w-4" />
@@ -622,18 +622,15 @@ const Importers = () => {
       )}
 
       {/* Main Content */}
-      <Card>
+      <Card className="we-importer-list overflow-hidden">
         {!selectedCountry ? <div className="p-12 text-center text-muted-foreground">
             {t('importers.table.selectMarketHint')}
-          </div> : loading ? <div className="p-12 text-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-            <p className="text-muted-foreground mt-2">{t('importers.loadingProtected')}</p>
-          </div> : contacts.length === 0 ? <div className="p-12 text-center text-muted-foreground">
+          </div> : loading ? <BrandLoading compact label={t('importers.loadingProtected')} /> : contacts.length === 0 ? <div className="p-12 text-center text-muted-foreground">
             {searchQuery ? t('importers.search.noResults') : t('importers.table.noResultsForCountry')}
           </div> : <>
             {/* Selection banner */}
             {hasPaidAccess && (
-              <div className="bg-muted/50 border-b px-4 py-2 text-sm flex items-center justify-center gap-2 flex-wrap">
+              <div className="we-importer-selection-bar bg-[#FBF7F1] border-b px-4 py-2.5 text-[13px] font-medium flex items-center justify-start gap-2 flex-wrap">
                 {effectiveSelectionCount > 0 && <span>{t('importerProfile.selectedCount', {count: effectiveSelectionCount})}</span>}
                 <Button variant="link" size="sm" disabled={selecting || exporting || cap === 0} onClick={selectFirstContacts}>
                   {selecting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
@@ -643,12 +640,12 @@ const Importers = () => {
               </div>
             )}
             {/* Table */}
-            <div className="overflow-x-auto">
-              <Table>
+            <div className="we-importer-table-wrap">
+               <Table className="we-importer-table">
                 <TableHeader>
                   <TableRow>
                     {hasPaidAccess && (
-                      <TableHead className="w-10">
+                      <TableHead className="we-importer-select w-10">
                         <Checkbox
                           checked={allPageSelected ? true : (somePageSelected ? 'indeterminate' : false)}
                           onCheckedChange={(v) => togglePage(v === true)}
@@ -657,11 +654,11 @@ const Importers = () => {
                         />
                       </TableHead>
                     )}
-                    <TableHead>{t('importers.table.company')}</TableHead>
-                    <TableHead>{t('importerProfile.tableLocation')}</TableHead>
-                    <TableHead>{t('importerProfile.tableContact')}</TableHead>
-                    <TableHead>{t('importers.table.website')}</TableHead>
-                    <TableHead>{t('importerProfile.tableActions')}</TableHead>
+                    <TableHead className="we-importer-company">{t('importers.table.company')}</TableHead>
+                    <TableHead className="we-importer-location">{t('importerProfile.tableLocation')}</TableHead>
+                    <TableHead className="we-importer-contact">{t('importerProfile.tableContact')}</TableHead>
+                    <TableHead className="we-importer-website">{t('importers.table.website')}</TableHead>
+                    <TableHead className="we-importer-actions">{t('importerProfile.tableActions')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -669,13 +666,13 @@ const Importers = () => {
                     const formattedPhone = contact.phone ? (contact.phone.startsWith('+') ? contact.phone : `+${contact.phone}`) : '-';
                     const rowChecked = boundedIds.has(contact.id);
                     return (
-                      <TableRow key={contact.id} className="cursor-pointer hover:bg-muted/50" onClick={(event) => {
+                      <TableRow key={contact.id} data-selected={rowChecked ? "true" : undefined} className="we-importer-row cursor-pointer" onClick={(event) => {
                         const target = event.target;
                         if (target instanceof Element && target.closest('button, a, input, [role="checkbox"]')) return;
                         setActiveContact(contact);
                       }}>
                         {hasPaidAccess && (
-                          <TableCell className="w-10">
+                          <TableCell className="we-importer-select w-10">
                             <Checkbox
                               checked={rowChecked}
                               disabled={selecting || exporting || (!rowChecked && effectiveSelectionCount >= cap)}
@@ -684,66 +681,63 @@ const Importers = () => {
                             />
                           </TableCell>
                         )}
-                        <TableCell className="font-medium">
-                          <Button variant="link" className="h-auto justify-start whitespace-normal p-0 text-left font-medium" onClick={() => setActiveContact(contact)} aria-label={t('importerProfile.open', { name: contact.company_name || t('importerProfile.unnamed') })}>
+                        <TableCell className="we-importer-company"><div className="flex min-w-0 items-start gap-2.5"><span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F6EFE4] text-primary"><Building2 className="h-5 w-5" /></span><div className="min-w-0 flex-1">
+                          <Button variant="link" className="h-auto max-w-full justify-start whitespace-normal p-0 text-left font-display text-[18px] leading-tight font-bold break-words" onClick={() => setActiveContact(contact)} aria-label={t('importerProfile.open', { name: contact.company_name || t('importerProfile.unnamed') })}>
                             {contact.company_name || t('importerProfile.unnamed')}
                           </Button>
-                          {contact.profile_highlights?.length ? <p className="mt-1 max-w-xs truncate text-xs font-normal text-muted-foreground" title={contact.profile_highlights.slice(0,3).join(' · ')}>{contact.profile_highlights.slice(0,3).join(' · ')}</p> : null}
+                          {contact.profile_highlights?.length ? <p className="mt-1.5 text-[13px] leading-relaxed font-normal text-muted-foreground break-words" title={contact.profile_highlights.slice(0,3).join(' · ')}>{contact.profile_highlights.slice(0,3).join(' · ')}</p> : null}
                           {(contact as any).is_enriched && (
-                            <span className="mt-1 flex w-fit items-center gap-1 rounded-full bg-enriched-badge px-2 py-0.5 text-[11px] font-semibold text-enriched-badge-foreground">
-                              <Sparkles className="h-3 w-3" aria-hidden="true" />
+                            <span className="mt-2 flex w-fit items-center gap-1.5 rounded-full bg-[#EEF9C8] px-2.5 py-1 text-[12px] font-bold text-[#3E5406]">
+                              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                               {t('importerProfile.enrichedBadge')}
                             </span>
                           )}
-                        </TableCell>
-                        <TableCell>
-                          {contact.city ? `${contact.city}, ${translateCountry(contact.country)}` : translateCountry(contact.country)}
-                        </TableCell>
-                        <TableCell>
-                          <div className="space-y-1">
+                        </div></div></TableCell>
+                         <TableCell className="we-importer-location"><div className="flex items-start gap-2"><CountryFlag emoji={getCountryFlag(contact.country)} /><div className="min-w-0"><div className="text-[14px] font-semibold text-foreground break-words">{i18n.language.startsWith("en") ? contact.country : translateCountry(contact.country)}</div>{contact.city && <div className="mt-1 text-[13px] text-muted-foreground break-words">{contact.city}</div>}</div></div>
+                         </TableCell>
+                        <TableCell className="we-importer-contact"><div className="space-y-1.5">
                             {splitEmails(contact.email).map(email => (
-                              <div key={email} className="flex items-center gap-0.5">
-                                <a href={`mailto:${email}`} className="flex items-center gap-1 text-primary hover:underline">
-                                  <Mail className="h-3 w-3" />
-                                  {email}
+                              <div key={email} className="flex min-w-0 items-center gap-1">
+                                <a href={`mailto:${email}`} className="flex min-w-0 items-start gap-2 text-[14px] leading-snug text-primary hover:underline">
+                                  <Mail className="h-4 w-4 shrink-0 mt-0.5" />
+                                  <span className="min-w-0 [overflow-wrap:anywhere]">{email}</span>
                                 </a>
                                 <CopyButton value={email} />
                               </div>
                             ))}
                             {contact.phone && (
-                              <div className="flex items-center gap-0.5">
-                                <span>{formattedPhone}</span>
+                              <div className="flex min-w-0 items-center gap-1">
+                                <Phone className="h-4 w-4 shrink-0 text-primary" /><span className="min-w-0 text-[14px] leading-snug text-foreground [overflow-wrap:anywhere]">{formattedPhone}</span>
                                 <CopyButton value={formattedPhone} />
                               </div>
                             )}
                           </div>
                         </TableCell>
-                        <TableCell className="max-w-[200px] truncate">
+                        <TableCell className="we-importer-website">
                           {safeWebsiteUrl(contact.website_url) ? (
-                            <a href={safeWebsiteUrl(contact.website_url)!} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">
-                              <ExternalLink className="h-3 w-3 shrink-0" />
-                              <span className="truncate">{contact.website_url.replace(/^https?:\/\/(www\.)?/, '')}</span>
+                            <a href={safeWebsiteUrl(contact.website_url)!} target="_blank" rel="noopener noreferrer" className="inline-flex min-w-0 items-start gap-1.5 text-[13px] leading-snug text-primary hover:underline">
+                              <ExternalLink className="h-4 w-4 shrink-0 mt-0.5" />
+                              <span className="min-w-0 [overflow-wrap:anywhere]">{contact.website_url.replace(/^https?:\/\/(www\.)?/, '')}</span>
                             </a>
                           ) : (
                             <span className="text-muted-foreground">-</span>
                           )}
                         </TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-2">
-                            <Button variant="outline" size="sm" onClick={() => setActiveContact(contact)} aria-label={t('importerProfile.open', { name: contact.company_name || t('importerProfile.unnamed') })}>
-                              {t('importerProfile.viewProfile')}
+                        <TableCell className="we-importer-actions"><div className="we-importer-action-group flex items-center gap-2 flex-wrap"><Button variant="outline" size="sm" className="font-semibold" onClick={() => setActiveContact(contact)} aria-label={t('importerProfile.open', { name: contact.company_name || t('importerProfile.unnamed') })}>
+                              <Eye className="h-4 w-4" />{t('importerProfile.viewProfile')}
                             </Button>
                             {(() => {
                               const crmState = crmStateFor(contact.id);
                               return (
                                 <Button
-                                  variant={crmState === 'added' ? 'secondary' : 'outline'}
+                                  variant={crmState === 'added' ? 'secondary' : 'default'}
                                   size="sm"
+                                  className={crmState === 'added' ? 'bg-[#EEF9C8] text-[#3E5406]' : 'font-semibold'}
                                   disabled={crmState !== 'idle'}
                                   onClick={() => addToCrm(contact)}
                                 >
                                   {crmState === 'adding' ? <Loader2 className="h-4 w-4 animate-spin" /> : crmState === 'added' ? <Check className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />}
-                                  <span className="ml-1">{crmState === 'added' ? t('importerProfile.crmAdded') : t('importerProfile.crmAdd')}</span>
+                                  <span className="text-[13px]">{crmState === 'added' ? t('importerProfile.crmAdded') : t('importerProfile.crmAdd')}</span>
                                 </Button>
                               );
                             })()}
@@ -757,7 +751,7 @@ const Importers = () => {
             </div>
 
             {/* Pagination */}
-            <div className="flex items-center justify-between p-4 border-t">
+            <div className="flex flex-wrap items-center justify-between gap-3 p-4 border-t">
               <div className="text-sm text-muted-foreground">
                 {t('importers.pagination.rangeOf', { start: startItem, end: endItem, total: totalCount })}
               </div>

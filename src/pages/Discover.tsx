@@ -136,31 +136,31 @@ const Discover = () => {
   };
 
   const fieldClass =
-    "w-full rounded-lg border border-[#e0d3c2] bg-[#fffdfa] px-4 py-3 text-[15px] text-[#1a1a1a] placeholder-[#a89685] outline-none transition-colors focus:border-[#C9A84C] focus:ring-2 focus:ring-[#C9A84C]/25";
+    "w-full rounded-lg border border-[#E8DACA] bg-[#FBF7F1] px-4 py-3 text-[15px] text-[#2A0D10] placeholder-[#6B4A4D] outline-none transition-colors focus:border-[#59191F] focus:ring-2 focus:ring-[#59191F]/25";
   const fieldErrorClass =
-    "w-full rounded-lg border border-[#be2d2d] bg-[#fffdfa] px-4 py-3 text-[15px] text-[#1a1a1a] placeholder-[#a89685] outline-none transition-colors focus:border-[#be2d2d] focus:ring-2 focus:ring-[#be2d2d]/25";
-  const labelClass = "mb-1.5 block text-[13px] font-medium tracking-wide text-[#6b5346]";
+    "w-full rounded-lg border border-[#be2d2d] bg-[#FFFFFF] px-4 py-3 text-[15px] text-[#2A0D10] placeholder-[#6B4A4D] outline-none transition-colors focus:border-[#be2d2d] focus:ring-2 focus:ring-[#be2d2d]/25";
+  const labelClass = "mb-1.5 block text-[13px] font-medium tracking-wide text-[#6B4A4D]";
 
   return (
-    <div className="min-h-screen bg-[#faf6f0] font-[Rubik,Arial,sans-serif] text-[#1a1a1a]">
+    <div className="min-h-screen bg-[#F6EFE4] font-sans text-[#2A0D10]">
       <SEO title={t.seoTitle} description={t.seoDesc} path="/decouvrir" />
 
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-7">
+      <header className="we-public-header"><div className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-4">
         <Link to="/" className="inline-block">
-          <BrandLogo className="h-20 w-auto max-w-[360px] sm:h-24" />
+          <BrandLogo variant="whiteTransparent" className="h-12 w-auto max-w-[200px] sm:h-14" />
         </Link>
-        <LanguageSwitcher />
-      </header>
+        <LanguageSwitcher variant="sidebar" />
+      </div></header>
 
       <main className="mx-auto grid w-full max-w-6xl gap-12 px-6 pb-20 pt-4 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-16">
         <section>
-          <p className="mb-6 inline-flex items-center gap-2 border-l-2 border-[#C9A84C] pl-3 text-[13px] font-medium uppercase tracking-[0.12em] text-[#8a6b3e]">
+          <p className="mb-6 inline-flex items-center gap-2 rounded-full bg-[#EEF9C8] px-3 py-1 text-[13px] font-semibold uppercase tracking-[0.12em] text-[#3E5406]">
             {t.eyebrow}
           </p>
-          <h1 className="font-display text-[2.4rem] font-semibold leading-[1.12] text-[#59191F] sm:text-[3.1rem]">
+          <h1 className="font-display text-[2.4rem] font-extrabold leading-[1.12] text-[#59191F] sm:text-[3.1rem]">
             {t.title}
           </h1>
-          <p className="mt-6 max-w-md text-[17px] leading-relaxed text-[#5c4a41]">{t.subtitle}</p>
+          <p className="mt-6 max-w-md text-[17px] leading-relaxed text-[#6B4A4D]">{t.subtitle}</p>
 
           <div className="relative mt-12 hidden lg:block">
             <img
@@ -174,30 +174,30 @@ const Discover = () => {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-[#e7dccd] bg-[#fffdfa] p-7 shadow-[0_18px_50px_-30px_rgba(89,25,31,0.55)] sm:p-9">
+        <section className="rounded-[26px] border border-[#E8DACA] bg-[#FFFFFF] p-7 sm:p-9">
           {done ? (
             <div>
               <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-full bg-[#59191F]">
-                <Check className="h-5 w-5 text-[#faf6f0]" strokeWidth={2.5} />
+                <Check className="h-5 w-5 text-[#F6EFE4]" strokeWidth={2.5} />
               </div>
-              <h2 className="font-serif text-2xl font-semibold text-[#59191F]">{t.successTitle}</h2>
-              <p className="mt-3 text-[15px] leading-relaxed text-[#5c4a41]">{t.successBody}</p>
+              <h2 className="font-display text-2xl font-semibold text-[#59191F]">{t.successTitle}</h2>
+              <p className="mt-3 text-[15px] leading-relaxed text-[#6B4A4D]">{t.successBody}</p>
               <div className="mt-7">
                 <button
                   type="button"
                   onClick={openVideo}
-                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#59191F] px-5 py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-[#43121a]"
+                  className="flex w-full items-center justify-center gap-2 rounded-[14px] bg-[#C8F031] px-5 py-3.5 text-[15px] font-bold text-[#2A0D10] shadow-[0_3px_0_#9BBE1A] transition-colors hover:bg-[#BFE32E]"
                 >
                   <Play className="h-4 w-4" />
                   {t.videoCta}
                 </button>
               </div>
-              <p className="mt-4 text-center text-[13px] text-[#6b5346]">
+              <p className="mt-4 text-center text-[13px] text-[#6B4A4D]">
                 <a
                   href="https://calendar.app.google/xPLu8ru2PpdC2uoG8"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="underline decoration-[#C9A84C] underline-offset-4 transition-colors hover:text-[#59191F]"
+                  className="underline decoration-[#59191F] underline-offset-4 transition-colors hover:text-[#59191F]"
                 >
                   {t.bookLink}
                 </a>
@@ -285,18 +285,18 @@ const Discover = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#59191F] px-5 py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-[#43121a] disabled:opacity-70"
+                className="flex w-full items-center justify-center gap-2 rounded-[14px] bg-[#C8F031] px-5 py-3.5 text-[15px] font-bold text-[#2A0D10] shadow-[0_3px_0_#9BBE1A] transition-colors hover:bg-[#BFE32E] disabled:opacity-70"
               >
                 {loading && <Loader2 className="h-4 w-4 animate-spin" />}
                 {loading ? t.submitting : t.submit}
               </button>
-              <p className="text-[12px] leading-relaxed text-[#9c8877]">{t.legal}</p>
+              <p className="text-[12px] leading-relaxed text-[#6B4A4D]">{t.legal}</p>
             </form>
           )}
         </section>
       </main>
 
-      <footer className="flex flex-col items-center gap-3 border-t border-[#e7dccd] bg-[#faf6f0] px-6 py-6 text-center text-[12px] text-[#9c8877]">
+      <footer className="flex flex-col items-center gap-3 border-t border-[#E8DACA] bg-[#F6EFE4] px-6 py-6 text-center text-[12px] text-[#6B4A4D]">
         <BrandLogo className="h-12 w-auto max-w-[280px]" />
         <span>© 2026</span>
       </footer>

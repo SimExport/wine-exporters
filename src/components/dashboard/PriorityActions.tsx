@@ -4,21 +4,20 @@ import { format } from 'date-fns';
 import { enUS, fr } from 'date-fns/locale';
 import { BellRing, CheckCircle2, ArrowRight } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { WeeklyImporterRecommendations } from '@/components/dashboard/WeeklyImporterRecommendations';
 import { leadDisplayName, type PriorityAction } from '@/lib/dashboard-actions';
 
 /** actions === null means the CRM could not be loaded (shown as unavailable, never as "0"). */
-export function PriorityActions({ actions, profileIncomplete }: { actions: PriorityAction[] | null; profileIncomplete?: boolean }) {
+export function PriorityActions({ actions }: { actions: PriorityAction[] | null }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language?.startsWith('en') ? enUS : fr;
   const shown = actions?.slice(0, 3) ?? [];
   const extra = actions ? actions.length - shown.length : 0;
 
   return (
-    <section className="mb-8 rounded-xl border border-border bg-card p-5">
-      <div className="mb-3 flex items-center gap-2">
-        <BellRing className="h-5 w-5 text-primary" />
-        <h2 className="text-lg font-semibold text-foreground">{t('dashboardPage.priority.title')}</h2>
+    <section className="mb-6 rounded-[24px] border border-border bg-card p-5">
+      <div className="mb-4 flex items-center gap-3">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#FBE3D4] text-[#9A2A08]"><BellRing className="h-5 w-5" /></div>
+        <h2 className="font-display text-[22px] font-bold text-foreground">{t('dashboardPage.priority.title')}</h2>
       </div>
 
       {actions === null ? (
@@ -32,23 +31,23 @@ export function PriorityActions({ actions, profileIncomplete }: { actions: Prior
         </div>
       ) : (
         <>
-          <ul className="divide-y divide-border">
+          <ul className="space-y-2">
             {shown.map((a) => {
               const name = leadDisplayName(a.lead) ?? t('dashboardPage.priority.unnamed');
               return (
                 <li key={a.lead.id}>
-                  <Link to={`/prospects/${a.lead.id}`} className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:gap-3 hover:text-primary">
-                    <Badge variant="outline" className={a.when === 'overdue' ? 'w-fit border-transparent bg-primary text-primary-foreground' : 'w-fit bg-secondary text-primary'}>
+                  <Link to={`/prospects/${a.lead.id}`} className="flex flex-col gap-2 rounded-[16px] border border-border bg-[#FBF7F1] p-4 sm:flex-row sm:items-center sm:gap-4 hover:border-primary/40">
+                    <Badge variant="outline" className={a.when === 'overdue' ? 'w-fit border-transparent bg-[#FBE3D4] text-[#9A2A08]' : 'w-fit bg-[#FBE3D4] text-[#9A2A08] border-transparent'}>
                       {t(`dashboardPage.priority.${a.when}`)}
                     </Badge>
                     <span className="flex-1 min-w-0">
-                      <span className="font-medium text-foreground">{name}</span>
+                      <span className="font-display text-[17px] font-bold text-primary">{name}</span>
                       {a.lead.country && <span className="text-muted-foreground"> · {a.lead.country}</span>}
-                      <span className="block truncate text-sm text-muted-foreground">
+                      <span className="mt-1 block break-words text-[14px] leading-relaxed text-muted-foreground">
                         {a.note ?? t(`dashboardPage.priority.kind.${a.kind}`)}
                       </span>
                     </span>
-                    <span className="text-xs text-muted-foreground">{format(new Date(a.dueAt), 'd MMM yyyy', { locale })}</span>
+                    <span className="shrink-0 text-[13px] font-medium text-muted-foreground">{format(new Date(a.dueAt), 'd MMM yyyy', { locale })}</span>
                   </Link>
                 </li>
               );
@@ -62,7 +61,6 @@ export function PriorityActions({ actions, profileIncomplete }: { actions: Prior
           </div>
         </>
       )}
-      <WeeklyImporterRecommendations profileIncomplete={profileIncomplete} />
     </section>
   );
 }

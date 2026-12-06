@@ -1,3 +1,4 @@
+import { BrandLoading } from '@/components/BrandLoading';
 import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
@@ -228,11 +229,7 @@ const Settings = () => {
     }
   };
   if (loading) {
-    return <div className="container mx-auto p-6">
-        <div className="flex items-center justify-center">
-          <Loader2 className="h-6 w-6 animate-spin" />
-        </div>
-      </div>;
+    return <BrandLoading compact />;
   }
   if (!settings) {
     return <div className="container mx-auto p-6">
@@ -241,8 +238,8 @@ const Settings = () => {
         </div>
       </div>;
   }
-  return <div className="container mx-auto p-6 space-y-6">
-      <h1 className="text-3xl font-bold">{t('settings.title')}</h1>
+  return <div className="we-page-shell space-y-5">
+      <h1 className="we-page-title">{t('settings.title')}</h1>
 
       {/* Account Settings */}
       <Card>
@@ -250,7 +247,7 @@ const Settings = () => {
           <CardTitle>{t('settings.account.title')}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="displayName">{t('settings.account.displayName')}</Label>
               <Input id="displayName" value={settings.display_name || ''} onChange={e => {

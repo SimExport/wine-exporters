@@ -14,6 +14,10 @@ import { addImporterToCrm } from '@/components/importers/importer-crm';
 import { getOrCreateManualCampaign } from '@/lib/manual-campaign';
 import type { ImporterContact } from '@/lib/importer-profile';
 
+import { CountryFlag } from '@/components/CountryFlag';
+import { getCountryFlag } from '@/lib/country-flag';
+import { COUNTRIES } from '@/components/importers/country-data';
+
 const FN = 'weekly-importer-recommendations';
 
 interface Recommendation {
@@ -27,9 +31,14 @@ interface Recommendation {
   contact: ImporterContact | null;
 }
 
-/** Compact weekly suggestions shown inside the "Actions prioritaires" block. Server owns selection, premium check and drafting. */
+/** Dedicated weekly recommendations. Server owns selection, premium check and drafting. */
 export function WeeklyImporterRecommendations({ profileIncomplete }: { profileIncomplete?: boolean }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const countryLabel = (name: string) => {
+    const n = name.trim().toLowerCase();
+    const c = COUNTRIES.find(c => [c.name, c.englishName, ...c.dbAliases].some(v => v.toLowerCase() === n));
+    return c ? (i18n.language?.startsWith('en') ? c.englishName : c.name) : name;
+  };
   const { user } = useAuth();
   const { toast } = useToast();
   const [items, setItems] = useState<Recommendation[] | null>(null);
@@ -110,45 +119,50 @@ export function WeeklyImporterRecommendations({ profileIncomplete }: { profileIn
   };
 
   if (loading) {
-    return <p className="mt-4 flex items-center gap-2 border-t border-border pt-4 text-xs text-muted-foreground"><Loader2 className="h-3.5 w-3.5 animate-spin" />{t('dashboardPage.weekly.loading')}</p>;
+    return <p className="mb-6 flex items-center gap-2 rounded-[20px] border bg-white p-5 text-[14px] text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />{t('dashboardPage.weekly.loading')}</p>;
   }
   const visible = (items ?? []).filter((r) => r.status !== 'dismissed');
   if (!visible.length) {
     return profileIncomplete && items ? (
-      <p className="mt-4 border-t border-border pt-4 text-xs text-muted-foreground">
+      <p className="mb-6 rounded-[20px] border bg-white p-5 text-[14px] text-muted-foreground">
         {t('dashboardPage.weekly.completeProfile')} <Link to="/profile" className="font-medium text-primary">{t('dashboardPage.weekly.completeLink')}</Link>
       </p>
     ) : null;
   }
 
   return (
-    <div className="mt-4 border-t border-border pt-4">
-      <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-foreground">
-        <Sparkles className="h-4 w-4 text-primary" /> {t('dashboardPage.weekly.title')}
-      </h3>
+    <section className="mb-6 rounded-[24px] border border-border bg-card p-4 sm:p-5 lg:p-6">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px] bg-[#C8F031] text-[#2A0D10]"><Sparkles className="h-6 w-6" /></div>
+          <div className="min-w-0">
+            <h2 className="font-display text-[22px] sm:text-[24px] font-bold leading-tight text-primary">{t('dashboardPage.weekly.title')}</h2>
+            <p className="mt-1 text-[14px] text-muted-foreground">{t('dashboardPage.weekly.subtitle')}</p>
+          </div>
+        </div>
+        <span className="rounded-full bg-[#EEF9C8] px-3 py-1.5 text-[13px] font-bold text-[#3E5406]">{t('dashboardPage.weekly.count', { count: visible.length })}</span>
+      </div>
       {profileIncomplete && (
-        <p className="mb-2 text-xs text-muted-foreground">
-          {t('dashboardPage.weekly.completeProfile')} <Link to="/profile" className="font-medium text-primary">{t('dashboardPage.weekly.completeLink')}</Link>
+        <p className="mb-4 rounded-[14px] bg-[#F6EFE4] p-3 text-[14px] text-muted-foreground">
+          {t('dashboardPage.weekly.completeProfile')} <Link to="/profile" className="font-semibold text-primary underline">{t('dashboardPage.weekly.completeLink')}</Link>
         </p>
       )}
-      <ul className="divide-y divide-border">
+      <ul className="grid grid-cols-1 xl:grid-cols-2 gap-3">
         {visible.map((r) => {
           const contacted = r.status === 'contacted';
           return (
-            <li key={r.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:gap-3">
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-medium text-foreground">{r.contact?.company_name ?? '—'}</span>
-                  {r.contact?.country && <span className="text-sm text-muted-foreground">· {r.contact.country}</span>}
-                  {r.opportunity_id && <Badge variant="outline" className="bg-secondary text-primary">{t('dashboardPage.weekly.purchaseRequest')}</Badge>}
-                  {contacted && <Badge variant="outline" className="gap-1 text-primary"><CheckCircle2 className="h-3 w-3" />{t('dashboardPage.weekly.contacted')}</Badge>}
-                </div>
-                {r.reason && <p className="line-clamp-2 text-sm text-muted-foreground">{r.reason}</p>}
+            <li key={r.id} className={`we-interactive-card flex min-w-0 flex-col gap-3 rounded-[20px] border p-4 sm:p-5 ${r.opportunity_id ? 'border-[#E8DACA] bg-[#FBF7F1]' : 'border-border bg-white'}`}>
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <h3 className="font-display min-w-0 break-words text-[19px] font-bold leading-tight text-primary">{r.contact?.company_name ?? '—'}</h3>
+                {r.opportunity_id && <span className="rounded-full bg-[#FBE3D4] px-2.5 py-1 text-[12px] font-bold text-[#9A2A08]">{t('dashboardPage.weekly.purchaseRequest')}</span>}
+                {contacted && <span className="inline-flex items-center gap-1 rounded-full bg-[#EEF9C8] px-2.5 py-1 text-[12px] font-bold text-[#3E5406]"><CheckCircle2 className="h-4 w-4" />{t('dashboardPage.weekly.contacted')}</span>}
               </div>
+              {r.contact?.country && <p className="flex items-center gap-2 text-[14px] font-medium text-foreground"><CountryFlag emoji={getCountryFlag(r.contact.country)} />{countryLabel(r.contact.country)}</p>}
+              {r.reason && <div className="rounded-[14px] bg-[#F6EFE4] p-3"><p className="mb-1 text-[12px] font-bold text-primary">{t('dashboardPage.weekly.why')}</p><p className="break-words text-[14px] leading-relaxed text-foreground">{r.reason}</p></div>}
               {!contacted && (
-                <div className="flex shrink-0 gap-2">
-                  <Button size="sm" onClick={() => openDraft(r)}><Mail className="mr-1 h-3.5 w-3.5" />{t('dashboardPage.weekly.prepare')}</Button>
-                  <Button size="sm" variant="ghost" onClick={() => dismiss(r)}><X className="mr-1 h-3.5 w-3.5" />{t('dashboardPage.weekly.dismiss')}</Button>
+                <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+                  <Button onClick={() => openDraft(r)} className="whitespace-normal text-left"><Mail className="h-4 w-4" />{t('dashboardPage.weekly.prepare')}</Button>
+                  <Button variant="ghost" onClick={() => dismiss(r)}><X className="h-4 w-4" />{t('dashboardPage.weekly.dismiss')}</Button>
                 </div>
               )}
             </li>
@@ -157,7 +171,7 @@ export function WeeklyImporterRecommendations({ profileIncomplete }: { profileIn
       </ul>
 
       <Dialog open={!!open} onOpenChange={(o) => !o && !busy && setOpen(null)}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="max-w-[680px] max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{open?.contact?.company_name ?? t('dashboardPage.weekly.title')}</DialogTitle>
             <DialogDescription>{t('dashboardPage.weekly.dialogDesc')}</DialogDescription>
@@ -167,15 +181,15 @@ export function WeeklyImporterRecommendations({ profileIncomplete }: { profileIn
           ) : (
             <div className="space-y-3">
               <div>
-                <p className="text-xs font-medium text-muted-foreground">{t('dashboardPage.weekly.to')}</p>
-                <p className="text-sm text-foreground">{email || t('dashboardPage.weekly.noEmail')}</p>
+                <p className="text-[13px] font-semibold text-muted-foreground">{t('dashboardPage.weekly.to')}</p>
+                <p className="text-[14px] break-all text-foreground">{email || t('dashboardPage.weekly.noEmail')}</p>
               </div>
               <div>
-                <p className="mb-1 text-xs font-medium text-muted-foreground">{t('dashboardPage.weekly.subject')}</p>
+                <p className="mb-1 text-[13px] font-semibold text-muted-foreground">{t('dashboardPage.weekly.subject')}</p>
                 <Input value={subject} onChange={(e) => setSubject(e.target.value)} />
               </div>
               <div>
-                <p className="mb-1 text-xs font-medium text-muted-foreground">{t('dashboardPage.weekly.body')}</p>
+                <p className="mb-1 text-[13px] font-semibold text-muted-foreground">{t('dashboardPage.weekly.body')}</p>
                 <Textarea rows={8} value={body} onChange={(e) => setBody(e.target.value)} />
               </div>
               <div className="flex flex-wrap gap-2">
@@ -195,6 +209,6 @@ export function WeeklyImporterRecommendations({ profileIncomplete }: { profileIn
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </section>
   );
 }
