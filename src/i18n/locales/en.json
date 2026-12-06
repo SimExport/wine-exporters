@@ -1,8 +1,8 @@
 {
   "seo": {
     "landing": {
-      "title": "WineExporters — Export your wines worldwide",
-      "description": "Find qualified importers for your wines. Targeted campaigns, built-in CRM, bespoke sourcing."
+      "title": "WineExporters — Your export sales office for wine",
+      "description": "Find your next international customers: identify the importers that suit your wines, contact them directly and grow your sales. No middleman, no commission."
     },
     "demo": {
       "title": "Request a demo — WineExporters",
@@ -2184,7 +2184,13 @@
     }
   },
   "prospectDetail": {
-    "importerNeeds": {"title": "Importer requirements", "requirements": "Looking for", "styles": "Wine styles", "origins": "Origins", "volume": "Volume"},
+    "importerNeeds": {
+      "title": "Importer requirements",
+      "requirements": "Looking for",
+      "styles": "Wine styles",
+      "origins": "Origins",
+      "volume": "Volume"
+    },
     "back": "Back",
     "notFound": "Prospect not found",
     "backToProspects": "Back to prospects",
@@ -2559,11 +2565,11 @@
       "requestDemo": "Request a demo"
     },
     "hero": {
-      "badge": "The export platform for wine estates",
-      "titleLead": "Find the right importers.\n",
-      "titleHighlight": "Grow your export sales.",
-      "subtitle": "Access 27,000+ wine buyer & importer contact records, target the right buyers and let us run your outreach campaigns — all in one platform.",
-      "ctaPrimary": "Find my importers for free",
+      "badge": "Your export sales office",
+      "titleLead": "Find your next",
+      "titleHighlight": "international customers.",
+      "subtitle": "Find the right buyers, reach them directly and grow your sales.\nNo middlemen, no commission.",
+      "ctaPrimary": "Find my future buyers",
       "ctaSecondary": "Request a demo",
       "haveAccount": "I already have an account → Sign in",
       "stats": {
@@ -2573,12 +2579,11 @@
       },
       "statsAttribution": "Results achieved through ExportVins support and the WineExporters platform.",
       "database": "27,000+ wine buyer & importer contact records across 145+ countries",
-      "ctaVideo": "Explore the platform — Interactive demo",
+      "ctaVideo": "Explore WineExporters",
       "demoShort": "Interactive demo"
     },
     "pain": {
       "title": "You know how to make your wines. Finding the right importers is another story.",
-      "transition": "WineExporters brings sourcing, outreach and export follow-up together in a single platform.",
       "items": {
         "search": {
           "title": "Hours spent looking for the right contacts",
@@ -2592,52 +2597,8 @@
           "title": "Opportunities that are hard to follow",
           "text": "Samples, follow-ups, prices and negotiations quickly end up scattered across emails, spreadsheets and notes."
         }
-      }
-    },
-    "method": {
-      "title": "Everything you need to grow your export markets.",
-      "step1": {
-        "step": "STEP 2",
-        "title": "You choose the market. We do the sorting.",
-        "text": "Every month, request a search on a specific market. WineExporters analyses your estate and your wines, identifies matching importers, then our team verifies and enriches the selection before delivering it to you.",
-        "bullet1": "Filtering by market and buyer profile.",
-        "bullet2": "One targeted search included every month, delivered by our team."
       },
-      "step2": {
-        "step": "STEP 3",
-        "title": "Choose your markets and your wines. We run the campaign.",
-        "text": "You select the countries to target and the cuvées to promote. WineExporters handles the copywriting, the sending, the deliverability and the reporting.",
-        "bullet1": "Copy adapted to each market.",
-        "bullet2": "Sending and deliverability handled.",
-        "bullet3": "Results centralised in your account."
-      },
-      "step3": {
-        "step": "STEP 4",
-        "title": "From first contact to order, keep every opportunity in sight.",
-        "text": "Contacts, replies, samples, follow-ups and negotiations move through a pipeline built for wine export.",
-        "bullet1": "Visual pipeline.",
-        "bullet2": "Sample tracking.",
-        "bullet3": "Full exchange history.",
-        "bullet4": "Centralised follow-ups."
-      },
-      "databaseCallout": "27,000+ wine buyer & importer contact records across 145+ countries.",
-      "step0": {
-        "step": "STEP 1",
-        "title": "27,000+ wine buyer & importer contact records",
-        "text": "Explore a database of wine contact records built over several years of export prospecting. 145+ countries, available contact details, filters by market and profile. Available information and verification levels vary by record."
-      },
-      "step4": {
-        "step": "STEP 5",
-        "title": "Don't just prospect. Take advantage of inbound demand too.",
-        "text": "Find direct importer requests and tenders matching your wines, then add the relevant opportunities to your pipeline.",
-        "bullet1": "Direct requests from importers.",
-        "bullet2": "Tenders and monopolies.",
-        "bullet3": "Add to your CRM in one click."
-      }
-    },
-    "synthesis": {
-      "title": "Independent when you want. Supported when you need it.",
-      "text": "Explore the database, review your opportunities and run your pipeline on your own. For the most time-consuming work, such as targeted searches and campaigns, our team takes over."
+      "transition": "WineExporters becomes your export sales office: one place to find your buyers, contact them and follow up on every conversation."
     },
     "testimonials": {
       "title": "New markets. Not just new contacts.",
@@ -2649,8 +2610,8 @@
       "historicalTitle": "More examples of markets opened"
     },
     "pricing": {
-      "title": "One subscription. The whole platform.",
-      "subtitle": "Your entire export development for €199 excl. VAT / month.",
+      "title": "Your export sales office.",
+      "subtitle": "New markets to explore, every month.",
       "planName": "WineExporters",
       "priceSuffix": "excl. VAT / month",
       "commitment": "No commitment. Cancel anytime.",
@@ -2690,8 +2651,8 @@
       ]
     },
     "finalCta": {
-      "title": "Your next market starts with the right importer.",
-      "subtitle": "See how WineExporters helps you target, contact and follow up with new buyers around the world.",
+      "title": "Ready to find your next customers?",
+      "subtitle": "Grow your international sales with WineExporters.",
       "button": "Request a demo"
     },
     "footer": {
@@ -2701,6 +2662,8 @@
     },
     "marquee": {
       "items": [
+        "NO MIDDLEMAN",
+        "NO COMMISSION ON YOUR SALES",
         "27,000+ CONTACT RECORDS",
         "145+ COUNTRIES",
         "1 TARGETED SEARCH / MONTH",
@@ -2710,8 +2673,8 @@
     "punchline": {
       "two": "5 years opening markets for estates like yours. Not in theory — in signed orders.",
       "founderRole": "Founder of WineExporters and ExportVins",
-      "founderBio": "After two years of commercial experience in the wine industry in Canada, Simon has supported wineries in their international development through ExportVins since 2021.",
-      "founderMission": "WineExporters grew out of that hands-on experience: to make export prospecting more accessible and effective, and help wineries develop international sales independently."
+      "founderBio": "Since 2021, Simon has helped wineries grow their exports through ExportVins.",
+      "founderMission": "WineExporters puts that experience at your fingertips."
     },
     "bigStats": {
       "title": "A platform built on years of export prospecting.",
@@ -2744,6 +2707,94 @@
       "share": "Copy link",
       "copied": "Link copied",
       "home": "Back to home"
+    },
+    "pillars": {
+      "title": "Find. Connect. Sell.",
+      "find": {
+        "title": "Find your future customers",
+        "text": "Identify buyers suited to your wines.",
+        "bullet1": "27,000+ contact records across 145+ countries.",
+        "bullet2": "A personalised shortlist each month.",
+        "bullet3": "Direct buyer requests and tenders."
+      },
+      "contact": {
+        "title": "Reach the right buyers",
+        "text": "Prospect directly or let us manage your campaigns.",
+        "bullet1": "Contact details and decision-makers where available.",
+        "bullet2": "One managed campaign each month.",
+        "bullet3": "Copywriting, sending and reporting."
+      },
+      "grow": {
+        "title": "Grow your sales",
+        "text": "Move your conversations towards an order.",
+        "bullet1": "Keep contacts and conversations together.",
+        "bullet2": "Organise your follow-ups.",
+        "bullet3": "Track your samples.",
+        "bullet4": "Manage your negotiations."
+      }
+    },
+    "mocks": {
+      "search": "Search for an importer…",
+      "marketAll": "Market: All",
+      "colImporter": "Importer",
+      "colCountry": "Country",
+      "colType": "Type",
+      "colStatus": "Status",
+      "kanban": "Kanban",
+      "list": "List",
+      "countries": {
+        "es": "Spain",
+        "jp": "Japan",
+        "se": "Sweden",
+        "us": "USA",
+        "de": "Germany",
+        "sg": "Singapore",
+        "kr": "Korea",
+        "dk": "Denmark",
+        "nl": "Netherlands",
+        "uk": "UK",
+        "ca": "Canada"
+      },
+      "wineTypes": {
+        "red": "Red",
+        "white": "White",
+        "rose": "Rosé",
+        "sparkling": "Sparkling"
+      },
+      "statuses": {
+        "new": "New",
+        "active": "Active",
+        "contacted": "Contacted",
+        "inProgress": "In progress",
+        "done": "Completed",
+        "interested": "Interested",
+        "negotiation": "Negotiation",
+        "converted": "Won"
+      },
+      "campaigns": {
+        "c1Title": "Premium Export — Asia",
+        "c1Result": "18 importers contacted",
+        "c2Title": "Organic & Biodynamic — Northern Europe",
+        "c2Result": "7 importers contacted",
+        "c3Title": "Cuvée Tradition — UK & USA",
+        "c3Result": "24 introductions generated"
+      },
+      "opportunities": {
+        "heading": "Opportunities",
+        "newCount": "3 new",
+        "direct": "Direct request",
+        "tender": "Tender",
+        "o1Title": "Looking for organic red wines",
+        "o1Detail": "6,000 bottles / year",
+        "o2Title": "Tender — Crémant & sparkling wines",
+        "o2Detail": "Provincial monopoly",
+        "o3Title": "Importer looking for Bordeaux AOC",
+        "o3Detail": "On-trade listing"
+      }
+    },
+    "synthesis": {
+      "title": "Independent when you want. Supported when you need it.",
+      "text": "Explore the directory, review your opportunities and run your pipeline on your own. For the targeted search and campaigns included in your plan, our team takes over."
     },
     "demo": {
       "title": "Explore the platform — Interactive demo",
