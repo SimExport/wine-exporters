@@ -1,3 +1,4 @@
+import { AiAnnouncement } from "@/components/AiAnnouncement";
 import { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -11,6 +12,7 @@ const PublicLayout = ({ children }: { children: ReactNode }) => {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <header className="we-public-header sticky top-0 z-30 border-b">
+        <AiAnnouncement />
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link to="/" aria-label="WineExporters">
             <BrandLogo variant="whiteTransparent" className="h-9 w-auto" />
