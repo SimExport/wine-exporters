@@ -2568,7 +2568,7 @@
       "badge": "Votre bureau commercial export",
       "titleLead": "Trouvez vos prochains clients",
       "titleHighlight": "à l’export.",
-      "subtitle": "Identifiez les importateurs adaptés à vos vins, entrez directement en contact avec eux et développez vos ventes à l’international.\nSans intermédiaire, sans commission sur vos ventes.",
+      "subtitle": "Identifiez les bons acheteurs, contactez-les directement et développez vos ventes.\nSans intermédiaire, sans commission.",
       "ctaPrimary": "Trouver mes futurs acheteurs",
       "ctaSecondary": "Demander une démo",
       "haveAccount": "J'ai déjà un compte → Se connecter",
@@ -2579,7 +2579,7 @@
       },
       "statsAttribution": "Résultats obtenus via l'accompagnement ExportVins et la plateforme WineExporters.",
       "database": "Plus de 27 000 fiches de contacts acheteurs et importateurs de vin dans 145+ pays",
-      "ctaVideo": "Explorer la plateforme — Démo interactive",
+      "ctaVideo": "Découvrir WineExporters",
       "demoShort": "Démo interactive"
     },
     "pain": {
@@ -2610,8 +2610,8 @@
       "historicalTitle": "D'autres exemples de marchés ouverts"
     },
     "pricing": {
-      "title": "Chaque mois, développez votre clientèle internationale.",
-      "subtitle": "Explorez vos marchés, recevez une sélection d’importateurs, lancez une campagne gérée, répondez aux demandes d’acheteurs et suivez vos échanges : tout cela pour 199 € HT / mois.",
+      "title": "Votre bureau commercial export.",
+      "subtitle": "De nouveaux marchés à explorer, chaque mois.",
       "planName": "WineExporters",
       "priceSuffix": "HT / mois",
       "commitment": "Sans engagement. Résiliable à tout moment.",
@@ -2638,7 +2638,7 @@
         },
         {
           "q": "Y a-t-il un engagement ?",
-          "a": "Oui, 3 mois d'engagement. Ensuite l'abonnement à 199 € mensuel et sans engagement."
+          "a": "Non. L’abonnement est sans engagement, résiliable à tout moment."
         },
         {
           "q": "Combien de temps pour recevoir une première commande ?",
@@ -2651,8 +2651,8 @@
       ]
     },
     "finalCta": {
-      "title": "Votre prochain client export commence par le bon contact.",
-      "subtitle": "Découvrez comment WineExporters vous aide à trouver, contacter et suivre vos acheteurs à l’international.",
+      "title": "Prêt à trouver vos prochains clients ?",
+      "subtitle": "Développez vos ventes à l’international avec WineExporters.",
       "button": "Demander une démo"
     },
     "footer": {
@@ -2673,8 +2673,8 @@
     "punchline": {
       "two": "5 ans à ouvrir des marchés pour des domaines comme le vôtre. Pas en théorie, en commandes signées.",
       "founderRole": "Fondateur de WineExporters et d'ExportVins",
-      "founderBio": "Après deux années d’expérience commerciale au Canada dans le secteur du vin, Simon accompagne depuis 2021 les domaines viticoles dans leur développement international avec ExportVins.",
-      "founderMission": "WineExporters est né de cette expérience de terrain : rendre la prospection export plus accessible, plus efficace et permettre aux vignerons de développer leurs ventes en toute autonomie."
+      "founderBio": "Depuis 2021, Simon accompagne les domaines dans leur développement export avec ExportVins.",
+      "founderMission": "WineExporters met cette expérience à votre disposition."
     },
     "bigStats": {
       "title": "Une plateforme construite sur plusieurs années de prospection export.",
@@ -2709,28 +2709,28 @@
       "home": "Retour à l'accueil"
     },
     "pillars": {
-      "title": "Trois étapes pour développer vos ventes à l’export.",
+      "title": "Trouvez. Contactez. Vendez.",
       "find": {
         "title": "Trouvez vos futurs clients",
-        "text": "Repérez les importateurs et acheteurs qui correspondent à vos vins, marché par marché, et saisissez les demandes déjà exprimées.",
-        "bullet1": "Un annuaire de plus de 27 000 fiches de contacts acheteurs et importateurs de vin, dans 145+ pays, filtrable par marché et par profil.",
-        "bullet2": "Une sélection personnalisée d’importateurs selon vos vins et vos prix, sur le marché de votre choix, vérifiée par notre équipe.",
-        "bullet3": "Les demandes directes d’importateurs et les appels d’offres, réunis au même endroit."
+        "text": "Identifiez les acheteurs adaptés à vos vins.",
+        "bullet1": "27 000+ fiches de contacts dans 145+ pays.",
+        "bullet2": "Une sélection personnalisée chaque mois.",
+        "bullet3": "Demandes directes et appels d’offres."
       },
       "contact": {
-        "title": "Entrez en contact avec vos acheteurs",
-        "text": "Écrivez directement aux bonnes personnes, ou confiez-nous une campagne de prospection gérée de bout en bout.",
-        "bullet1": "Les coordonnées disponibles de chaque importateur, pour le contacter sans intermédiaire.",
-        "bullet2": "Les décisionnaires identifiés, lorsqu’ils sont renseignés sur la fiche.",
-        "bullet3": "Une campagne gérée : rédaction adaptée au marché, envoi après votre validation et reporting dans votre espace."
+        "title": "Contactez les bons acheteurs",
+        "text": "Prospectez en direct ou confiez-nous vos campagnes.",
+        "bullet1": "Coordonnées et décisionnaires, selon les fiches.",
+        "bullet2": "Une campagne gérée chaque mois.",
+        "bullet3": "Rédaction, envoi et suivi des résultats."
       },
       "grow": {
-        "title": "Développez vos ventes export",
-        "text": "De la première réponse à la commande, gardez chaque opportunité sous les yeux et faites avancer vos négociations.",
-        "bullet1": "Suivez vos échanges avec chaque acheteur dans un pipeline pensé pour l’export de vins.",
-        "bullet2": "Relancez au bon moment grâce aux rappels.",
-        "bullet3": "Gérez vos envois d’échantillons.",
-        "bullet4": "Menez vos négociations jusqu’à la commande."
+        "title": "Développez vos ventes",
+        "text": "Faites avancer vos échanges jusqu’à la commande.",
+        "bullet1": "Centralisez vos contacts et échanges.",
+        "bullet2": "Organisez vos relances.",
+        "bullet3": "Suivez vos échantillons.",
+        "bullet4": "Pilotez vos négociations."
       }
     },
     "mocks": {
