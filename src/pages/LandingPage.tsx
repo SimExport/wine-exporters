@@ -124,49 +124,53 @@ const BigStats = ({
   </section>
 );
 
-const painPointsConfig = [
-  { id: "search", icon: Search },
-  { id: "silence", icon: MailQuestion },
-  { id: "tracking", icon: FileSpreadsheet },
-] as const;
-
 const pillarsConfig = [
-  { id: "step1", bulletIcons: [Filter, Users], bulletKeys: ["bullet1", "bullet2"] },
-  { id: "step2", bulletIcons: [Send, Eye, Eye], bulletKeys: ["bullet1", "bullet2", "bullet3"] },
-  { id: "step3", bulletIcons: [Kanban, Package, Clock, Inbox], bulletKeys: ["bullet1", "bullet2", "bullet3", "bullet4"] },
-  { id: "step4", bulletIcons: [Inbox, Globe, Bell], bulletKeys: ["bullet1", "bullet2", "bullet3"] },
+  { id: "find", bulletIcons: [Filter, Users, Inbox], bulletKeys: ["bullet1", "bullet2", "bullet3"] },
+  { id: "contact", bulletIcons: [Send, Eye, Eye], bulletKeys: ["bullet1", "bullet2", "bullet3"] },
+  { id: "grow", bulletIcons: [Kanban, Package, Clock, Inbox], bulletKeys: ["bullet1", "bullet2", "bullet3", "bullet4"] },
 ] as const;
+type PillarId = (typeof pillarsConfig)[number]["id"];
 
-/* ─── Pillar mockups (real React components, hardcoded data) ─── */
+const TONE = {
+  blue: "bg-[#DDEBFF] text-[#1B4A8A]",
+  green: "bg-[#EEF9C8] text-[#3E5406]",
+  amber: "bg-[#FFF1C9] text-[#7A5300]",
+  neutral: "bg-muted text-foreground",
+};
+
+/* ─── Pillar mockups (illustrations, example data translated via landing.mocks) ─── */
 const MOCK_IMPORTERS = [
-  { name: "Vinos del Mundo", country: "Espagne", flag: "🇪🇸", type: "Rouge", status: "Nouveau", tone: "bg-[#DDEBFF] text-[#1B4A8A]" },
-  { name: "Tokyo Wine Co.", country: "Japon", flag: "🇯🇵", type: "Blanc", status: "Actif", tone: "bg-[#EEF9C8] text-[#3E5406]" },
-  { name: "Nordic Cellars", country: "Suède", flag: "🇸🇪", type: "Rosé", status: "Actif", tone: "bg-[#EEF9C8] text-[#3E5406]" },
-  { name: "Atlantic Imports", country: "USA", flag: "🇺🇸", type: "Rouge", status: "Nouveau", tone: "bg-[#DDEBFF] text-[#1B4A8A]" },
-  { name: "Berlin Vintage", country: "Allemagne", flag: "🇩🇪", type: "Pétillant", status: "Contacté", tone: "bg-[#FFF1C9] text-[#7A5300]" },
+  { name: "Vinos del Mundo", country: "es", flag: "🇪🇸", type: "red", status: "new", tone: TONE.blue },
+  { name: "Tokyo Wine Co.", country: "jp", flag: "🇯🇵", type: "white", status: "active", tone: TONE.green },
+  { name: "Nordic Cellars", country: "se", flag: "🇸🇪", type: "rose", status: "active", tone: TONE.green },
+  { name: "Atlantic Imports", country: "us", flag: "🇺🇸", type: "red", status: "new", tone: TONE.blue },
+  { name: "Berlin Vintage", country: "de", flag: "🇩🇪", type: "sparkling", status: "contacted", tone: TONE.amber },
 ];
 
-const ImportersMock = () => (
+const ImportersMock = () => {
+  const { t } = useTranslation();
+  const m = (k: string) => t(`landing.mocks.${k}`);
+  return (
   <div className="w-full rounded-2xl border bg-card overflow-hidden">
     <div className="p-4 border-b bg-muted/30 flex flex-col sm:flex-row gap-2 sm:items-center sm:justify-between">
       <div className="relative flex-1">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input
           readOnly
-          value="Rechercher un importateur…"
+          value={m("search")}
           className="pl-9 h-9 bg-background pointer-events-none"
         />
       </div>
       <Badge variant="outline" className="gap-1.5 self-start sm:self-auto">
-        <Filter className="h-3 w-3" /> Marché : Tous
+        <Filter className="h-3 w-3" /> {m("marketAll")}
       </Badge>
     </div>
     <div className="divide-y">
       <div className="grid grid-cols-12 gap-2 px-4 py-2 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground bg-muted/20">
-        <div className="col-span-5">Importateur</div>
-        <div className="col-span-3 hidden sm:block">Pays</div>
-        <div className="col-span-2 hidden sm:block">Type</div>
-        <div className="col-span-7 sm:col-span-2 text-right">Statut</div>
+        <div className="col-span-5">{m("colImporter")}</div>
+        <div className="col-span-3 hidden sm:block">{m("colCountry")}</div>
+        <div className="col-span-2 hidden sm:block">{m("colType")}</div>
+        <div className="col-span-7 sm:col-span-2 text-right">{m("colStatus")}</div>
       </div>
       {MOCK_IMPORTERS.map((imp, i) => (
         <div
@@ -176,52 +180,35 @@ const ImportersMock = () => (
           <div className="col-span-5 font-medium truncate">{imp.name}</div>
           <div className="col-span-3 hidden sm:flex items-center gap-1.5 text-muted-foreground">
             <CountryFlag emoji={imp.flag} />
-            <span className="truncate">{imp.country}</span>
+            <span className="truncate">{m(`countries.${imp.country}`)}</span>
           </div>
-          <div className="col-span-2 hidden sm:block text-muted-foreground">{imp.type}</div>
+          <div className="col-span-2 hidden sm:block text-muted-foreground">{m(`wineTypes.${imp.type}`)}</div>
           <div className="col-span-7 sm:col-span-2 text-right">
             <span className={`inline-block text-[10px] font-semibold rounded-full px-2 py-0.5 ${imp.tone}`}>
-              {imp.status}
+              {m(`statuses.${imp.status}`)}
             </span>
           </div>
         </div>
       ))}
     </div>
   </div>
-);
+  );
+};
 
 const MOCK_CAMPAIGNS = [
-  {
-    title: "Export Premium — Asie",
-    markets: ["🇯🇵 Japon", "🇸🇬 Singapour", "🇰🇷 Corée"],
-    status: "Active",
-    statusTone: "bg-[#EEF9C8] text-[#3E5406]",
-    progress: 78,
-    contacted: "18 importateurs contactés",
-  },
-  {
-    title: "Bio & Biodynamie — Europe du Nord",
-    markets: ["🇸🇪 Suède", "🇩🇰 Danemark", "🇳🇱 Pays-Bas"],
-    status: "En cours",
-    statusTone: "bg-[#FFF1C9] text-[#7A5300]",
-    progress: 45,
-    contacted: "7 importateurs contactés",
-  },
-  {
-    title: "Cuvée Tradition — UK & USA",
-    markets: ["🇬🇧 UK", "🇺🇸 USA"],
-    status: "Terminée",
-    statusTone: "bg-muted text-foreground",
-    progress: 100,
-    contacted: "24 mises en relation générées",
-  },
+  { id: "c1", markets: [["🇯🇵", "jp"], ["🇸🇬", "sg"], ["🇰🇷", "kr"]], status: "active", statusTone: TONE.green, progress: 78 },
+  { id: "c2", markets: [["🇸🇪", "se"], ["🇩🇰", "dk"], ["🇳🇱", "nl"]], status: "inProgress", statusTone: TONE.amber, progress: 45 },
+  { id: "c3", markets: [["🇬🇧", "uk"], ["🇺🇸", "us"]], status: "done", statusTone: TONE.neutral, progress: 100 },
 ];
 
-const CampaignsMock = () => (
+const CampaignsMock = () => {
+  const { t } = useTranslation();
+  const m = (k: string) => t(`landing.mocks.${k}`);
+  return (
   <div className="w-full space-y-3">
     {MOCK_CAMPAIGNS.map((c, i) => (
       <div
-        key={i}
+        key={c.id}
         className={`rounded-xl border bg-card p-4 sm:p-5 space-y-3 ${i >= 2 ? "hidden sm:block" : ""}`}
       >
         <div className="flex items-start justify-between gap-3">
@@ -229,20 +216,20 @@ const CampaignsMock = () => (
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10">
               <Megaphone className="h-4 w-4 text-primary" />
             </div>
-            <p className="font-semibold truncate">{c.title}</p>
+            <p className="font-semibold truncate">{m(`campaigns.${c.id}Title`)}</p>
           </div>
           <span className={`shrink-0 text-[10px] font-semibold rounded-full px-2 py-0.5 ${c.statusTone}`}>
-            {c.status}
+            {m(`statuses.${c.status}`)}
           </span>
         </div>
         <div className="flex flex-wrap gap-1.5">
-          {c.markets.map(m => (
-            <Badge key={m} variant="outline" className="font-normal gap-1.5"><CountryFlag emoji={Array.from(m).slice(0, 2).join("")} />{Array.from(m).slice(2).join("").trim()}</Badge>
+          {c.markets.map(([flag, code]) => (
+            <Badge key={code} variant="outline" className="font-normal gap-1.5"><CountryFlag emoji={flag} />{m(`countries.${code}`)}</Badge>
           ))}
         </div>
         <div className="space-y-1.5">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>{c.contacted}</span>
+            <span>{m(`campaigns.${c.id}Result`)}</span>
             <span className="tabular-nums">{c.progress}%</span>
           </div>
           <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
@@ -255,26 +242,30 @@ const CampaignsMock = () => (
       </div>
     ))}
   </div>
-);
+  );
+};
 
 const KANBAN_STATUSES = [
-  { label: "Contacté", tone: "bg-muted text-foreground", cards: [{ name: "Vinos del Mundo", flag: "🇪🇸" }, { name: "Berlin Vintage", flag: "🇩🇪" }] },
-  { label: "Intéressé", tone: "bg-[#DDEBFF] text-[#1B4A8A]", cards: [{ name: "Tokyo Wine Co.", flag: "🇯🇵" }, { name: "Nordic Cellars", flag: "🇸🇪" }] },
-  { label: "Négociation", tone: "bg-[#FFF1C9] text-[#7A5300]", cards: [{ name: "Atlantic Imports", flag: "🇺🇸" }] },
-  { label: "Converti", tone: "bg-[#EEF9C8] text-[#3E5406]", cards: [{ name: "London Cellars", flag: "🇬🇧" }] },
+  { status: "contacted", tone: TONE.neutral, cards: [{ name: "Vinos del Mundo", flag: "🇪🇸" }, { name: "Berlin Vintage", flag: "🇩🇪" }] },
+  { status: "interested", tone: TONE.blue, cards: [{ name: "Tokyo Wine Co.", flag: "🇯🇵" }, { name: "Nordic Cellars", flag: "🇸🇪" }] },
+  { status: "negotiation", tone: TONE.amber, cards: [{ name: "Atlantic Imports", flag: "🇺🇸" }] },
+  { status: "converted", tone: TONE.green, cards: [{ name: "London Cellars", flag: "🇬🇧" }] },
 ];
 
-const PipelineMock = () => (
+const PipelineMock = () => {
+  const { t } = useTranslation();
+  const m = (k: string) => t(`landing.mocks.${k}`);
+  return (
   <div className="w-full rounded-2xl border bg-card p-4 ">
     <div className="flex items-center gap-2 mb-4 text-xs text-muted-foreground">
-      <Badge variant="secondary" className="gap-1.5"><KanbanSquare className="h-3 w-3" />Kanban</Badge>
-      <Badge variant="outline" className="gap-1.5"><List className="h-3 w-3" />Liste</Badge>
+      <Badge variant="secondary" className="gap-1.5"><KanbanSquare className="h-3 w-3" />{m("kanban")}</Badge>
+      <Badge variant="outline" className="gap-1.5"><List className="h-3 w-3" />{m("list")}</Badge>
     </div>
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-      {KANBAN_STATUSES.map((s, i) => (
-        <div key={i} className="rounded-lg bg-muted/40 p-2 space-y-2 min-w-0">
+      {KANBAN_STATUSES.map((s) => (
+        <div key={s.status} className="rounded-lg bg-muted/40 p-2 space-y-2 min-w-0">
           <div className={`text-[10px] font-semibold uppercase tracking-wide rounded px-1.5 py-0.5 ${s.tone}`}>
-            {s.label}
+            {m(`statuses.${s.status}`)}
           </div>
           <div className="space-y-1.5">
             {s.cards.map((c, j) => (
@@ -290,48 +281,51 @@ const PipelineMock = () => (
       ))}
     </div>
   </div>
-);
+  );
+};
 
 const MOCK_OPPORTUNITIES = [
-  { title: "Recherche de vins rouges bio", country: "Allemagne", flag: "🇩🇪", type: "Demande directe", tone: "bg-[#DDEBFF] text-[#1B4A8A]", volume: "6 000 bouteilles / an" },
-  { title: "Appel d'offres — Crémant & effervescents", country: "Canada", flag: "🇨🇦", type: "Appel d'offres", tone: "bg-[#FFF1C9] text-[#7A5300]", volume: "Monopole provincial" },
-  { title: "Importateur cherche Bordeaux AOC", country: "Japon", flag: "🇯🇵", type: "Demande directe", tone: "bg-[#DDEBFF] text-[#1B4A8A]", volume: "Référencement CHR" },
+  { id: "o1", country: "de", flag: "🇩🇪", type: "direct", tone: TONE.blue },
+  { id: "o2", country: "ca", flag: "🇨🇦", type: "tender", tone: TONE.amber },
+  { id: "o3", country: "jp", flag: "🇯🇵", type: "direct", tone: TONE.blue },
 ];
 
-const OpportunitiesMock = () => (
+const OpportunitiesMock = () => {
+  const { t } = useTranslation();
+  const m = (k: string) => t(`landing.mocks.${k}`);
+  return (
   <div className="w-full rounded-2xl border bg-card overflow-hidden">
     <div className="p-4 border-b bg-muted/30 flex items-center justify-between gap-2">
       <div className="flex items-center gap-2 text-sm font-semibold">
         <Inbox className="h-4 w-4 text-primary" />
-        Opportunités
+        {m("opportunities.heading")}
       </div>
-      <Badge variant="secondary" className="gap-1.5"><Bell className="h-3 w-3" />3 nouvelles</Badge>
+      <Badge variant="secondary" className="gap-1.5"><Bell className="h-3 w-3" />{m("opportunities.newCount")}</Badge>
     </div>
     <div className="divide-y">
       {MOCK_OPPORTUNITIES.map((o, i) => (
-        <div key={i} className={`p-4 space-y-2 ${i >= 2 ? "hidden sm:block" : ""}`}>
+        <div key={o.id} className={`p-4 space-y-2 ${i >= 2 ? "hidden sm:block" : ""}`}>
           <div className="flex items-start justify-between gap-3">
-            <p className="font-medium text-sm leading-snug">{o.title}</p>
-            <span className={`shrink-0 text-[10px] font-semibold rounded-full px-2 py-0.5 ${o.tone}`}>{o.type}</span>
+            <p className="font-medium text-sm leading-snug">{m(`opportunities.${o.id}Title`)}</p>
+            <span className={`shrink-0 text-[10px] font-semibold rounded-full px-2 py-0.5 ${o.tone}`}>{m(`opportunities.${o.type}`)}</span>
           </div>
           <div className="flex items-center gap-3 text-xs text-muted-foreground">
-            <span className="flex items-center gap-1.5"><CountryFlag emoji={o.flag} />{o.country}</span>
+            <span className="flex items-center gap-1.5"><CountryFlag emoji={o.flag} />{m(`countries.${o.country}`)}</span>
             <span>·</span>
-            <span className="truncate">{o.volume}</span>
+            <span className="truncate">{m(`opportunities.${o.id}Detail`)}</span>
           </div>
         </div>
       ))}
     </div>
   </div>
-);
-
-const PillarVisual = ({ id }: { id: "step1" | "step2" | "step3" | "step4" }) => {
-  if (id === "step1") return <ImportersMock />;
-  if (id === "step2") return <CampaignsMock />;
-  if (id === "step4") return <OpportunitiesMock />;
-  return <PipelineMock />;
+  );
 };
 
+const PillarVisual = ({ id }: { id: PillarId }) => {
+  if (id === "find") return <div className="space-y-3"><ImportersMock /><OpportunitiesMock /></div>;
+  if (id === "contact") return <CampaignsMock />;
+  return <PipelineMock />;
+};
 
 /* ─── Testimonials with expand ─── */
 const testimonials = [
@@ -520,43 +514,12 @@ const LandingPage = () => {
       {/* ── A. BANDEAU MARQUEE ── */}
       <Marquee items={marqueeItems} />
 
-      {/* ── 2. PROBLÉMATIQUES ── */}
-      <section className="py-24 bg-muted/50">
-        <div className="max-w-6xl mx-auto px-6">
-          <FadeIn>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-center mb-14">
-              {t("landing.pain.title")}
-            </h2>
-          </FadeIn>
-          <div className="grid md:grid-cols-3 gap-8">
-            {painPointsConfig.map((p, i) => <FadeIn key={p.id} delay={i * 0.1}>
-                <Card className="h-full border-border bg-card transition-all duration-200 hover:shadow-[0_10px_24px_rgba(89,25,31,.14)] hover:-translate-y-[3px]">
-                  <CardContent className="p-8">
-                    <div className="h-12 w-12 rounded-xl bg-destructive/10 flex items-center justify-center mb-5">
-                      <p.icon className="h-6 w-6 text-destructive" />
-                    </div>
-                    <h3 className="text-lg font-semibold mb-2">{t(`landing.pain.items.${p.id}.title`)}</h3>
-                    <p className="text-muted-foreground leading-relaxed">{t(`landing.pain.items.${p.id}.text`)}</p>
-                  </CardContent>
-                </Card>
-              </FadeIn>
-            )}
-          </div>
-          </div>
-          <FadeIn delay={0.3}>
-            <p className="text-center text-muted-foreground text-lg mt-14 max-w-2xl mx-auto leading-relaxed">
-              {t("landing.pain.transition")}
-            </p>
-          </FadeIn>
-      </section>
-
-
       {/* ── 3. PILIERS (Zigzag) ── */}
       <section id="method" className="py-24 scroll-mt-20">
         <div className="max-w-6xl mx-auto px-6">
           <FadeIn>
             <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-center mb-16">
-              {t("landing.method.title")}
+              {t("landing.pillars.title")}
             </h2>
           </FadeIn>
 
@@ -574,15 +537,15 @@ const LandingPage = () => {
                     {/* Text */}
                     <div className="flex-1 min-w-0 w-full space-y-5">
                       <h3 className="font-display text-2xl sm:text-3xl font-bold leading-tight">
-                        {t(`landing.method.${p.id}.title`)}
+                        {t(`landing.pillars.${p.id}.title`)}
                       </h3>
                       <p className="text-muted-foreground text-lg leading-relaxed">
-                        {t(`landing.method.${p.id}.text`)}
+                        {t(`landing.pillars.${p.id}.text`)}
                       </p>
                       <ul className="space-y-4 pt-2">
                         {p.bulletKeys.map((bk, bi) => {
                           const BIcon = p.bulletIcons[bi];
-                          const text = t(`landing.method.${p.id}.${bk}`);
+                          const text = t(`landing.pillars.${p.id}.${bk}`);
                           return (
                             <li key={bk} className="flex items-start gap-3">
                               <CheckCircle2 className="h-5 w-5 text-primary mt-1 shrink-0" />
@@ -604,39 +567,11 @@ const LandingPage = () => {
         </div>
       </section>
 
-      {/* ── B. DÉMO INTERACTIVE (Supademo) ── */}
-      <section id="demo" className="py-20 scroll-mt-20 bg-muted/50">
-        <div className="max-w-3xl mx-auto px-6 text-center">
-          <FadeIn>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold mb-4">{t("landing.demo.title")}</h2>
-            <p className="text-lg text-muted-foreground mb-8">{t("landing.demo.subtitle")}</p>
-            <VideoCtaButton label={t("landing.hero.demoShort")} />
-          </FadeIn>
-        </div>
-      </section>
-
       {/* ── C. COMPTEURS STATISTIQUES ── */}
       <BigStats
         items={bigStats}
-        title={t("landing.bigStats.title")}
-        text={t("landing.bigStats.text")}
+        
       />
-
-      {/* ── 4. SYNTHÈSE & EXPERTISE ── */}
-      <section className="py-24 bg-primary text-primary-foreground">
-        <div className="max-w-3xl mx-auto px-6 text-center">
-          <FadeIn>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold mb-6">
-              {t("landing.synthesis.title")}
-            </h2>
-          </FadeIn>
-          <FadeIn delay={0.1}>
-            <p className="text-lg leading-relaxed opacity-90 whitespace-pre-line">
-              {t("landing.synthesis.text")}
-            </p>
-          </FadeIn>
-        </div>
-      </section>
 
       {/* ── 4b. TÉMOIGNAGES ── */}
       <section id="testimonials" aria-labelledby="testimonials-title" className="py-16 sm:py-24 bg-muted/50 scroll-mt-32">
