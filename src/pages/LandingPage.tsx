@@ -19,17 +19,27 @@ import {
   AccordionTrigger } from
 "@/components/ui/accordion";
 import {
+  Grape,
   Search,
   MailQuestion,
   FileSpreadsheet,
+  Database,
+  Mail,
+  Kanban,
   CheckCircle2,
   ArrowRight,
   Filter,
+  Users,
+  Send,
+  Eye,
+  Package,
+  Clock,
   KanbanSquare,
   List,
   PlayCircle,
   Inbox,
   Bell,
+  Globe,
   Megaphone } from
 "lucide-react";
 
@@ -121,9 +131,9 @@ const painPointsConfig = [
 ] as const;
 
 const pillarsConfig = [
-  { id: "find", bulletKeys: ["bullet1", "bullet2", "bullet3"] },
-  { id: "contact", bulletKeys: ["bullet1", "bullet2", "bullet3"] },
-  { id: "grow", bulletKeys: ["bullet1", "bullet2", "bullet3", "bullet4"] },
+  { id: "find", bulletIcons: [Filter, Users, Inbox], bulletKeys: ["bullet1", "bullet2", "bullet3"] },
+  { id: "contact", bulletIcons: [Send, Eye, Eye], bulletKeys: ["bullet1", "bullet2", "bullet3"] },
+  { id: "grow", bulletIcons: [Kanban, Package, Clock, Inbox], bulletKeys: ["bullet1", "bullet2", "bullet3", "bullet4"] },
 ] as const;
 type PillarId = (typeof pillarsConfig)[number]["id"];
 
@@ -153,8 +163,6 @@ const ImportersMock = () => {
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input
           readOnly
-          tabIndex={-1}
-          aria-hidden="true"
           value={m("search")}
           className="pl-9 h-9 bg-background pointer-events-none"
         />
@@ -262,7 +270,7 @@ const PipelineMock = () => {
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
       {KANBAN_STATUSES.map((s) => (
         <div key={s.status} className="rounded-lg bg-muted/40 p-2 space-y-2 min-w-0">
-          <div className={`text-[10px] font-semibold uppercase tracking-wide rounded px-1.5 py-0.5 truncate ${s.tone}`}>
+          <div className={`text-[10px] font-semibold uppercase tracking-wide rounded px-1.5 py-0.5 ${s.tone}`}>
             {m(`statuses.${s.status}`)}
           </div>
           <div className="space-y-1.5">
@@ -320,7 +328,7 @@ const OpportunitiesMock = () => {
 };
 
 const PillarVisual = ({ id }: { id: PillarId }) => {
-  if (id === "find") return <div className="space-y-4"><ImportersMock /><OpportunitiesMock /></div>;
+  if (id === "find") return <ImportersMock />;
   if (id === "contact") return <CampaignsMock />;
   return <PipelineMock />;
 };
@@ -410,8 +418,6 @@ const LandingPage = () => {
     document.body.appendChild(script);
   }, []);
   const inclusions = t("landing.pricing.inclusions", { returnObjects: true }) as string[];
-  const monthlyActions = t("landing.monthly.actions", { returnObjects: true }) as Array<{ title: string; text: string }>;
-  const heroPromises = t("landing.hero.promises", { returnObjects: true }) as string[];
   const faqs = t("landing.faq.items", { returnObjects: true }) as Array<{ q: string; a: string }>;
   const marqueeItems = t("landing.marquee.items", { returnObjects: true }) as string[];
   const bigStats = t("landing.bigStats.items", { returnObjects: true }) as Array<{ value: string; label: string }>;
@@ -467,7 +473,7 @@ const LandingPage = () => {
             </Badge>
           </FadeIn>
           <FadeIn delay={0.1}>
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-[68px] font-extrabold tracking-tight leading-[1.12] mb-6 text-balance">
+            <h1 className="font-display text-4xl sm:text-5xl lg:text-[68px] font-extrabold tracking-tight leading-[1.12] mb-6 whitespace-pre-line">
               {t("landing.hero.titleLead")}{" "}
               <span className="we-home-highlight">
                 {t("landing.hero.titleHighlight")}
@@ -475,17 +481,9 @@ const LandingPage = () => {
             </h1>
           </FadeIn>
           <FadeIn delay={0.2}>
-            <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto mb-6 leading-relaxed">
+            <p className={`text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed whitespace-pre-line`}>
               {t("landing.hero.subtitle")}
             </p>
-            <ul className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-x-6 gap-y-2 mb-10 text-sm sm:text-base font-semibold text-primary">
-              {heroPromises.map((item) => (
-                <li key={item} className="flex items-center gap-2">
-                  <CheckCircle2 aria-hidden="true" className="h-5 w-5 shrink-0" />
-                  {item}
-                </li>
-              ))}
-            </ul>
           </FadeIn>
           <FadeIn delay={0.35}>
             <div className={`flex flex-col items-center justify-center gap-4`}>
@@ -523,10 +521,10 @@ const LandingPage = () => {
       <Marquee items={marqueeItems} />
 
       {/* ── 2. PROBLÉMATIQUES ── */}
-      <section className="py-20 sm:py-24 bg-muted/50">
+      <section className="py-24 bg-muted/50">
         <div className="max-w-6xl mx-auto px-6">
           <FadeIn>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-center mb-14 text-balance">
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-center mb-14">
               {t("landing.pain.title")}
             </h2>
           </FadeIn>
@@ -544,25 +542,26 @@ const LandingPage = () => {
               </FadeIn>
             )}
           </div>
-        </div>
-      </section>
-
-      {/* ── 3. TROIS PILIERS ── */}
-      <section id="method" className="py-20 sm:py-24 scroll-mt-20">
-        <div className="max-w-6xl mx-auto px-6">
-          <FadeIn>
-            <p className="text-center text-xs sm:text-sm font-semibold uppercase tracking-[0.25em] text-primary mb-4">
-              {t("landing.hero.badge")}
-            </p>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-center mb-4 text-balance">
-              {t("landing.pillars.title")}
-            </h2>
-            <p className="text-center text-muted-foreground text-lg mb-16 max-w-2xl mx-auto leading-relaxed">
-              {t("landing.pillars.intro")}
+          </div>
+          <FadeIn delay={0.3}>
+            <p className="text-center text-muted-foreground text-lg mt-14 max-w-2xl mx-auto leading-relaxed">
+              {t("landing.pain.transition")}
             </p>
           </FadeIn>
+      </section>
 
-          <div className="space-y-24">
+
+      {/* ── 3. PILIERS (Zigzag) ── */}
+      <section id="method" className="py-24 scroll-mt-20">
+        <div className="max-w-6xl mx-auto px-6">
+          <FadeIn>
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-center mb-16">
+              {t("landing.pillars.title")}
+            </h2>
+          </FadeIn>
+
+
+          <div className="space-y-28">
             {pillarsConfig.map((p, i) => {
               const reversed = i % 2 === 1;
               return (
@@ -574,22 +573,23 @@ const LandingPage = () => {
 
                     {/* Text */}
                     <div className="flex-1 min-w-0 w-full space-y-5">
-                      <span aria-hidden="true" className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#C8F031] text-[#2A0D10] font-display text-lg font-extrabold">
-                        {i + 1}
-                      </span>
-                      <h3 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold leading-tight">
+                      <h3 className="font-display text-2xl sm:text-3xl font-bold leading-tight">
                         {t(`landing.pillars.${p.id}.title`)}
                       </h3>
                       <p className="text-muted-foreground text-lg leading-relaxed">
                         {t(`landing.pillars.${p.id}.text`)}
                       </p>
                       <ul className="space-y-4 pt-2">
-                        {p.bulletKeys.map((bk) => (
-                          <li key={bk} className="flex items-start gap-3">
-                            <CheckCircle2 className="h-5 w-5 text-primary mt-1 shrink-0" />
-                            <span className="leading-relaxed">{t(`landing.pillars.${p.id}.${bk}`)}</span>
-                          </li>
-                        ))}
+                        {p.bulletKeys.map((bk, bi) => {
+                          const BIcon = p.bulletIcons[bi];
+                          const text = t(`landing.pillars.${p.id}.${bk}`);
+                          return (
+                            <li key={bk} className="flex items-start gap-3">
+                              <CheckCircle2 className="h-5 w-5 text-primary mt-1 shrink-0" />
+                              <span className="leading-relaxed">{text}</span>
+                            </li>
+                          );
+                        })}
                       </ul>
                     </div>
                     {/* Visual */}
@@ -601,29 +601,42 @@ const LandingPage = () => {
 
             })}
           </div>
+        </div>
+      </section>
 
+      {/* ── B. DÉMO INTERACTIVE (Supademo) ── */}
+      <section id="demo" className="py-20 scroll-mt-20 bg-muted/50">
+        <div className="max-w-3xl mx-auto px-6 text-center">
           <FadeIn>
-            <div className="mt-20 flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Button size="lg" asChild className="text-base sm:text-lg px-6 sm:px-8 h-auto py-3 whitespace-normal text-center max-w-full">
-                <Link to="/market-analysis">
-                  {t("landing.hero.ctaPrimary")}
-                  <ArrowRight className="ml-2 h-5 w-5" />
-                </Link>
-              </Button>
-              <VideoCtaButton label={t("landing.hero.demoShort")} variant="outline" />
-            </div>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold mb-4">{t("landing.demo.title")}</h2>
+            <p className="text-lg text-muted-foreground mb-8">{t("landing.demo.subtitle")}</p>
+            <VideoCtaButton label={t("landing.hero.demoShort")} />
           </FadeIn>
         </div>
       </section>
 
-      {/* ── 4. CHIFFRES & ACCOMPAGNEMENT ── */}
-      <div className="bg-muted/50">
-        <BigStats
-          items={bigStats}
-          title={t("landing.bigStats.title")}
-          text={t("landing.bigStats.text")}
-        />
-      </div>
+      {/* ── C. COMPTEURS STATISTIQUES ── */}
+      <BigStats
+        items={bigStats}
+        title={t("landing.bigStats.title")}
+        text={t("landing.bigStats.text")}
+      />
+
+      {/* ── 4. SYNTHÈSE & EXPERTISE ── */}
+      <section className="py-24 bg-primary text-primary-foreground">
+        <div className="max-w-3xl mx-auto px-6 text-center">
+          <FadeIn>
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold mb-6">
+              {t("landing.synthesis.title")}
+            </h2>
+          </FadeIn>
+          <FadeIn delay={0.1}>
+            <p className="text-lg leading-relaxed opacity-90 whitespace-pre-line">
+              {t("landing.synthesis.text")}
+            </p>
+          </FadeIn>
+        </div>
+      </section>
 
       {/* ── 4b. TÉMOIGNAGES ── */}
       <section id="testimonials" aria-labelledby="testimonials-title" className="py-16 sm:py-24 bg-muted/50 scroll-mt-32">
@@ -676,33 +689,19 @@ const LandingPage = () => {
         <VideoCtaButton label={t("landing.hero.ctaVideo")} />
       </div>
 
-      {/* ── 5. CHAQUE MOIS + OFFRE ── */}
-      <section id="pricing" className="py-20 sm:py-24 scroll-mt-20">
-        <div className="max-w-6xl mx-auto px-6">
+      {/* ── 5. TARIFS ── */}
+      <section id="pricing" className="py-24 scroll-mt-20">
+        <div className="max-w-2xl mx-auto px-6">
           <FadeIn>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-center mb-4 text-balance">
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-center mb-4">
               {t("landing.pricing.title")}
             </h2>
-            <p className="text-center text-muted-foreground text-lg mb-12 max-w-2xl mx-auto leading-relaxed">
+            <p className="text-center text-muted-foreground text-lg mb-14">
               {t("landing.pricing.subtitle")}
             </p>
           </FadeIn>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5 mb-14">
-            {monthlyActions.map((action, i) => (
-              <FadeIn key={action.title} delay={i * 0.05} className={`h-full ${i === monthlyActions.length - 1 ? "sm:col-span-2 lg:col-span-1" : ""}`}>
-                <div className="h-full rounded-2xl border border-border bg-card p-5">
-                  <span aria-hidden="true" className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground text-sm font-bold mb-3">
-                    {i + 1}
-                  </span>
-                  <h3 className="font-semibold leading-snug mb-1.5">{action.title}</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{action.text}</p>
-                </div>
-              </FadeIn>
-            ))}
-          </div>
-
-          <FadeIn delay={0.15} className="max-w-2xl mx-auto">
+          <FadeIn delay={0.15}>
             <Card className="border-2 border-primary">
               <CardContent className="p-5 sm:p-10">
                 <div className="text-center mb-8">
@@ -713,9 +712,6 @@ const LandingPage = () => {
                   </div>
                   <Badge variant="secondary" className="mt-3">{t("landing.pricing.commitment")}</Badge>
                 </div>
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground mb-4">
-                  {t("landing.monthly.detailTitle")}
-                </p>
                 <ul className="space-y-4 mb-10">
                   {inclusions.map((item) => <li key={item} className="flex items-start gap-3">
                       <CheckCircle2 className="h-5 w-5 mt-0.5 shrink-0 text-primary" />
@@ -765,22 +761,18 @@ const LandingPage = () => {
       <section className="py-24">
         <div className="max-w-2xl mx-auto px-6 text-center">
           <FadeIn>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold mb-4 text-balance">
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold mb-4">
               {t("landing.finalCta.title")}
             </h2>
             <p className="text-muted-foreground text-lg mb-10 max-w-xl mx-auto leading-relaxed">
               {t("landing.finalCta.subtitle")}
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Button size="lg" asChild className="max-w-full whitespace-normal text-center h-auto py-3 text-base sm:text-lg px-5 sm:px-10">
-                <Link to="/market-analysis">
-                  {t("landing.hero.ctaPrimary")}
-                  <ArrowRight className="ml-2 h-5 w-5" />
-                </Link>
-              </Button>
+              <VideoCtaButton label={t("landing.hero.ctaVideo")} className="px-5 sm:px-10" />
               <Button size="lg" variant="outline" asChild className="max-w-full whitespace-normal text-center h-auto py-3 text-base sm:text-lg px-5 sm:px-10">
                 <Link to="/demande-demo">
                   {t("landing.finalCta.button")}
+                  <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
               </Button>
             </div>
