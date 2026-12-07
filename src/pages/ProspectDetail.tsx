@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react'
 import { getLeadOriginLabel } from '@/lib/lead-origin'
 import ImporterInsights from '@/components/prospect/ImporterInsights'
 import ImporterRequestNeeds from '@/components/prospect/ImporterRequestNeeds'
+import { ReminderPopover } from '@/components/ReminderPopover'
+import { useCrmAccess } from '@/hooks/useCrmAccess'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '@/hooks/useAuth'
 import { useToast } from '@/hooks/use-toast'
@@ -43,7 +45,7 @@ import {
   MoreVertical,
   Archive,
 } from 'lucide-react'
-import { formatDateTime, formatCurrency } from '@/lib/format'
+import { formatDateTime, formatCurrency, formatDateLong } from '@/lib/format'
 import { useTranslation } from 'react-i18next'
 import { getCountryFlag } from '@/lib/country-flag'
 import { CountryFlag } from '@/components/CountryFlag'
@@ -72,6 +74,8 @@ interface Prospect {
   order_details?: string | null
   next_action?: string | null
   next_action_at?: string | null
+  remind_at?: string | null
+  remind_note?: string | null
   lost_reason?: string
   last_activity_at?: string
   tally_response_id?: string
@@ -123,6 +127,8 @@ export default function ProspectDetail() {
   const { t, i18n } = useTranslation()
   const { id } = useParams()
   const { user } = useAuth()
+  const crmAccess = useCrmAccess()
+  const crmWriteLocked = crmAccess.isReadonly || crmAccess.isClosed
   const { toast } = useToast()
   const navigate = useNavigate()
 
@@ -1299,6 +1305,28 @@ export default function ProspectDetail() {
               <CardTitle>{t('prospectDetail.followUp.title')}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
+              {/* Reminder: saved on its own, never through the edit form */}
+              <div className="rounded-lg border border-border bg-muted/30 p-3" data-testid="prospect-reminder">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <Label>{t('prospectDetail.followUp.reminderLabel')}</Label>
+                  <ReminderPopover
+                    leadId={prospect.id}
+                    remindAt={prospect.remind_at}
+                    remindNote={prospect.remind_note}
+                    readOnly={crmWriteLocked}
+                    size="default"
+                    onUpdate={(remindAt, remindNote) =>
+                      setProspect(prev => prev ? { ...prev, remind_at: remindAt, remind_note: remindNote } : null)
+                    }
+                  />
+                </div>
+                <p className="mt-1 text-sm">
+                  {prospect.remind_at ? formatDateLong(prospect.remind_at) : t('prospectDetail.followUp.reminderNone')}
+                </p>
+                {prospect.remind_at && prospect.remind_note && (
+                  <p className="mt-1 whitespace-pre-wrap break-words text-sm text-muted-foreground">{prospect.remind_note}</p>
+                )}
+              </div>
               {(() => {
                 const set = (patch: Partial<Prospect>) => setProspect(prev => prev ? { ...prev, ...patch } : null)
                 const fmtDate = (d?: string | null) => d ? new Date(d).toLocaleDateString(i18n.language) : t('prospectDetail.commercial.notSet')

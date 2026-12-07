@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { addDays, isPast, isToday } from 'date-fns'
 import { useTranslation } from 'react-i18next'
 import { Bell, BellOff, CalendarClock, X } from 'lucide-react'
@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils'
 import { supabase } from '@/integrations/supabase/client'
 import { useToast } from '@/hooks/use-toast'
 import { formatDate, formatDateLong, getDateFnsLocale } from '@/lib/format'
+import { buildReminderPatch, reminderWriteSucceeded } from '@/lib/lead-reminder'
 
 interface ReminderPopoverProps {
   leadId: string
@@ -19,6 +20,8 @@ interface ReminderPopoverProps {
   remindNote?: string | null
   onUpdate?: (remindAt: string | null, remindNote: string | null) => void
   size?: 'sm' | 'default'
+  /** Shows the reminder without any control that writes (read-only CRM access). */
+  readOnly?: boolean
 }
 
 function getReminderStatus(remindAt?: string | null): 'overdue' | 'today' | 'upcoming' | 'none' {
@@ -29,7 +32,7 @@ function getReminderStatus(remindAt?: string | null): 'overdue' | 'today' | 'upc
   return 'upcoming'
 }
 
-export function ReminderPopover({ leadId, remindAt, remindNote, onUpdate, size = 'sm' }: ReminderPopoverProps) {
+export function ReminderPopover({ leadId, remindAt, remindNote, onUpdate, size = 'sm', readOnly = false }: ReminderPopoverProps) {
   const { t } = useTranslation()
   const dateLocale = getDateFnsLocale()
   const { toast } = useToast()
@@ -41,18 +44,29 @@ export function ReminderPopover({ leadId, remindAt, remindNote, onUpdate, size =
 
   const status = getReminderStatus(remindAt)
 
+  // Re-align the form with the stored reminder each time the panel opens or the
+  // lead changes, so a cancelled or failed edit never lingers.
+  useEffect(() => {
+    if (!open) return
+    setDate(remindAt ? new Date(remindAt) : undefined)
+    setNote(remindNote || '')
+  }, [open, leadId, remindAt, remindNote])
+
   const handleSave = async (selectedDate: Date | null, selectedNote: string) => {
     setSaving(true)
     try {
-      await supabase
+      const patch = buildReminderPatch(selectedDate, selectedNote)
+      const result = await supabase
         .from('leads')
-        .update({
-          remind_at: selectedDate ? selectedDate.toISOString() : null,
-          remind_note: selectedDate ? (selectedNote || null) : null,
-        })
+        .update(patch)
         .eq('id', leadId)
+        .select('id')
 
-      onUpdate?.(selectedDate ? selectedDate.toISOString() : null, selectedNote || null)
+      if (!reminderWriteSucceeded(result)) {
+        throw result.error ?? new Error('reminder not saved')
+      }
+
+      onUpdate?.(patch.remind_at, patch.remind_note)
       toast({
         title: selectedDate ? t('reminders.savedTitle') : t('reminders.removedTitle'),
         description: selectedDate
@@ -60,7 +74,8 @@ export function ReminderPopover({ leadId, remindAt, remindNote, onUpdate, size =
           : t('reminders.removedDescription'),
       })
       setOpen(false)
-    } catch {
+    } catch (err) {
+      console.error('Error saving reminder:', err)
       toast({ title: t('reminders.errorTitle'), description: t('reminders.errorDescription'), variant: 'destructive' })
     } finally {
       setSaving(false)
@@ -169,7 +184,7 @@ export function ReminderPopover({ leadId, remindAt, remindNote, onUpdate, size =
 
   return (
     <div className="flex items-center gap-1">
-      {isMobile ? (
+      {readOnly ? null : isMobile ? (
         <Drawer open={open} onOpenChange={setOpen}>
           <DrawerTrigger asChild>{triggerButton}</DrawerTrigger>
           <DrawerContent className="max-h-[90vh]">
@@ -200,9 +215,11 @@ export function ReminderPopover({ leadId, remindAt, remindNote, onUpdate, size =
         >
           {status === 'overdue' && '⚠ '}
           {formatDate(remindAt).slice(0, 5)}
-          <button onClick={handleClear} className="opacity-60 hover:opacity-100">
-            <X className="w-2.5 h-2.5" />
-          </button>
+          {!readOnly && (
+            <button onClick={handleClear} disabled={saving} className="opacity-60 hover:opacity-100">
+              <X className="w-2.5 h-2.5" />
+            </button>
+          )}
         </span>
       )}
     </div>

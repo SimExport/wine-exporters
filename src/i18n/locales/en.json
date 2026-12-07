@@ -2383,6 +2383,8 @@
     },
     "followUp": {
       "title": "Sales follow-up",
+      "reminderLabel": "Follow-up reminder",
+      "reminderNone": "No reminder scheduled",
       "samplesSentAt": "Samples sent on",
       "orderWon": "Order won",
       "orderAmount": "Order amount (€)",

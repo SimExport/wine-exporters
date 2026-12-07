@@ -2383,6 +2383,8 @@
     },
     "followUp": {
       "title": "Suivi commercial",
+      "reminderLabel": "Date de relance",
+      "reminderNone": "Aucune relance programmée",
       "samplesSentAt": "Date d'envoi des échantillons",
       "orderWon": "Commande obtenue",
       "orderAmount": "Montant de la commande (€)",
