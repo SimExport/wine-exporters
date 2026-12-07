@@ -1908,6 +1908,9 @@
       "gray": "Taupe",
       "rose": "Rose"
     },
+    "card": {
+      "nextAction": "Prochaine action"
+    },
     "customize": {
       "button": "Personnaliser",
       "title": "Afficher sur les cartes",
@@ -1922,7 +1925,8 @@
         "tag": "Étiquette",
         "inactivity": "Inactivité",
         "createdAt": "Date d'ajout",
-        "reminder": "Rappel",
+        "reminder": "Date de relance",
+        "nextActionAt": "Date de la prochaine action",
         "lastNote": "Dernière note",
         "samples": "Échantillons demandés",
         "address": "Adresse"
@@ -1981,7 +1985,8 @@
       "actions": "Actions demandées",
       "status": "Statut",
       "tag": "Tag",
-      "reminder": "Rappel",
+      "reminder": "Date de relance",
+      "nextActionAt": "Date de la prochaine action",
       "lastUpdate": "Dernière MAJ",
       "lastNote": "Dernière note",
       "open": "Ouvrir"

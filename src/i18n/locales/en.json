@@ -1908,6 +1908,9 @@
       "gray": "Taupe",
       "rose": "Rose"
     },
+    "card": {
+      "nextAction": "Next action"
+    },
     "customize": {
       "button": "Customize",
       "title": "Show on cards",
@@ -1922,7 +1925,8 @@
         "tag": "Tag",
         "inactivity": "Inactivity",
         "createdAt": "Date added",
-        "reminder": "Reminder",
+        "reminder": "Follow-up date",
+        "nextActionAt": "Next action date",
         "lastNote": "Last note",
         "samples": "Samples requested",
         "address": "Address"
@@ -1981,7 +1985,8 @@
       "actions": "Requested actions",
       "status": "Status",
       "tag": "Tag",
-      "reminder": "Reminder",
+      "reminder": "Follow-up date",
+      "nextActionAt": "Next action date",
       "lastUpdate": "Last update",
       "lastNote": "Last note",
       "open": "Open"

@@ -21,6 +21,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Plus, Download, Search, SearchX, Users, AlertTriangle, Clock, Mail, Phone, Eye } from 'lucide-react'
+import { formatDateOnly } from '@/lib/crm-dates'
 import { ReminderPopover } from '@/components/ReminderPopover'
 import { EmptyState } from '@/components/ui/empty-state'
 import { subDays, isAfter, differenceInDays } from 'date-fns'
@@ -44,6 +45,8 @@ interface Prospect {
   status?: string | null
   remind_at?: string | null
   remind_note?: string | null
+  next_action?: string | null
+  next_action_at?: string | null
   last_note?: string | null
   campaigns?: {
     name: string
@@ -68,16 +71,16 @@ const REQUESTED_ACTION_KEYS = ['price_list','samples','video_call','tech_sheets'
 
 type ProspectColumn =
   | 'dateAdded' | 'campaign' | 'company' | 'contact' | 'email' | 'phone'
-  | 'country' | 'actions' | 'status' | 'tag' | 'reminder' | 'lastUpdate' | 'lastNote'
+  | 'country' | 'actions' | 'status' | 'tag' | 'reminder' | 'nextActionAt' | 'lastUpdate' | 'lastNote'
 
 const ALL_COLUMNS: ProspectColumn[] = [
   'dateAdded','campaign','company','contact','email','phone','country',
-  'actions','status','tag','reminder','lastUpdate','lastNote',
+  'actions','status','tag','reminder','nextActionAt','lastUpdate','lastNote',
 ]
 
 const DEFAULT_COLUMNS: ProspectColumn[] = [
   'dateAdded','campaign','company','contact','email','phone','country',
-  'actions','status','tag','reminder','lastUpdate',
+  'actions','status','tag','reminder','nextActionAt','lastUpdate',
 ]
 
 export default function Prospects() {
@@ -527,7 +530,7 @@ export default function Prospects() {
                   {t('prospects.customize.button')}
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-60">
+              <DropdownMenuContent align="start" className="w-64 max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto">
                 <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">
                   {t('prospects.customize.title')}
                 </div>
@@ -751,7 +754,8 @@ export default function Prospects() {
                     {isVisible('actions') && <TableHead>{t('prospects.table.actions')}</TableHead>}
                     {isVisible('status') && <TableHead>{t('prospects.table.status')}</TableHead>}
                     {isVisible('tag') && <TableHead>{t('prospects.table.tag')}</TableHead>}
-                    {isVisible('reminder') && <TableHead>{t('prospects.table.reminder')}</TableHead>}
+                    {isVisible('reminder') && <TableHead className="whitespace-nowrap">{t('prospects.table.reminder')}</TableHead>}
+                    {isVisible('nextActionAt') && <TableHead className="whitespace-nowrap">{t('prospects.table.nextActionAt')}</TableHead>}
                     {isVisible('lastUpdate') && <TableHead>{t('prospects.table.lastUpdate')}</TableHead>}
                     {isVisible('lastNote') && <TableHead>{t('prospects.table.lastNote')}</TableHead>}
                     <TableHead></TableHead>
@@ -855,7 +859,11 @@ export default function Prospects() {
                               p.id === prospect.id ? { ...p, remind_at: remindAt, remind_note: remindNote } : p
                             ))
                           }
+                          fullDate
                         />
+                      </TableCell>}
+                      {isVisible('nextActionAt') && <TableCell className="whitespace-nowrap text-sm" title={prospect.next_action || undefined}>
+                        {formatDateOnly(prospect.next_action_at) || <span className="text-muted-foreground">—</span>}
                       </TableCell>}
                       {/* Inactivity cell */}
                       {isVisible('lastUpdate') && <TableCell>

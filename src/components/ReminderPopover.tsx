@@ -22,6 +22,8 @@ interface ReminderPopoverProps {
   size?: 'sm' | 'default'
   /** Shows the reminder without any control that writes (read-only CRM access). */
   readOnly?: boolean
+  /** Shows the whole date (with the year) in the badge instead of day and month only. */
+  fullDate?: boolean
 }
 
 function getReminderStatus(remindAt?: string | null): 'overdue' | 'today' | 'upcoming' | 'none' {
@@ -32,7 +34,7 @@ function getReminderStatus(remindAt?: string | null): 'overdue' | 'today' | 'upc
   return 'upcoming'
 }
 
-export function ReminderPopover({ leadId, remindAt, remindNote, onUpdate, size = 'sm', readOnly = false }: ReminderPopoverProps) {
+export function ReminderPopover({ leadId, remindAt, remindNote, onUpdate, size = 'sm', readOnly = false, fullDate = false }: ReminderPopoverProps) {
   const { t } = useTranslation()
   const dateLocale = getDateFnsLocale()
   const { toast } = useToast()
@@ -219,14 +221,14 @@ export function ReminderPopover({ leadId, remindAt, remindNote, onUpdate, size =
       {/* Inline badge */}
       {remindAt && status !== 'none' && (
         <span
-          className={cn('text-[12px] font-semibold rounded-full px-2 py-1 leading-none flex items-center gap-1', {
+          className={cn('text-[12px] font-semibold rounded-full px-2 py-1 leading-none flex items-center gap-1 whitespace-nowrap', {
             'bg-destructive/10 text-destructive': status === 'overdue',
             'bg-[#FFF1C9] text-[#7A5300]': status === 'today',
             'bg-[#EEF9C8] text-[#3E5406]': status === 'upcoming',
           })}
         >
           {status === 'overdue' && '⚠ '}
-          {formatDate(remindAt).slice(0, 5)}
+          {fullDate ? formatDate(remindAt) : formatDate(remindAt).slice(0, 5)}
           {!readOnly && (
             <button onClick={handleClear} disabled={saving} className="opacity-60 hover:opacity-100">
               <X className="w-2.5 h-2.5" />

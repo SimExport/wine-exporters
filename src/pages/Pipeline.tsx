@@ -19,6 +19,7 @@ import { Label } from '@/components/ui/label'
 import { Checkbox } from '@/components/ui/checkbox'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Plus, GripVertical, MapPin, AlertTriangle, Clock, Tag, Mail, Phone, Eye, StickyNote, Package, UsersRound, BellRing } from 'lucide-react'
+import { formatDateOnly } from '@/lib/crm-dates'
 import { ReminderPopover } from '@/components/ReminderPopover'
 import { format, differenceInDays } from 'date-fns'
 import { fr, enUS } from 'date-fns/locale'
@@ -50,6 +51,8 @@ interface Prospect {
   status?: string | null
   remind_at?: string | null
   remind_note?: string | null
+  next_action?: string | null
+  next_action_at?: string | null
   source?: string | null
   source_score?: number | null
   source_relevance?: string | null
@@ -130,19 +133,20 @@ type CardField =
   | 'inactivity'
   | 'createdAt'
   | 'reminder'
+  | 'nextActionAt'
   | 'lastNote'
   | 'samples'
   | 'address'
 
 const ALL_CARD_FIELDS: CardField[] = [
   'contactName', 'email', 'phone', 'country', 'source',
-  'campaign', 'actions', 'tag', 'inactivity', 'createdAt', 'reminder',
+  'campaign', 'actions', 'tag', 'inactivity', 'createdAt', 'reminder', 'nextActionAt',
   'lastNote', 'samples', 'address',
 ]
 
 const DEFAULT_CARD_FIELDS: CardField[] = [
   'contactName', 'email', 'phone', 'country', 'source',
-  'campaign', 'actions', 'tag', 'inactivity', 'reminder',
+  'campaign', 'actions', 'tag', 'inactivity', 'reminder', 'nextActionAt',
 ]
 
 export default function Pipeline() {
@@ -575,7 +579,7 @@ export default function Pipeline() {
                   {t('pipeline.customize.button')}
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-60">
+              <DropdownMenuContent align="end" className="w-64 max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto">
                 <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">
                   {t('pipeline.customize.title')}
                 </div>
@@ -954,33 +958,62 @@ export default function Pipeline() {
                                 </p>
                               )}
 
-                              {/* Inactivity + Reminder row */}
-                              {(visibleFields.has('inactivity') || visibleFields.has('reminder')) && (
-                              <div className="flex items-center justify-between gap-2 mt-3 pt-3 border-t border-border">
-                                {visibleFields.has('inactivity') ? (() => {
-                                  const info = getInactivityInfo(prospect.last_activity_at)
-                                  return (
-                                    <div className={`flex items-center gap-1.5 text-[12px] font-semibold ${info.isAlert ? 'rounded-lg bg-[#FBE3D4] px-2 py-1.5 text-[#9A2A08]' : 'text-muted-foreground'}`}>
-                                      {info.isAlert ? <AlertTriangle className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
-                                      {info.label}
-                                    </div>
-                                  )
-                                })() : <span />}
-                                {visibleFields.has('reminder') && (
-                                <ReminderPopover
-                                  leadId={prospect.id}
-                                  remindAt={prospect.remind_at}
-                                  remindNote={prospect.remind_note}
-                                  onUpdate={(remindAt, remindNote) =>
-                                    setProspects(prev => prev.map(p =>
-                                      p.id === prospect.id ? { ...p, remind_at: remindAt, remind_note: remindNote } : p
-                                    ))
-                                  }
-                                  size="sm"
-                                />
-                                )}
-                              </div>
-                              )}
+                              {/* Inactivity, follow-up date (remind_at) and next action date (next_action_at) */}
+                              {(() => {
+                                const showReminder = visibleFields.has('reminder')
+                                const showInactivity = visibleFields.has('inactivity')
+                                const hasFollowUp = showReminder && !!prospect.remind_at
+                                const nextActionDate = visibleFields.has('nextActionAt') ? formatDateOnly(prospect.next_action_at) : ''
+                                if (!showReminder && !showInactivity && !nextActionDate) return null
+                                const reminder = (
+                                  <ReminderPopover
+                                    leadId={prospect.id}
+                                    remindAt={prospect.remind_at}
+                                    remindNote={prospect.remind_note}
+                                    onUpdate={(remindAt, remindNote) =>
+                                      setProspects(prev => prev.map(p =>
+                                        p.id === prospect.id ? { ...p, remind_at: remindAt, remind_note: remindNote } : p
+                                      ))
+                                    }
+                                    size="sm"
+                                    fullDate
+                                  />
+                                )
+                                return (
+                                  <div className="mt-3 pt-3 border-t border-border space-y-2">
+                                    {(showInactivity || (showReminder && !hasFollowUp)) && (
+                                      <div className="flex items-center justify-between gap-2">
+                                        {showInactivity ? (() => {
+                                          const info = getInactivityInfo(prospect.last_activity_at)
+                                          return (
+                                            <div className={`flex items-center gap-1.5 text-[12px] font-semibold ${info.isAlert ? 'rounded-lg bg-[#FBE3D4] px-2 py-1.5 text-[#9A2A08]' : 'text-muted-foreground'}`}>
+                                              {info.isAlert ? <AlertTriangle className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
+                                              {info.label}
+                                            </div>
+                                          )
+                                        })() : <span className="text-[12px] text-muted-foreground">{t('pipeline.customize.fields.reminder')}</span>}
+                                        {showReminder && !hasFollowUp && reminder}
+                                      </div>
+                                    )}
+                                    {hasFollowUp && (
+                                      <div className="flex items-center justify-between gap-2" data-testid="card-follow-up-date">
+                                        <span className="text-[12px] text-muted-foreground">{t('pipeline.customize.fields.reminder')}</span>
+                                        {reminder}
+                                      </div>
+                                    )}
+                                    {nextActionDate && (
+                                      <div
+                                        className="flex items-center justify-between gap-2"
+                                        data-testid="card-next-action-date"
+                                        title={prospect.next_action || undefined}
+                                      >
+                                        <span className="text-[12px] text-muted-foreground">{t('pipeline.card.nextAction')}</span>
+                                        <span className="text-[12px] font-semibold text-foreground whitespace-nowrap">{nextActionDate}</span>
+                                      </div>
+                                    )}
+                                  </div>
+                                )
+                              })()}
                             </div>
                           </div>
                         </CardContent>
