@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { Bell, BellOff, CalendarClock, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { Drawer, DrawerContent, DrawerTrigger } from '@/components/ui/drawer'
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
+import { Drawer, DrawerContent, DrawerTitle, DrawerTrigger } from '@/components/ui/drawer'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
@@ -104,6 +104,7 @@ export function ReminderPopover({ leadId, remindAt, remindNote, onUpdate, size =
 
   const triggerButton = (
     <button
+      type="button"
       className={cn('focus:outline-none transition-opacity', iconClass)}
       title={remindAt
         ? t('reminders.tooltipSet', { date: formatDate(remindAt) })
@@ -113,11 +114,14 @@ export function ReminderPopover({ leadId, remindAt, remindNote, onUpdate, size =
     </button>
   )
 
-  const panelBody = (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex items-center gap-3 px-5 py-4 shrink-0 bg-[#59191F] text-white">
-        <CalendarClock className="w-5 h-5 text-white" />
-        <span className="font-display text-[20px] font-bold">{t('reminders.title')}</span>
+  // Header and footer never shrink; only the middle scrolls when the window is short.
+  const renderPanel = (Title: typeof DialogTitle | typeof DrawerTitle) => (
+    <div className="flex min-h-0 flex-1 flex-col" data-testid="reminder-panel">
+      <div className="flex items-center gap-3 px-5 py-4 pr-12 shrink-0 bg-[#59191F] text-white">
+        <CalendarClock className="w-5 h-5 shrink-0 text-white" />
+        <Title className="font-display text-[20px] font-bold leading-tight tracking-normal text-white">
+          {t('reminders.title')}
+        </Title>
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 space-y-4 bg-[#FBF7F1]">
@@ -164,7 +168,7 @@ export function ReminderPopover({ leadId, remindAt, remindNote, onUpdate, size =
         />
       </div>
 
-      <div className="flex gap-2 border-t bg-background px-4 py-3 shrink-0">
+      <div className="flex gap-2 border-t bg-background px-4 py-3 shrink-0" data-testid="reminder-footer">
         <Button
           className="flex-1"
           size="sm"
@@ -187,21 +191,29 @@ export function ReminderPopover({ leadId, remindAt, remindNote, onUpdate, size =
       {readOnly ? null : isMobile ? (
         <Drawer open={open} onOpenChange={setOpen}>
           <DrawerTrigger asChild>{triggerButton}</DrawerTrigger>
-          <DrawerContent className="max-h-[90vh]">
-            <div className="flex max-h-[calc(90vh-1.5rem)] flex-col overflow-hidden">{panelBody}</div>
+          <DrawerContent
+            aria-describedby={undefined}
+            className="max-h-[calc(100dvh-2rem)]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex max-h-[calc(100dvh-3.5rem)] min-h-0 flex-col overflow-hidden">
+              {renderPanel(DrawerTitle)}
+            </div>
           </DrawerContent>
         </Drawer>
       ) : (
-        <Popover open={open} onOpenChange={setOpen}>
-          <PopoverTrigger asChild>{triggerButton}</PopoverTrigger>
-          <PopoverContent
-            align="start"
-            collisionPadding={12}
-            className="w-[min(400px,calc(100vw-24px))] p-0 max-h-[min(85dvh,620px)] rounded-[22px] overflow-hidden flex flex-col"
+        // Centred in the window (portal), so the note and the save button never
+        // fall below the fold whatever the position of the bell in the page.
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogTrigger asChild>{triggerButton}</DialogTrigger>
+          <DialogContent
+            aria-describedby={undefined}
+            onClick={(e) => e.stopPropagation()}
+            className="flex max-h-[calc(100dvh-2rem)] w-[400px] max-w-[calc(100vw-2rem)] flex-col gap-0 overflow-hidden rounded-[22px] border-0 p-0 [&>button]:text-white [&>button]:opacity-90"
           >
-            {panelBody}
-          </PopoverContent>
-        </Popover>
+            {renderPanel(DialogTitle)}
+          </DialogContent>
+        </Dialog>
       )}
 
       {/* Inline badge */}

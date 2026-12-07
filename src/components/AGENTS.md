@@ -1,1 +1,2 @@
 - CRM reminders (`leads.remind_at`/`remind_note`) are written only by `ReminderPopover` via `src/lib/lead-reminder.ts` (error or zero updated rows = failure, never a success toast); the prospect detail edit form never includes those columns, so editing other fields cannot rewrite or clear a reminder.
+- `ReminderPopover` opens a viewport-centred Radix Dialog on desktop and a Drawer on mobile (fixed header/footer, only the body scrolls, height capped to `100dvh - 2rem`): an anchored popover pushed the note and save button below the fold in the Kanban.
