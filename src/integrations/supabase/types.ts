@@ -1543,6 +1543,45 @@ export type Database = {
         }
         Relationships: []
       }
+      lead_reminder_notifications: {
+        Row: {
+          claim_id: string
+          claimed_at: string
+          lead_id: string
+          notified_at: string | null
+          remind_at: string
+          remind_note: string | null
+          state: string
+        }
+        ComputedFields: never
+        Insert: {
+          claim_id?: string
+          claimed_at?: string
+          lead_id: string
+          notified_at?: string | null
+          remind_at: string
+          remind_note?: string | null
+          state?: string
+        }
+        Update: {
+          claim_id?: string
+          claimed_at?: string
+          lead_id?: string
+          notified_at?: string | null
+          remind_at?: string
+          remind_note?: string | null
+          state?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lead_reminder_notifications_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: true
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       leads: {
         Row: {
           address_line1: string | null
@@ -3493,6 +3532,20 @@ export type Database = {
           isOneToOne: false
           isSetofReturn: true
         }
+      }
+      claim_due_lead_reminders: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          out_campaign_name: string
+          out_claim_id: string
+          out_company_name: string
+          out_first_name: string
+          out_last_name: string
+          out_lead_id: string
+          out_remind_at: string
+          out_remind_note: string
+          out_user_id: string
+        }[]
       }
       claim_opportunity_email_draft: {
         Args: { _id: string; _locale: string; _type: string; _user_id: string }

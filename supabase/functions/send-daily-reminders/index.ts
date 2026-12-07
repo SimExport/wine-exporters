@@ -1,142 +1,73 @@
+// Edge Function: send-daily-reminders (cron daily-reminders-8h).
+// Emails each producer their due CRM reminders once. Reminder date and note stay on the lead until the
+// producer deletes or reschedules them; the "already emailed" marker is lead_reminder_notifications.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { runDailyReminders, type ClaimedReminder, type SendOutcome } from './core.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
 }
+const json = (status: number, body: unknown) =>
+  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
 
 Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders })
-  }
+  if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders })
 
-  const supabaseAdmin = createClient(
-    Deno.env.get('SUPABASE_URL')!,
-    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
-  )
-
+  const supabaseAdmin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
   const resendApiKey = Deno.env.get('RESEND_API_KEY')
-  if (!resendApiKey) {
-    return new Response(JSON.stringify({ error: 'RESEND_API_KEY not configured' }), {
-      status: 500,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    })
+  // Checked before any claim so a missing key never strands reminders.
+  if (!resendApiKey) return json(500, { error: 'RESEND_API_KEY not configured' })
+
+  const table = () => supabaseAdmin.from('lead_reminder_notifications')
+  const must = async (q: PromiseLike<{ error: { message: string } | null }>) => {
+    const { error } = await q
+    if (error) throw new Error(error.message)
   }
 
-  // Fetch leads with remind_at <= now() and not yet notified today
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  const todayISO = today.toISOString()
-
-  const { data: dueLeads, error } = await supabaseAdmin
-    .from('leads')
-    .select(`
-      id, first_name, last_name, company_name, remind_at, remind_note,
-      campaigns!inner(name, user_id)
-    `)
-    .lte('remind_at', new Date().toISOString())
-    .not('remind_at', 'is', null)
-
-  if (error) {
-    console.error('Error fetching due leads:', error)
-    return new Response(JSON.stringify({ error: error.message }), {
-      status: 500,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    })
-  }
-
-  if (!dueLeads || dueLeads.length === 0) {
-    return new Response(JSON.stringify({ sent: 0 }), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    })
-  }
-
-  // Group by user_id
-  const byUser = new Map<string, typeof dueLeads>()
-  for (const lead of dueLeads) {
-    const campaign = Array.isArray(lead.campaigns) ? lead.campaigns[0] : lead.campaigns
-    const userId = campaign?.user_id
-    if (!userId) continue
-    if (!byUser.has(userId)) byUser.set(userId, [])
-    byUser.get(userId)!.push(lead)
-  }
-
-  let sent = 0
-  for (const [userId, leads] of byUser.entries()) {
-    // ExportVins trial accounts: no reminders once the 30 free days are over
-    const { data: lvl } = await supabaseAdmin.rpc('crm_access_level', { _user_id: userId })
-    if (lvl === 'readonly' || lvl === 'none') continue
-    // Get user email
-    const { data: userData } = await supabaseAdmin.auth.admin.getUserById(userId)
-    const email = userData?.user?.email
-    if (!email) continue
-
-    const rows = leads
-      .map((l) => {
-        const name = l.company_name || `${l.first_name || ''} ${l.last_name || ''}`.trim() || 'Prospect'
-        const campaign = Array.isArray(l.campaigns) ? l.campaigns[0] : l.campaigns
-        const note = l.remind_note ? `<br><small style="color:#888">${l.remind_note}</small>` : ''
-        return `<tr>
-          <td style="padding:8px 12px;border-bottom:1px solid #eee">${name}</td>
-          <td style="padding:8px 12px;border-bottom:1px solid #eee">${campaign?.name || '-'}</td>
-          <td style="padding:8px 12px;border-bottom:1px solid #eee">${new Date(l.remind_at!).toLocaleDateString('fr-FR')}${note}</td>
-        </tr>`
-      })
-      .join('')
-
-    const html = `
-      <div style="font-family:sans-serif;max-width:600px;margin:0 auto">
-        <h2 style="color:#1a1a2e">🔔 Rappels du jour — ExportVins</h2>
-        <p>Vous avez <strong>${leads.length} prospect(s)</strong> à relancer aujourd'hui :</p>
-        <table style="width:100%;border-collapse:collapse;font-size:14px">
-          <thead>
-            <tr style="background:#f5f5f5">
-              <th style="padding:8px 12px;text-align:left">Prospect</th>
-              <th style="padding:8px 12px;text-align:left">Campagne</th>
-              <th style="padding:8px 12px;text-align:left">Rappel</th>
-            </tr>
-          </thead>
-          <tbody>${rows}</tbody>
-        </table>
-        <p style="margin-top:24px">
-          <a href="https://wine-exporters.lovable.app/prospects" style="background:#7c3aed;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none">
-            Voir mes prospects →
-          </a>
-        </p>
-        <p style="color:#888;font-size:12px;margin-top:32px">
-          ExportVins · Vous recevez cet email car vous avez des rappels configurés.
-        </p>
-      </div>
-    `
-
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${resendApiKey}`,
-        'Content-Type': 'application/json',
+  try {
+    const summary = await runDailyReminders({
+      log: (m) => console.error(m),
+      claimDue: async () => {
+        const { data, error } = await supabaseAdmin.rpc('claim_due_lead_reminders')
+        if (error) throw new Error(error.message)
+        return (data ?? []).map((r: Record<string, string | null>): ClaimedReminder => ({
+          claim_id: r.out_claim_id!, lead_id: r.out_lead_id!, user_id: r.out_user_id!,
+          first_name: r.out_first_name, last_name: r.out_last_name, company_name: r.out_company_name,
+          campaign_name: r.out_campaign_name, remind_at: r.out_remind_at!, remind_note: r.out_remind_note,
+        }))
       },
-      body: JSON.stringify({
-        from: 'ExportVins <rappels@exportvins.com>',
-        to: [email],
-        subject: `🔔 ${leads.length} rappel(s) de prospection aujourd'hui`,
-        html,
-      }),
+      emailOf: async (userId) => {
+        const { data, error } = await supabaseAdmin.auth.admin.getUserById(userId)
+        if (error) throw new Error(error.message)
+        return data?.user?.email ?? null
+      },
+      send: async ({ to, subject, html, idempotencyKey }): Promise<SendOutcome> => {
+        // A thrown fetch (network, timeout) is reported as uncertain by the core flow.
+        const res = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${resendApiKey}`,
+            'Content-Type': 'application/json',
+            'Idempotency-Key': idempotencyKey,
+          },
+          body: JSON.stringify({ from: 'ExportVins <rappels@exportvins.com>', to: [to], subject, html }),
+          signal: AbortSignal.timeout(20_000),
+        })
+        if (res.ok) { await res.text(); return 'accepted' }
+        console.error(`Resend error [${res.status}]: ${await res.text()}`)
+        // 4xx = Resend refused the email (nothing sent). 5xx = unknown outcome.
+        return res.status >= 400 && res.status < 500 ? 'refused' : 'uncertain'
+      },
+      markSent: (ids) => must(table().update({ state: 'sent', notified_at: new Date().toISOString() })
+        .in('claim_id', ids).eq('state', 'claimed')),
+      markUncertain: (ids) => must(table().update({ state: 'uncertain' }).in('claim_id', ids).eq('state', 'claimed')),
+      release: (ids) => must(table().delete().in('claim_id', ids).eq('state', 'claimed')),
     })
-
-    if (res.ok) {
-      sent++
-      // Clear remind_at for sent leads so we don't re-notify
-      await supabaseAdmin
-        .from('leads')
-        .update({ remind_at: null, remind_note: null })
-        .in('id', leads.map((l) => l.id))
-    } else {
-      const err = await res.text()
-      console.error(`Resend error for ${email}:`, err)
-    }
+    return json(200, summary)
+  } catch (e) {
+    console.error('send-daily-reminders failed:', e)
+    return json(500, { error: e instanceof Error ? e.message : 'unknown_error' })
   }
-
-  return new Response(JSON.stringify({ sent }), {
-    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-  })
 })
