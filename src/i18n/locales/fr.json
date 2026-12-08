@@ -2189,6 +2189,7 @@
     }
   },
   "prospectDetail": {
+    "opportunityTitle": "Opportunité commerciale",
     "importerNeeds": {
       "title": "Besoins de l'importateur",
       "requirements": "Recherche",

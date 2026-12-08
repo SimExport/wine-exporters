@@ -44,8 +44,11 @@ import {
   MessageSquare,
   MoreVertical,
   Archive,
+  Building2, BellRing, Package, Handshake, Target, History, Copy, CalendarClock, Euro, UserRound, ListChecks,
 } from 'lucide-react'
 import { formatDateTime, formatCurrency, formatDateLong } from '@/lib/format'
+import { formatDateOnly } from '@/lib/crm-dates'
+import { isBefore, startOfDay } from 'date-fns'
 import { useTranslation } from 'react-i18next'
 import { getCountryFlag } from '@/lib/country-flag'
 import { CountryFlag } from '@/components/CountryFlag'
@@ -711,28 +714,39 @@ export default function ProspectDetail() {
     )
   }
 
+  const contactName = [prospect.first_name, prospect.last_name].filter(Boolean).join(' ').trim()
+  const companyName = prospect.company_name?.trim() || contactName || t('prospectDetail.contact.company')
+  const currentStageId = prospect.stage_id || stages[0]?.id
+  const reminderOverdue = !!prospect.remind_at && isBefore(new Date(prospect.remind_at), startOfDay(new Date()))
+  const copyContact = async (value: string) => {
+    try {
+      await navigator.clipboard.writeText(value)
+      toast({ title: t('common.copied') })
+    } catch {
+      toast({ title: t('common.error'), variant: 'destructive' })
+    }
+  }
+
   return (
-    <div className="we-page-shell space-y-5">
+    <div className="we-page-shell we-prospect-detail space-y-4">
       {/* Header */}
-      <div className="we-page-header rounded-[26px] border border-border bg-card p-5 sm:p-6">
-        <div className="flex min-w-0 flex-wrap items-start gap-4">
-          <Link to="/prospects">
-            <Button variant="outline" size="sm">
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              {t('prospectDetail.back')}
-            </Button>
-          </Link>
-          <div>
-            <h1 className="we-page-title break-words">
-              {`${prospect.first_name || ''} ${prospect.last_name || ''}`.trim()} — {prospect.company_name}
-            </h1>
+      <Link to="/prospects" className="inline-flex items-center gap-2 text-[14px] font-semibold text-primary hover:underline">
+        <ArrowLeft className="h-4 w-4" />{t('prospectDetail.back')}
+      </Link>
+      <header className="we-prospect-hero rounded-[26px] bg-[#59191F] p-5 text-white sm:p-6">
+        <div className="flex min-w-0 items-start gap-4">
+          <div className="hidden h-14 w-14 shrink-0 items-center justify-center rounded-[16px] bg-[#6E252C] sm:flex"><Building2 className="h-7 w-7" /></div>
+          <div className="min-w-0 flex-1">
+            <h1 className="font-display text-[30px] font-extrabold leading-tight tracking-tight break-words sm:text-[40px]">{companyName}</h1>
+            {contactName && contactName !== companyName && <p className="mt-1 text-[15px] text-[#F6EFE4] break-words">{contactName}</p>}
             <div className="flex flex-wrap items-center gap-2 mt-2">
               {stages.length > 0 ? (
                 <Select
-                  value={prospect.stage_id || stages[0]?.id}
+                  value={currentStageId}
                   onValueChange={handleUpdateStageId}
+                  disabled={crmWriteLocked}
                 >
-                  <SelectTrigger className="w-56 h-8">
+                  <SelectTrigger className="w-56 max-w-full h-9 bg-white text-[#2A0D10]">
                     <SelectValue placeholder={t('prospectDetail.stageSelect.placeholder')}>
                       {(() => {
                         const current = stages.find(s => s.id === (prospect.stage_id || stages[0]?.id))
@@ -768,11 +782,11 @@ export default function ProspectDetail() {
                   {t(`crm.statuses.${prospect.prospect_status}`)}
                 </Badge>
               )}
-              <Badge variant="outline">
+              <Badge className="bg-[#F4DFE5] text-[#59191F] border-0 text-[12px] py-1">
                 {getLeadOriginLabel(prospect, t)}
               </Badge>
               {prospect.country && (
-                <Badge variant="secondary">
+                <Badge className="bg-[#F6EFE4] text-[#2A0D10] border-0 text-[12px] py-1 gap-1.5">
                   {getCountryFlag(prospect.country) && (
                     <CountryFlag emoji={getCountryFlag(prospect.country)} />
                   )}
@@ -783,9 +797,12 @@ export default function ProspectDetail() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Select value={prospect.prospect_status} onValueChange={handleUpdateStatus}>
-            <SelectTrigger className="w-48">
+        <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#6E252C] pt-4">
+          <Button disabled={!prospect.email} onClick={() => {
+            if (prospect.email) window.location.href = `mailto:${prospect.email}?subject=${encodeURIComponent(t('prospectDetail.contact.emailSubject', { company: prospect.company_name || '' }))}`
+          }}><Mail className="h-4 w-4" />{t('prospectDetail.contact.sendEmail')}</Button>
+          <Select value={prospect.prospect_status} onValueChange={handleUpdateStatus} disabled={crmWriteLocked}>
+            <SelectTrigger className="w-48 max-w-full bg-white text-[#2A0D10]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -795,7 +812,7 @@ export default function ProspectDetail() {
             </SelectContent>
           </Select>
 
-          <Button variant="outline" onClick={() => setEditing(!editing)}>
+          <Button variant="outline" disabled={crmWriteLocked} onClick={() => setEditing(!editing)}>
             <Edit className="w-4 h-4 mr-2" />
             {editing ? t('prospectDetail.cancel') : t('prospectDetail.edit')}
           </Button>
@@ -808,7 +825,7 @@ export default function ProspectDetail() {
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="icon" aria-label={t('common.actions')}>
+              <Button variant="outline" size="icon" disabled={crmWriteLocked} aria-label={t('common.actions')}>
                 <MoreVertical className="w-4 h-4" />
               </Button>
             </DropdownMenuTrigger>
@@ -828,7 +845,22 @@ export default function ProspectDetail() {
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
-      </div>
+      </header>
+
+      {stages.length > 0 && (
+        <Card className="p-4 sm:p-5" data-testid="prospect-stage-strip">
+          <p className="mb-3 text-[13px] font-bold text-muted-foreground">{t('prospectDetail.stageSelect.placeholder')}</p>
+          <div className="flex gap-2 overflow-x-auto pb-2" aria-label={t('prospectDetail.stageSelect.placeholder')}>
+            {stages.map(stage => {
+              const active = stage.id === currentStageId
+              return <div key={stage.id} aria-current={active ? 'step' : undefined} className={`min-w-[112px] flex-1 rounded-[12px] border p-2.5 ${active ? 'bg-[#EEF9C8] border-[#9BBE1A]' : 'bg-[#FBF7F1] border-border'}`}>
+                <div className="mb-2 h-1.5 rounded-full" style={{ backgroundColor: active ? '#4F6B0A' : getStageDisplayColor(stage.color) }} />
+                <p className={`text-[12px] leading-snug break-words ${active ? 'font-bold text-[#3E5406]' : 'font-medium text-muted-foreground'}`}>{stage.name}</p>
+              </div>
+            })}
+          </div>
+        </Card>
+      )}
 
       <Dialog open={statusDialog !== null} onOpenChange={(open) => { if (!open && !statusDialogSaving) setStatusDialog(null) }}>
         <DialogContent className="max-w-[calc(100vw-2rem)] sm:max-w-md">
@@ -906,13 +938,37 @@ export default function ProspectDetail() {
         </AlertDialogContent>
       </AlertDialog>
 
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+              {/* Reminder: saved on its own, never through the edit form */}
+              <div className={`rounded-[20px] border p-4 sm:p-5 ${reminderOverdue ? "bg-[#FBE3D4] text-[#9A2A08] border-[#FF7A3D]/40" : prospect.remind_at ? "bg-[#EEF9C8] text-[#3E5406] border-[#9BBE1A]/40" : "bg-white border-border text-primary"}`} data-testid="prospect-reminder">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2"><BellRing className="h-5 w-5" /><span className="text-[13px] font-bold">{t('prospectDetail.followUp.reminderLabel')}</span></div>
+                  <ReminderPopover
+                    leadId={prospect.id}
+                    remindAt={prospect.remind_at}
+                    remindNote={prospect.remind_note}
+                    readOnly={crmWriteLocked}
+                    size="default"
+                    fullDate
+                    onUpdate={(remindAt, remindNote) =>
+                      setProspect(prev => prev ? { ...prev, remind_at: remindAt, remind_note: remindNote } : null)
+                    }
+                  />
+                </div>
+                <p className="mt-2 font-display text-[24px] font-bold leading-tight break-words">
+                  {prospect.remind_at ? formatDateLong(prospect.remind_at) : t('prospectDetail.followUp.reminderNone')}
+                </p>
+                {prospect.remind_at && prospect.remind_note && (
+                  <p className="mt-2 whitespace-pre-wrap break-words text-[14px] leading-relaxed">{prospect.remind_note}</p>
+                )}
+              </div>
+
+      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] gap-4">
         {/* Left Column */}
-        <div className="min-w-0 xl:col-span-2 space-y-4">
+        <div className="min-w-0 space-y-4">
           {/* Contact Info */}
           <Card>
             <CardHeader>
-              <CardTitle>{t('prospectDetail.contact.title')}</CardTitle>
+              <CardTitle className="flex items-center gap-3"><span className="we-prospect-icon"><UserRound /></span>{t('prospectDetail.contact.title')}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               {editing ? (
@@ -990,13 +1046,8 @@ export default function ProspectDetail() {
                   </div>
                 </div>
               ) : (
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    <strong>{t('prospectDetail.contact.contact')}:</strong> {`${prospect.first_name || ''} ${prospect.last_name || ''}`.trim()}
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <strong>{t('prospectDetail.contact.company')}:</strong> {prospect.company_name}
-                  </div>
+                <div className="we-prospect-contact grid gap-2">
+                  {contactName && contactName !== companyName && <div className="flex items-center gap-2"><UserRound className="h-5 w-5 shrink-0 text-primary" /><span className="font-semibold break-words">{contactName}</span></div>}
                   {prospect.email && (
                     <div className="flex items-center gap-2">
                       <Mail className="w-4 h-4" />
@@ -1004,6 +1055,7 @@ export default function ProspectDetail() {
                          className="text-primary hover:underline">
                         {prospect.email}
                       </a>
+                      <Button variant="ghost" size="icon" className="ml-auto shrink-0" aria-label={t('common.copy') + ' — ' + t('prospectDetail.contact.email')} onClick={() => copyContact(prospect.email!)}><Copy className="h-4 w-4" /></Button>
                     </div>
                   )}
                   {prospect.phone && (
@@ -1012,6 +1064,7 @@ export default function ProspectDetail() {
                       <a href={`tel:${prospect.phone}`} className="text-primary hover:underline">
                         {prospect.phone}
                       </a>
+                      <Button variant="ghost" size="icon" className="ml-auto shrink-0" aria-label={t('common.copy') + ' — ' + t('prospectDetail.contact.phone')} onClick={() => copyContact(prospect.phone!)}><Copy className="h-4 w-4" /></Button>
                     </div>
                   )}
                   {prospect.website_url && (
@@ -1049,23 +1102,12 @@ export default function ProspectDetail() {
                 </div>
               )}
 
-              <div className="pt-4">
-                <Button 
-                  className="w-full"
-                  onClick={() => {
-                    if (prospect.email) {
-                      window.location.href = `mailto:${prospect.email}?subject=${encodeURIComponent(t('prospectDetail.contact.emailSubject', { company: prospect.company_name || '' }))}`
-                    }
-                  }}
-                  disabled={!prospect.email}
-                >
-                  <Mail className="w-4 h-4 mr-2" />
-                  {t('prospectDetail.contact.sendEmail')}
-                </Button>
-              </div>
             </CardContent>
           </Card>
 
+          <Card className="we-prospect-opportunity">
+            <CardHeader><CardTitle className="flex items-center gap-3"><span className="we-prospect-icon bg-[#EEF9C8]"><Target /></span>{t('prospectDetail.opportunityTitle')}</CardTitle></CardHeader>
+            <CardContent className="space-y-3">
           {/* Provenance (Recherche sur-mesure) */}
           {prospect.source === 'sourcing' && (
             <Card>
@@ -1098,28 +1140,29 @@ export default function ProspectDetail() {
           )}
 
           {(prospect as any).source === 'opportunity_direct' && (
-            <ImporterRequestNeeds sourceRef={(prospect as any).source_ref} snippet={(prospect as any).message_snippet} />
+            <ImporterRequestNeeds embedded sourceRef={(prospect as any).source_ref} snippet={(prospect as any).message_snippet} />
           )}
 
-          <ImporterInsights lead={prospect} onChange={(p) => setProspect({ ...(prospect as any), ...p })} />
+          <ImporterInsights embedded lead={prospect} onChange={(p) => setProspect(prev => prev ? { ...prev, ...p } : null)} />
+            </CardContent>
+          </Card>
 
           {/* Requested Actions */}
           <Card>
             <CardHeader>
-              <CardTitle>{t('prospectDetail.requested.title')}</CardTitle>
+              <CardTitle className="flex items-center gap-3"><span className="we-prospect-icon"><ListChecks /></span>{t('prospectDetail.requested.title')}</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                {REQUESTED_ACTION_KEYS.map((key) => (
-                  <div key={key} className="flex items-center space-x-3">
-                    <Checkbox
-                      checked={prospect.requested_actions?.includes(key) || false}
-                      onCheckedChange={(checked) => editing && handleRequestedActionChange(key, !!checked)}
-                      disabled={!editing}
-                    />
-                    <Label className={!editing ? 'cursor-default' : ''}>{t(`prospectDetail.actions.${key}`)}</Label>
-                  </div>
-                ))}
+                <div className="flex flex-wrap gap-2">
+                  {REQUESTED_ACTION_KEYS.map(key => {
+                    const checked = prospect.requested_actions?.includes(key) || false
+                    return <label key={key} className={`flex items-center gap-2 rounded-full border px-3 py-2 text-[13px] font-semibold ${checked ? 'bg-[#EEF9C8] border-[#9BBE1A] text-[#3E5406]' : 'bg-[#FBF7F1] border-border text-muted-foreground'} ${editing && !crmWriteLocked ? 'cursor-pointer' : 'cursor-default'}`}>
+                      <Checkbox checked={checked} onCheckedChange={v => editing && !crmWriteLocked && handleRequestedActionChange(key, !!v)} disabled={!editing || crmWriteLocked} />
+                      {t(`prospectDetail.actions.${key}`)}
+                    </label>
+                  })}
+                </div>
                 {prospect.requested_other && (
                   <div className="pt-2">
                     <Label>{t('prospectDetail.requested.otherLabel')}</Label>
@@ -1141,8 +1184,8 @@ export default function ProspectDetail() {
           {/* Samples */}
           <Card>
             <CardHeader>
-              <div className="flex items-center justify-between">
-                <CardTitle>{t('prospectDetail.samples.title')}</CardTitle>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <CardTitle className="flex items-center gap-3"><span className="we-prospect-icon"><Package /></span>{t('prospectDetail.samples.title')}</CardTitle>
                 <Dialog
                   open={showAddSample}
                   onOpenChange={(open) => {
@@ -1151,7 +1194,7 @@ export default function ProspectDetail() {
                   }}
                 >
                   <DialogTrigger asChild>
-                    <Button size="sm" onClick={() => resetSampleForm()}>
+                    <Button size="sm" disabled={crmWriteLocked} onClick={() => resetSampleForm()}>
                       <Plus className="w-4 h-4 mr-2" />
                       {t('prospectDetail.samples.addWine')}
                     </Button>
@@ -1226,9 +1269,9 @@ export default function ProspectDetail() {
               ) : (
                 <div className="space-y-3">
                   {sampleItems.map(item => (
-                    <div key={item.id} className="flex items-center justify-between p-3 border rounded-lg">
+                    <div key={item.id} className="flex flex-wrap items-start justify-between gap-3 p-4 border border-border rounded-[18px] bg-[#FBF7F1]">
                       <div className="min-w-0">
-                        <div className="font-medium">{item.wines?.name}</div>
+                        <div className="font-display text-[18px] font-bold text-primary break-words">{item.wines?.name}</div>
                         <div className="text-sm text-muted-foreground">
                           {t('prospectDetail.samples.quantityLabel', { q: item.quantity })}
                           {item.comment && ` • ${item.comment}`}
@@ -1260,7 +1303,7 @@ export default function ProspectDetail() {
 
               {sampleItems.length > 0 && prospect.prospect_status !== 'samples_sent' && (
                 <div className="pt-4">
-                  <Button onClick={handleMarkSamplesSent} className="w-full">
+                  <Button onClick={handleMarkSamplesSent} disabled={crmWriteLocked} className="w-full">
                     {t('prospectDetail.samples.markSent')}
                   </Button>
                 </div>
@@ -1302,43 +1345,29 @@ export default function ProspectDetail() {
           {/* Commercial follow-up (always editable by owner) */}
           <Card>
             <CardHeader>
-              <CardTitle>{t('prospectDetail.followUp.title')}</CardTitle>
+              <CardTitle className="flex items-center gap-3"><span className="we-prospect-icon"><Handshake /></span>{t('prospectDetail.followUp.title')}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              {/* Reminder: saved on its own, never through the edit form */}
-              <div className="rounded-lg border border-border bg-muted/30 p-3" data-testid="prospect-reminder">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Label>{t('prospectDetail.followUp.reminderLabel')}</Label>
-                  <ReminderPopover
-                    leadId={prospect.id}
-                    remindAt={prospect.remind_at}
-                    remindNote={prospect.remind_note}
-                    readOnly={crmWriteLocked}
-                    size="default"
-                    onUpdate={(remindAt, remindNote) =>
-                      setProspect(prev => prev ? { ...prev, remind_at: remindAt, remind_note: remindNote } : null)
-                    }
-                  />
-                </div>
-                <p className="mt-1 text-sm">
-                  {prospect.remind_at ? formatDateLong(prospect.remind_at) : t('prospectDetail.followUp.reminderNone')}
-                </p>
-                {prospect.remind_at && prospect.remind_note && (
-                  <p className="mt-1 whitespace-pre-wrap break-words text-sm text-muted-foreground">{prospect.remind_note}</p>
-                )}
-              </div>
               {(() => {
                 const set = (patch: Partial<Prospect>) => setProspect(prev => prev ? { ...prev, ...patch } : null)
-                const fmtDate = (d?: string | null) => d ? new Date(d).toLocaleDateString(i18n.language) : t('prospectDetail.commercial.notSet')
+                const fmtDate = (d?: string | null) => formatDateOnly(d) || t('prospectDetail.commercial.notSet')
                 return (
                   <>
-                    <div>
+                    {!editing && <div className="grid grid-cols-2 gap-2">
+                      {[
+                        { label: t('prospectDetail.followUp.samplesSentAt'), value: formatDateOnly(prospect.samples_sent_at) || '—', Icon: Package, tone: 'bg-[#DDF1EA] text-[#2A0D10]' },
+                        { label: t('prospectDetail.followUp.orderWon'), value: prospect.order_won == null ? '—' : t(prospect.order_won ? 'prospectDetail.followUp.yes' : 'prospectDetail.followUp.no'), Icon: Handshake, tone: 'bg-[#F6EFE4] text-[#59191F]' },
+                        { label: t('prospectDetail.followUp.orderAmount'), value: prospect.order_amount != null ? formatCurrency(prospect.order_amount, 'EUR', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) : '—', Icon: Euro, tone: 'bg-[#59191F] text-white' },
+                        { label: t('prospectDetail.followUp.nextActionAt'), value: formatDateOnly(prospect.next_action_at) || '—', Icon: CalendarClock, tone: 'bg-[#F6EFE4] text-[#59191F]' }
+                      ].map(({ label, value, Icon, tone }) => <div key={label} className={`min-w-0 rounded-[14px] p-3 ${tone}`}><Icon className="mb-2 h-5 w-5" /><p className="font-display text-[19px] font-extrabold leading-tight break-words">{value}</p><p className="mt-2 text-[12px] font-semibold leading-snug">{label}</p></div>)}
+                    </div>}
+                    <div className={editing ? '' : 'hidden'}>
                       <Label>{t('prospectDetail.followUp.samplesSentAt')}</Label>
                       {editing ? (
                         <Input type="date" value={prospect.samples_sent_at || ''} onChange={(e) => set({ samples_sent_at: e.target.value || null })} />
                       ) : <p className="text-sm">{fmtDate(prospect.samples_sent_at)}</p>}
                     </div>
-                    <div>
+                    <div className={editing ? '' : 'hidden'}>
                       <Label>{t('prospectDetail.followUp.orderWon')}</Label>
                       {editing ? (
                         <Select value={prospect.order_won == null ? 'unset' : prospect.order_won ? 'yes' : 'no'} onValueChange={(v) => set({ order_won: v === 'unset' ? null : v === 'yes' })}>
@@ -1351,7 +1380,7 @@ export default function ProspectDetail() {
                         </Select>
                       ) : <p className="text-sm">{prospect.order_won == null ? t('prospectDetail.followUp.unset') : prospect.order_won ? t('prospectDetail.followUp.yes') : t('prospectDetail.followUp.no')}</p>}
                     </div>
-                    <div>
+                    <div className={editing ? '' : 'hidden'}>
                       <Label>{t('prospectDetail.followUp.orderAmount')}</Label>
                       {editing ? (
                         <Input type="number" min={0} value={prospect.order_amount ?? ''} onChange={(e) => set({ order_amount: e.target.value === '' ? null : parseFloat(e.target.value) })} />
@@ -1369,14 +1398,14 @@ export default function ProspectDetail() {
                         <Input value={prospect.next_action || ''} onChange={(e) => set({ next_action: e.target.value })} placeholder={t('prospectDetail.followUp.nextActionPlaceholder')} />
                       ) : <p className="text-sm">{prospect.next_action || t('prospectDetail.commercial.notSet')}</p>}
                     </div>
-                    <div>
+                    <div className={editing ? '' : 'hidden'}>
                       <Label>{t('prospectDetail.followUp.nextActionAt')}</Label>
                       {editing ? (
                         <Input type="date" value={prospect.next_action_at || ''} onChange={(e) => set({ next_action_at: e.target.value || null })} />
                       ) : <p className="text-sm">{fmtDate(prospect.next_action_at)}</p>}
                     </div>
                     {!editing && (
-                      <Button variant="outline" size="sm" onClick={() => setEditing(true)}>{t('prospectDetail.followUp.edit')}</Button>
+                      <Button variant="outline" size="sm" disabled={crmWriteLocked} onClick={() => setEditing(true)}>{t('prospectDetail.followUp.edit')}</Button>
                     )}
                   </>
                 )
@@ -1431,7 +1460,7 @@ export default function ProspectDetail() {
           {/* Notes */}
           <Card>
             <CardHeader>
-              <CardTitle>{t('prospectDetail.notes.title')}</CardTitle>
+              <CardTitle className="flex items-center gap-3"><span className="we-prospect-icon"><MessageSquare /></span>{t('prospectDetail.notes.title')}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
@@ -1443,21 +1472,21 @@ export default function ProspectDetail() {
                 <Button 
                   className="w-full mt-2" 
                   onClick={handleAddNote}
-                  disabled={!newNote.trim()}
+                  disabled={crmWriteLocked || !newNote.trim()}
                 >
                   <MessageSquare className="w-4 h-4 mr-2" />
                   {t('prospectDetail.notes.addBtn')}
                 </Button>
               </div>
 
-              <div className="space-y-3 max-h-64 overflow-y-auto">
+              <div className="space-y-3 max-h-[480px] overflow-y-auto">
                 {notes.length === 0 ? (
                   <p className="text-muted-foreground text-center py-4 text-sm">
                     {t('prospectDetail.notes.empty')}
                   </p>
                 ) : (
                   notes.map(note => (
-                    <div key={note.id} className="p-4 bg-muted rounded-2xl group">
+                    <div key={note.id} className="p-4 bg-[#FBF7F1] border border-border rounded-[16px]">
                       {editingNoteId === note.id ? (
                         <div className="space-y-2">
                           <Textarea
@@ -1478,8 +1507,8 @@ export default function ProspectDetail() {
                       ) : (
                         <>
                           <div className="flex items-start justify-between gap-2">
-                            <p className="text-sm whitespace-pre-wrap flex-1">{note.body}</p>
-                            <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <p className="text-[14px] leading-relaxed whitespace-pre-wrap break-words flex-1 min-w-0">{note.body}</p>
+                            <div className="flex gap-1 shrink-0">
                               <Button
                                 size="icon"
                                 variant="ghost"
@@ -1548,12 +1577,12 @@ export default function ProspectDetail() {
           {/* Timeline/History */}
           <Card>
             <CardHeader>
-              <CardTitle>{t('prospectDetail.history.title')}</CardTitle>
+              <CardTitle className="flex items-center gap-3"><span className="we-prospect-icon"><History /></span>{t('prospectDetail.history.title')}</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="space-y-3 text-sm">
-                <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 bg-primary rounded-full"></div>
+              <div className="we-prospect-timeline space-y-4 border-l-2 border-border ml-2 pl-4 text-[14px]">
+                <div className="relative flex items-start gap-2">
+                  <div className="absolute -left-[23px] top-1.5 h-3 w-3 bg-[#59191F] rounded-full border-2 border-white"></div>
                   <div>
                     <div>{t('prospectDetail.history.created')}</div>
                     <div className="text-xs text-muted-foreground">
@@ -1562,8 +1591,8 @@ export default function ProspectDetail() {
                   </div>
                 </div>
                 {prospect.last_activity_at && prospect.last_activity_at !== prospect.created_at && (
-                  <div className="flex items-center gap-2">
-                    <div className="w-2 h-2 bg-secondary rounded-full"></div>
+                  <div className="relative flex items-start gap-2">
+                    <div className="absolute -left-[23px] top-1.5 h-3 w-3 bg-[#4F6B0A] rounded-full border-2 border-white"></div>
                     <div>
                       <div>{t('prospectDetail.history.lastUpdate')}</div>
                       <div className="text-xs text-muted-foreground">

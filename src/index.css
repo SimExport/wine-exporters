@@ -456,3 +456,22 @@ body {
   .we-importer-market > div { min-width:0; max-width:100%; }
   .we-importer-market button { max-width:100%; white-space:normal; }
 }
+
+/* Prospect detail: scoped to the CRM record, not the global design system. */
+.we-prospect-detail .we-prospect-icon { display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; width:40px; height:40px; border-radius:12px; background:#F6EFE4; color:#59191F; }
+.we-prospect-detail .we-prospect-icon svg { width:21px; height:21px; }
+.we-prospect-detail .we-card-title { font-family:"Bricolage Grotesque",Inter,Arial,sans-serif; font-size:21px; line-height:1.25; font-weight:700; color:#59191F; overflow-wrap:anywhere; }
+.we-prospect-detail .we-prospect-contact { font-size:14px; line-height:1.5; }
+.we-prospect-detail .we-prospect-contact > div { background:#FBF7F1; border-radius:12px; padding:10px 12px; min-width:0; }
+.we-prospect-detail .we-prospect-contact a { overflow-wrap:anywhere; min-width:0; }
+.we-prospect-detail .we-prospect-contact svg { flex-shrink:0; width:18px; height:18px; }
+.we-prospect-detail .we-prospect-embedded { border:1px solid #E8DACA; border-radius:16px; background:#FBF7F1; box-shadow:none; }
+.we-prospect-detail .we-prospect-embedded .we-card-title { font-size:18px; }
+.we-prospect-detail .we-prospect-embedded > div { padding:14px 16px; }
+.we-prospect-detail .we-prospect-embedded > div + div { padding-top:0; }
+.we-prospect-detail .we-button-primary:disabled { background:#E9DFD2; color:#6B4A4D; box-shadow:none; border-color:#E8DACA; opacity:1; }
+.we-prospect-hero .we-button-outline { background:#6E252C; border-color:#8C454C; color:white; }
+.we-prospect-hero .we-button-outline:hover { background:#7B3038; color:white; }
+.we-prospect-hero .we-button-primary:disabled { background:#E9DFD2; color:#6B4A4D; }
+.we-prospect-detail label { font-size:14px; }
+@media (max-width:639px) { .we-prospect-detail .we-card-title { font-size:20px; } .we-prospect-hero .we-button { white-space:normal; } }
