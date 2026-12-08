@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { SpotVideo, SPOT_VIDEO_ENABLED } from "@/components/landing/SpotVideo";
 import { landingTestimonials, type LandingTestimonial } from "@/lib/landing-testimonials";
+import founderPhoto from "@/assets/simon-lemonnier-founder.jpeg.asset.json";
 import {
   Accordion,
   AccordionContent,
@@ -608,7 +609,7 @@ const LandingPage = () => {
             </h2>
           </FadeIn>
           <div className="grid md:grid-cols-[220px_1fr] items-center gap-6 sm:gap-10 max-w-3xl mx-auto">
-            <img src="/founder-simon.webp" alt="Simon Lemonnier" width={256} height={289} loading="lazy" decoding="async" className="w-full max-w-[220px] mx-auto rounded-xl shadow-md object-cover" />
+            <img src={founderPhoto.url} alt="Simon Lemonnier" width={768} height={870} loading="lazy" decoding="async" className="w-full max-w-[220px] mx-auto rounded-xl shadow-md object-cover" />
             <div className="space-y-4 text-center md:text-left">
               <div>
                 <h3 className="font-display text-2xl sm:text-3xl font-semibold">Simon Lemonnier</h3>
