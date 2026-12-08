@@ -142,6 +142,7 @@ export default function ProspectDetail() {
   const [stages, setStages] = useState<PipelineStageLite[]>([])
   const [loading, setLoading] = useState(true)
   const [editing, setEditing] = useState(false)
+  const [savingChanges, setSavingChanges] = useState(false)
   const [showAddSample, setShowAddSample] = useState(false)
   const [editingSampleId, setEditingSampleId] = useState<string | null>(null)
   const [deletingSample, setDeletingSample] = useState<SampleItem | null>(null)
@@ -583,7 +584,8 @@ export default function ProspectDetail() {
   }
 
   const handleSaveChanges = async () => {
-    if (!prospect) return
+    if (!prospect || crmWriteLocked || savingChanges) return
+    setSavingChanges(true)
 
     try {
       const { error } = await supabase
@@ -629,6 +631,8 @@ export default function ProspectDetail() {
         description: t('prospectDetail.toasts.saveError.description'),
         variant: "destructive",
       })
+    } finally {
+      setSavingChanges(false)
     }
   }
 
@@ -812,14 +816,14 @@ export default function ProspectDetail() {
             </SelectContent>
           </Select>
 
-          <Button variant="outline" disabled={crmWriteLocked} onClick={() => setEditing(!editing)}>
+          <Button variant="outline" disabled={crmWriteLocked || savingChanges} onClick={() => setEditing(!editing)}>
             <Edit className="w-4 h-4 mr-2" />
             {editing ? t('prospectDetail.cancel') : t('prospectDetail.edit')}
           </Button>
 
           {editing && (
-            <Button onClick={handleSaveChanges}>
-              {t('prospectDetail.save')}
+            <Button type="button" disabled={crmWriteLocked || savingChanges} onClick={handleSaveChanges}>
+              {savingChanges ? t('common.loading') : t('prospectDetail.save')}
             </Button>
           )}
 
@@ -1404,7 +1408,13 @@ export default function ProspectDetail() {
                         <Input type="date" value={prospect.next_action_at || ''} onChange={(e) => set({ next_action_at: e.target.value || null })} />
                       ) : <p className="text-sm">{fmtDate(prospect.next_action_at)}</p>}
                     </div>
-                    {!editing && (
+                    {editing ? (
+                      <div className="border-t border-border pt-3">
+                        <Button type="button" className="w-full" disabled={crmWriteLocked || savingChanges} onClick={handleSaveChanges}>
+                          {savingChanges ? t('common.loading') : t('prospectDetail.save')}
+                        </Button>
+                      </div>
+                    ) : (
                       <Button variant="outline" size="sm" disabled={crmWriteLocked} onClick={() => setEditing(true)}>{t('prospectDetail.followUp.edit')}</Button>
                     )}
                   </>
