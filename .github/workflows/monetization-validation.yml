@@ -1,7 +1,7 @@
 name: Credit packs and annual billing validation
 on:
   pull_request:
-    branches: [main]
+    branches: [main, 'codex/credits-annual-p1']
     paths:
       - 'src/components/billing/**'
       - 'src/lib/monetization.ts'
@@ -12,7 +12,7 @@ on:
       - 'supabase/functions/check-subscription/**'
       - 'supabase/functions/create-checkout/**'
       - 'supabase/functions/process-sourcing-request/**'
-      - 'supabase/migrations/*credit_packs_annual_p1.sql'
+      - 'supabase/migrations/*credit_packs_annual_*.sql'
       - 'scripts/monetization*.test.ts'
       - '.github/workflows/monetization-validation.yml'
 permissions:
