@@ -4,6 +4,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { activatePaidAccess, paidWineSubscription, processFirstPayment } from "./first-payment.ts";
 
+import { fulfillCreditCheckout, refundCreditPurchase } from '../_shared/monetization.ts';
+import { syncBillingAccount } from './billing-sync.ts';
+
 const logStep = (step: string, details?: any) => {
   const detailsStr = details ? ` - ${JSON.stringify(details)}` : '';
   console.log(`[STRIPE-WEBHOOK] ${step}${detailsStr}`);
@@ -44,8 +47,10 @@ serve(async (req) => {
     logStep("Event received", { type: event.type, id: event.id });
 
     switch (event.type) {
+      case "checkout.session.async_payment_succeeded":
       case "checkout.session.completed": {
         const session = event.data.object as Stripe.Checkout.Session;
+        if (await fulfillCreditCheckout(stripe, supabaseAdmin, session, event.created)) break;
         const userId = session.metadata?.user_id || session.client_reference_id;
         const customerId = session.customer as string;
 
@@ -61,9 +66,11 @@ serve(async (req) => {
         if (paidInvoice.customer !== customerId || !await paidWineSubscription(stripe, paidInvoice)) break;
         if (paidInvoice.billing_reason === "subscription_create") {
           await processFirstPayment(stripe, supabaseAdmin, paidInvoice);
+          await syncBillingAccount(stripe, supabaseAdmin, customerId);
           break;
         }
         await activatePaidAccess(supabaseAdmin, userId, customerId);
+        await syncBillingAccount(stripe, supabaseAdmin, customerId);
         break;
       }
 
@@ -74,44 +81,30 @@ serve(async (req) => {
         if (invoice.billing_reason === "subscription_create") {
           const result = await processFirstPayment(stripe, supabaseAdmin, invoice);
           logStep("First payment", { invoiceId: invoice.id, result });
+          if (result !== 'ignored') await syncBillingAccount(stripe, supabaseAdmin, customerId);
           break;
         }
 
-        // Only process subscription renewal invoices (not the first one)
-        if (invoice.billing_reason !== "subscription_cycle") {
-          logStep("Skipping invoice", { reason: invoice.billing_reason, customerId });
-          break;
+        // A replay never resets credits. Monthly reset is lazy and row-locked in the wallet.
+        await syncBillingAccount(stripe, supabaseAdmin, customerId);
+        break;
+      }
+      case "invoice.payment_failed":
+      case "customer.subscription.updated": {
+        const object = event.data.object as any;
+        const customer = typeof object.customer === 'string' ? object.customer : object.customer?.id;
+        if (customer) await syncBillingAccount(stripe, supabaseAdmin, customer);
+        break;
+      }
+      case "charge.refunded": {
+        // Retry fulfillment first if the refund overtakes the checkout webhook.
+        const charge = event.data.object as any;
+        const payment = typeof charge.payment_intent === 'string' ? charge.payment_intent : charge.payment_intent?.id;
+        if (payment) {
+          const sessions = await stripe.checkout.sessions.list({ payment_intent: payment, limit: 1 });
+          for (const session of sessions.data) await fulfillCreditCheckout(stripe, supabaseAdmin, session, event.created);
         }
-
-        logStep("invoice.payment_succeeded (renewal)", { customerId, invoiceId: invoice.id });
-
-        // Find user by stripe_customer_id
-        const { data: profile, error: profileFetchError } = await supabaseAdmin
-          .from("profiles")
-          .select("user_id, campaigns_remaining")
-          .eq("stripe_customer_id", customerId)
-          .maybeSingle();
-
-        if (profileFetchError || !profile) {
-          logStep("ERROR finding profile by stripe_customer_id", { 
-            error: profileFetchError?.message, 
-            customerId 
-          });
-          break;
-        }
-
-        // Reset campaigns_remaining to 1 for the new month
-        const { error: updateError } = await supabaseAdmin
-          .from("profiles")
-          .update({ campaigns_remaining: 1 })
-          .eq("stripe_customer_id", customerId);
-
-        if (updateError) {
-          logStep("ERROR resetting campaigns_remaining", { error: updateError.message });
-        } else {
-          logStep("campaigns_remaining reset to 1", { userId: profile.user_id, customerId });
-        }
-
+        await refundCreditPurchase(supabaseAdmin, charge);
         break;
       }
 
@@ -121,46 +114,17 @@ serve(async (req) => {
 
         logStep("customer.subscription.deleted", { customerId, subscriptionId: subscription.id });
 
-        // Find user by stripe_customer_id
-        const { data: profile, error: profileFetchError } = await supabaseAdmin
-          .from("profiles")
-          .select("user_id")
-          .eq("stripe_customer_id", customerId)
-          .maybeSingle();
-
-        if (profileFetchError || !profile) {
-          logStep("ERROR finding profile for cancellation", { 
-            error: profileFetchError?.message, 
-            customerId 
-          });
-          break;
-        }
-
-        const userId = profile.user_id;
-
-        // Update profiles: set subscription_plan to 'none'
-        const { error: profileError } = await supabaseAdmin
-          .from("profiles")
-          .update({ subscription_plan: "none" })
-          .eq("user_id", userId);
-
-        if (profileError) {
-          logStep("ERROR updating profile on cancellation", { error: profileError.message });
-        } else {
-          logStep("Profile subscription_plan set to none", { userId });
-        }
-
-        // Update user_roles: set role to 'free'
-        const { error: roleError } = await supabaseAdmin
-          .from("user_roles")
-          .update({ role: "free" })
-          .eq("user_id", userId)
-          .neq("role", "admin");
-
-        if (roleError) {
-          logStep("ERROR updating role on cancellation", { error: roleError.message });
-        } else {
-          logStep("User role set to free", { userId });
+        await syncBillingAccount(stripe, supabaseAdmin, customerId);
+        const { data: account, error: accountError } = await supabaseAdmin.from('billing_accounts')
+          .select('status').eq('customer_id', customerId).maybeSingle();
+        if (accountError) throw Error('billing_account_unavailable');
+        if (account && account.status !== 'active') {
+          const profileUpdate = await supabaseAdmin.from('profiles').update({ subscription_plan: 'none' }).eq('stripe_customer_id', customerId).select('user_id');
+          if (profileUpdate.error) throw Error('cancellation_failed');
+          for (const profile of profileUpdate.data ?? []) {
+            const roles = await supabaseAdmin.from('user_roles').update({ role: 'free' }).eq('user_id', profile.user_id).neq('role', 'admin');
+            if (roles.error) throw Error('cancellation_role_failed');
+          }
         }
 
         break;

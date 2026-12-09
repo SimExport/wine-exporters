@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { useTranslation } from 'react-i18next';
+import { monetizationEnabled } from '@/lib/monetization';
 import { formatDateLong } from '@/lib/format';
 
 export interface UserCredits {
@@ -9,6 +10,8 @@ export interface UserCredits {
   search_credits: number;
   export_credits: number;
   next_reset_date: string | null;
+  monthly?: Record<'campaign' | 'search' | 'export', number>;
+  purchased?: Partial<Record<'campaign' | 'search' | 'export', number>>;
 }
 
 export const useCredits = () => {
@@ -33,17 +36,12 @@ export const useCredits = () => {
       return;
     }
     setLoading(true);
-    // Lazy monthly reset for export credits — ignore errors silently.
-    try {
-      await supabase.rpc('ensure_export_credits_reset');
-    } catch (e) {
-      // no-op
-    }
-    const { data, error } = await supabase
-      .from('user_credits')
-      .select('campaign_credits, search_credits, export_credits, next_reset_date')
-      .eq('user_id', user.id)
-      .maybeSingle();
+    if (!monetizationEnabled) await supabase.rpc('ensure_export_credits_reset');
+    const { data, error } = monetizationEnabled
+      ? await (supabase.rpc as any)('credit_wallet')
+      : await supabase.from('user_credits')
+        .select('campaign_credits, search_credits, export_credits, next_reset_date')
+        .eq('user_id', user.id).maybeSingle();
 
     if (error) {
       console.error('Error fetching user_credits:', error);

@@ -1,0 +1,36 @@
+// Presentation catalogue only. Checkout revalidates the server-owned price and eligibility.
+export { PACKS } from '../../supabase/functions/_shared/monetization';
+export type { CreditKind, PackId } from '../../supabase/functions/_shared/monetization';
+export const monetizationEnabled = import.meta.env.VITE_MONETIZATION_ENABLED === 'true';
+export const billingCopy = {
+ fr: {
+  add: { campaign: 'Ajouter une campagne', search: 'Ajouter une recherche', export: 'Ajouter des crédits importateurs' },
+  one: { campaign: 'campagne', search: 'recherche', export: 'importateur' }, tax: 'HT',
+  title: 'Crédits supplémentaires', units: { campaign: 'campagnes', search: 'recherches', export: 'importateurs' },
+  terms: 'Paiement unique HT. Valables 12 mois avec un abonnement actif. Vos crédits mensuels sont utilisés en premier. Sans recharge automatique.',
+  included: 'Inclus ce mois-ci', purchased: 'Achetés', renewal: 'Prochain renouvellement des crédits',
+  monthly: 'Mensuel', annual: 'Annuel', annualTerms: 'Facturé en une fois, renouvelé chaque année. Les crédits inclus restent mensuels.',
+  standard: '1 990 € HT/an · soit 165,83 €/mois · économie de 398 €',
+  founding: '990 € HT/an · soit 82,50 €/mois · économie de 198 €',
+  chooseAnnual: 'Choisir l’annuel', changeAnnual: 'Voir le passage à l’annuel',
+  changeTerms: 'Stripe affiche le montant, le prorata et la prochaine échéance avant votre confirmation. Votre contrat actuel reste en place jusque-là.',
+  error: 'Le paiement est indisponible. Réessayez plus tard.', processing: 'Paiement en cours de vérification. Les crédits apparaîtront après confirmation.',
+  confirmed: 'Achat confirmé. Votre solde a été actualisé.', consumed: 'Utilisation', refunded: 'Remboursé',
+  history: 'Achats et validité', expiry: 'Expiration', phaseTwo: 'Bientôt disponible',
+ },
+ en: {
+  add: { campaign: 'Add a campaign', search: 'Add a search', export: 'Add importer credits' },
+  one: { campaign: 'campaign', search: 'search', export: 'importer' }, tax: 'excl. tax',
+  title: 'Additional credits', units: { campaign: 'campaigns', search: 'searches', export: 'importers' },
+  terms: 'One-time payment, excluding tax. Valid for 12 months with an active subscription. Monthly credits are used first. No automatic top-ups.',
+  included: 'Included this month', purchased: 'Purchased', renewal: 'Next credit renewal',
+  monthly: 'Monthly', annual: 'Annual', annualTerms: 'Billed upfront, renews yearly. Included credits still renew monthly.',
+  standard: '€1,990/year excl. tax · equivalent to €165.83/month · save €398',
+  founding: '€990/year excl. tax · equivalent to €82.50/month · save €198',
+  chooseAnnual: 'Choose annual billing', changeAnnual: 'Preview annual billing',
+  changeTerms: 'Stripe shows the amount, proration and next renewal date before you confirm. Your current contract stays in place until then.',
+  error: 'Payment is unavailable. Please try again later.', processing: 'Payment is being verified. Credits will appear after confirmation.',
+  confirmed: 'Purchase confirmed. Your balance has been updated.', consumed: 'Usage', refunded: 'Refunded',
+  history: 'Purchases and validity', expiry: 'Expires', phaseTwo: 'Coming soon',
+ },
+};

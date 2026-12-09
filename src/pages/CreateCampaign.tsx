@@ -1,3 +1,4 @@
+import { CreditPacks } from '@/components/billing/CreditPacks';
 import { CountryFlag } from '@/components/CountryFlag';
 import { BrandLoading } from '@/components/BrandLoading';
 import React, { useState, useEffect } from 'react';
@@ -528,6 +529,7 @@ const CreateCampaign = () => {
               <ArrowLeft className="h-4 w-4 mr-2" />
               {t('createCampaign.back')}
             </Button>
+            <CreditPacks kind="campaign" />
             <h1 className="min-w-0 we-page-title">{t('createCampaign.title')}</h1>
           </div>
           

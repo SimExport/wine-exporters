@@ -1,3 +1,4 @@
+import { CreditPacks } from '@/components/billing/CreditPacks';
 import { BrandLoading } from '@/components/BrandLoading';
 import { fetchMySendSlots, displayCampaignStatus, formatParisSlotLong, type SlotMap } from '@/lib/producer-campaign-status';
 import { useState, useEffect } from 'react';
@@ -156,6 +157,7 @@ const Campaigns = () => {
             </Button>
           </div>
   
+      <CreditPacks kind="campaign" />
           <CampaignReportsSection />
   
           {campaigns.length === 0 ? <Card>

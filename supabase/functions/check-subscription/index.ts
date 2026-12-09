@@ -2,6 +2,9 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 
+import { WINEEXPORTERS_PRICES } from '../stripe-webhook/first-payment.ts';
+import { syncBillingAccount } from '../stripe-webhook/billing-sync.ts';
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -18,7 +21,7 @@ function resolveSubscriptionEnd(subscription: Stripe.Subscription): string | nul
     typeof value === "number" && Number.isFinite(value) && value > 0 &&
     Number.isFinite(new Date(value * 1000).getTime());
   const itemEnds = (subscription.items?.data ?? [])
-    .map(item => item.current_period_end)
+    .map((item: Stripe.SubscriptionItem) => item.current_period_end)
     .filter(validTimestamp);
   const legacyEnd = (subscription as Stripe.Subscription & { current_period_end?: number }).current_period_end;
   const end = itemEnds.length > 0 ? Math.min(...itemEnds) : legacyEnd;
@@ -55,28 +58,23 @@ serve(async (req) => {
     logStep("User authenticated", { userId: user.id, email: user.email });
 
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
-    const customers = await stripe.customers.list({ email: user.email, limit: 1 });
-    
-    if (customers.data.length === 0) {
-      logStep("No Stripe customer found");
-      return new Response(JSON.stringify({ 
-        subscribed: false,
-        subscription_plan: null,
-        subscription_end: null 
-      }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-        status: 200,
-      });
-    }
-
-    const customerId = customers.data[0].id;
-    logStep("Found Stripe customer", { customerId });
+    const stored = await supabaseClient.from('profiles').select('stripe_customer_id').eq('user_id',user.id).maybeSingle();
+    if (stored.error) throw Error('profile_unavailable');
+    const candidates = stored.data?.stripe_customer_id ? { data: [{ id: stored.data.stripe_customer_id }], has_more: false }
+      : await stripe.customers.list({ email: user.email, limit: 100 });
+    if (candidates.has_more || candidates.data.length > 1) throw Error('customer_review_required');
+    if (!candidates.data.length) return new Response(JSON.stringify({ subscribed: false, subscription_plan: null, subscription_end: null }), { headers: {...corsHeaders,'Content-Type':'application/json'} });
+    const customerId = candidates.data[0].id;
+    const customer = await stripe.customers.retrieve(customerId);
+    if (customer.deleted || customer.email?.trim().toLowerCase() !== user.email.trim().toLowerCase()) throw Error('customer_identity_mismatch');
 
     const subscriptions = await stripe.subscriptions.list({
       customer: customerId,
       status: "active",
-      limit: 1,
+      limit: 100,
     });
+    subscriptions.data = subscriptions.data.filter((s: Stripe.Subscription) => s.items.data.length === 1 && WINEEXPORTERS_PRICES.has(s.items.data[0].price.id));
+    if (subscriptions.has_more || subscriptions.data.length > 1) throw Error('subscription_review_required');
 
     const hasActiveSub = subscriptions.data.length > 0;
     let subscriptionPlan: string | null = null;
@@ -86,61 +84,29 @@ serve(async (req) => {
       const subscription = subscriptions.data[0];
       subscriptionEnd = resolveSubscriptionEnd(subscription);
       if (subscriptionEnd === null) logStep("Subscription period unavailable", { subscriptionId: subscription.id });
-      subscriptionPlan = "monthly"; // Existing response contract
+      subscriptionPlan = subscription.items.data[0].price.recurring?.interval === 'year' ? 'annual' : 'monthly';
       logStep("Active subscription found", { 
         subscriptionId: subscription.id, 
         endDate: subscriptionEnd,
         plan: subscriptionPlan
       });
 
-      // Entitlements are managed by the credit system, not by subscription checks.
-      // Preserve an existing paid plan rather than rewriting it on every page load.
-      const { data: existingProfile, error: profileError } = await supabaseClient
-        .from('profiles')
-        .select('subscription_plan')
-        .eq('user_id', user.id)
-        .maybeSingle();
-      if (profileError) throw new Error(`Profile lookup failed: ${profileError.message}`);
-      const storedPlan = existingProfile?.subscription_plan;
-      const profilePatch = {
-        stripe_customer_id: customerId,
-        ...((storedPlan === 'paid' || storedPlan === 'monthly') ? {} : { subscription_plan: subscriptionPlan }),
-      };
-      const { error: updateError } = await supabaseClient
-        .from('profiles')
-        .update(profilePatch)
-        .eq('user_id', user.id);
-
-      if (updateError) {
-        logStep("Failed to update profile", { error: updateError.message });
-      } else {
-        logStep("Profile updated with subscription plan");
-      }
-
-      // S'assurer que le rôle est bien 'paid' (sauf admin)
-      const { data: existingRole } = await supabaseClient
-        .from('user_roles')
-        .select('role')
-        .eq('user_id', user.id)
-        .maybeSingle();
-
-      if (existingRole?.role !== 'admin' && existingRole?.role !== 'paid') {
-        await supabaseClient
-          .from('user_roles')
-          .upsert({ user_id: user.id, role: 'paid' }, { onConflict: 'user_id' });
-      }
-    } else {
-      logStep("No active subscription found");
-      
-      // Remettre subscription_plan à 'none' si aucun abonnement actif
-      await supabaseClient
-        .from('profiles')
-        .update({ subscription_plan: 'none' })
-        .eq('user_id', user.id);
     }
-
+    // This endpoint observes billing only. First-payment access/roles are granted
+    // exclusively by the existing signed webhook, never by a browser resync.
+    if (!stored.data?.stripe_customer_id && hasActiveSub) {
+      const mapped = await supabaseClient.from('profiles').update({ stripe_customer_id: customerId }).eq('user_id',user.id);
+      if (mapped.error) throw Error('customer_mapping_failed');
+    }
+    await syncBillingAccount(stripe, supabaseClient, customerId);
+    const { data: billing, error: billingError } = await supabaseClient.from('billing_accounts').select('status,period_end').eq('user_id',user.id).maybeSingle();
+    if (billingError) throw Error('billing_unavailable');
+    const paidActive = hasActiveSub && billing?.status === 'active' && Date.parse(billing.period_end)>Date.now();
+    const activePrice = subscriptions.data[0]?.items.data[0]?.price;
     return new Response(JSON.stringify({
-      subscribed: hasActiveSub,
+      billing_interval: activePrice?.recurring?.interval ?? null,
+      amount: activePrice?.unit_amount ?? null,
+      subscribed: paidActive,
       subscription_plan: subscriptionPlan,
       subscription_end: subscriptionEnd
     }), {

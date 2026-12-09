@@ -1,3 +1,4 @@
+import { monetizationEnabled } from '@/lib/monetization';
 import { LayoutDashboard, Mail, User, Database, Target, Settings, CreditCard, LogOut, Shield, Kanban, Zap, Rocket, Bell, BellRing, Megaphone, Users, CheckCheck, Trash2, HelpCircle, UserPlus, FileSearch, UsersRound, Sparkles, BookOpen, HeartPulse } from "lucide-react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from '@tanstack/react-query';
@@ -64,7 +65,7 @@ export function AppSidebar() {
     queryKey: ['sidebar-credit-balance', user?.id],
     enabled: !!user?.id && hasPaidAccess && !subscriptionLoading,
     queryFn: async () => {
-      const { data, error } = await supabase.from('user_credits').select('campaign_credits, search_credits, export_credits').eq('user_id', user!.id).maybeSingle();
+      const { data, error } = await (monetizationEnabled ? (supabase.rpc as any)('credit_wallet') : supabase.from('user_credits').select('campaign_credits, search_credits, export_credits').eq('user_id', user!.id).maybeSingle());
       if (error) throw error;
       return data;
     },

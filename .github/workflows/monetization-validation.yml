@@ -1,0 +1,42 @@
+name: Credit packs and annual billing validation
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/components/billing/**'
+      - 'src/lib/monetization.ts'
+      - 'src/hooks/useCredits.tsx'
+      - 'supabase/functions/monetization-checkout/**'
+      - 'supabase/functions/_shared/monetization.ts'
+      - 'supabase/functions/stripe-webhook/**'
+      - 'supabase/functions/check-subscription/**'
+      - 'supabase/functions/create-checkout/**'
+      - 'supabase/functions/process-sourcing-request/**'
+      - 'supabase/migrations/*credit_packs_annual_p1.sql'
+      - 'scripts/monetization*.test.ts'
+      - '.github/workflows/monetization-validation.yml'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run test:monetization
+      - run: npx tsc --noEmit -p tsconfig.app.json
+      - run: npm run build
+        env:
+          VITE_MONETIZATION_ENABLED: 'true'
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: '2.6.1'
+      - run: deno test --no-lock --node-modules-dir=none --allow-env supabase/functions/stripe-webhook/first-payment_test.ts supabase/functions/_shared/wine-mcp-isolated/validation.test.ts
+      - run: deno check --no-lock --node-modules-dir=none supabase/functions/monetization-checkout/index.ts supabase/functions/stripe-webhook/index.ts supabase/functions/create-checkout/index.ts supabase/functions/check-subscription/index.ts supabase/functions/process-sourcing-request/index.ts
