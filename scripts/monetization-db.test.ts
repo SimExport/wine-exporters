@@ -151,3 +151,87 @@ test('SQL MCP renewal uses the same monthly wallet without consuming or losing a
   assert.equal(balance.campaign_credits,1);assert.equal(balance.search_credits,1);assert.equal(balance.export_credits,500);
  }finally{await db.close();}
 });
+
+const B1='00000000-0000-4000-8000-000000000011';
+const B2='00000000-0000-4000-8000-000000000012';
+const B3='00000000-0000-4000-8000-000000000013';
+async function phaseTwoFixture() {
+ const db=await fixture();
+ try {
+  await db.exec(`CREATE TABLE public.buyer_contacts(id uuid PRIMARY KEY);
+  INSERT INTO public.buyer_contacts VALUES('${B1}'),('${B2}'),('${B3}');
+  CREATE TABLE wine_mcp_private.contact_unlocks(user_id uuid,buyer_contact_id uuid,cycle_end date,unlocked_at timestamptz);
+  INSERT INTO wine_mcp_private.contact_unlocks VALUES('${U}','${B1}',current_date-30,now()-interval '2 months');`);
+  await db.exec(await readFile(new URL('../supabase/migrations/20261209180000_credit_packs_annual_p2_foundation.sql',import.meta.url),'utf8'));
+  return db;
+ } catch (e) { await db.close(); throw e; }
+}
+test('P2 annual: gated by default, paid annual pool is granted once; extraction still renews monthly',async()=>{
+ const db=await phaseTwoFixture();try{
+  assert.equal((await scalar(db,'SELECT public.credit_wallet()')).campaign_credits,1);
+  await db.exec('UPDATE billing_private.phase2_settings SET annual_flexible=true');
+  let wallet=await scalar(db,'SELECT public.credit_wallet()');
+  assert.equal(wallet.annual.campaign,12);assert.equal(wallet.annual.search,12);
+  assert.equal(wallet.monthly.campaign,0);assert.equal(wallet.export_credits,500);
+  assert.equal(await scalar(db,`SELECT billing_private.debit('${U}','campaign',3,'annual-1')`),9);
+  await db.exec(`UPDATE public.user_credits SET export_credits=0,next_reset_date=current_date-1 WHERE user_id='${U}';
+  SELECT wine_mcp_private.discovery('${U}','get_account_credits','{}');`);
+  wallet=await scalar(db,'SELECT public.credit_wallet()');
+  assert.equal(wallet.annual.campaign,9);assert.equal(wallet.export_credits,500);
+  await db.exec(`SELECT public.sync_billing_account('${U}','cus_u','sub_u','year',199000,'active',now()+interval '1 year 1 day');`);
+  assert.equal((await scalar(db,'SELECT public.credit_wallet()')).annual.campaign,9);
+ }finally{await db.close();}
+});
+test('P2 annual: annual included before purchases; search failure restores exactly once',async()=>{
+ const db=await phaseTwoFixture();try{
+  await db.exec('UPDATE billing_private.phase2_settings SET annual_flexible=true');
+  const id=await purchase(db,'search',3);
+  const token=await scalar(db,`SELECT public.claim_sourcing_credit('${R}')`);
+  assert.equal((await scalar(db,'SELECT public.credit_wallet()')).annual.search,11);
+  await db.exec(`SELECT public.finish_sourcing_credit('${R}','${token}',false)`);
+  assert.equal((await scalar(db,'SELECT public.credit_wallet()')).annual.search,12);
+  await assert.rejects(db.exec(`SELECT public.finish_sourcing_credit('${R}','${token}',false)`),/claim mismatch/);
+  assert.equal(await scalar(db,`SELECT billing_private.debit('${U}','search',13,'use-annual')`),2);
+  assert.equal(await scalar(db,`SELECT remaining FROM public.credit_purchases WHERE id='${id}'`),2);
+  assert.equal((await scalar(db,'SELECT public.credit_wallet()')).annual.search,0);
+ }finally{await db.close();}
+});
+test('P2 annual: past-due suspends balance; next paid year grants twelve once',async()=>{
+ const db=await phaseTwoFixture();try{
+  await db.exec('UPDATE billing_private.phase2_settings SET annual_flexible=true; SELECT public.credit_wallet()');
+  await db.exec(`SELECT billing_private.debit('${U}','campaign',4,'spent'); UPDATE public.billing_accounts SET status='past_due' WHERE user_id='${U}'`);
+  assert.equal((await scalar(db,'SELECT public.credit_wallet()')).campaign_credits,0);
+  await db.exec(`UPDATE public.billing_accounts SET status='active' WHERE user_id='${U}'`);
+  assert.equal((await scalar(db,'SELECT public.credit_wallet()')).campaign_credits,8);
+  await db.exec(`UPDATE billing_private.annual_allowances SET period_end=now()-interval '1 second' WHERE user_id='${U}'`);
+  assert.equal((await scalar(db,'SELECT public.credit_wallet()')).campaign_credits,12);
+  assert.equal((await scalar(db,'SELECT public.credit_wallet()')).campaign_credits,12);
+ }finally{await db.close();}
+});
+test('P2 importer registry: historical MCP grants survive renewal, paid grant is idempotent across channels',async()=>{
+ const db=await phaseTwoFixture();try{
+  await assert.rejects(db.exec(`SELECT billing_private.charge_importer_unlocks('${U}',ARRAY['${B1}'::uuid],'export')`),/phase_two_disabled/);
+  await db.exec('UPDATE billing_private.phase2_settings SET persistent_importer_unlocks=true');
+  const id=await purchase(db,'export',100);
+  await db.exec(`UPDATE public.user_credits SET export_credits=1 WHERE user_id='${U}'`);
+  const result=await scalar(db,`SELECT billing_private.charge_importer_unlocks('${U}',ARRAY['${B1}'::uuid,'${B2}'::uuid,'${B2}'::uuid,'${B3}'::uuid],'export')`);
+  assert.equal(result.credits_used,2);assert.equal(result.credits_remaining,99);
+  assert.equal(await scalar(db,`SELECT remaining FROM public.credit_purchases WHERE id='${id}'`),99);
+  const replay=await scalar(db,`SELECT billing_private.charge_importer_unlocks('${U}',ARRAY['${B1}'::uuid,'${B2}'::uuid],'mcp')`);
+  assert.equal(replay.credits_used,0);assert.equal(replay.credits_remaining,99);
+  await db.exec(`UPDATE public.user_credits SET next_reset_date=current_date-1 WHERE user_id='${U}'`);
+  assert.equal((await scalar(db,`SELECT billing_private.charge_importer_unlocks('${U}',ARRAY['${B3}'::uuid],'mcp')`)).credits_used,0);
+  await db.exec('SET ROLE authenticated');
+  await assert.rejects(db.exec(`SELECT billing_private.grant_importer_unlocks('${U}',ARRAY['${B2}'::uuid],'included')`),/permission denied/);
+ }finally{await db.close();}
+});
+test('P2 importer registry: insufficient credit never grants; cross-account access remains isolated',async()=>{
+ const db=await phaseTwoFixture();try{
+  await db.exec(`UPDATE billing_private.phase2_settings SET persistent_importer_unlocks=true;
+  UPDATE public.user_credits SET export_credits=0 WHERE user_id='${U}'`);
+  await assert.rejects(db.exec(`SELECT billing_private.charge_importer_unlocks('${U}',ARRAY['${B2}'::uuid],'export')`),/insufficient credits/);
+  assert.equal(await scalar(db,`SELECT count(*) FROM billing_private.importer_unlocks WHERE user_id='${U}' AND buyer_contact_id='${B2}'`),0);
+  await db.exec(`SELECT public.sync_billing_account('${V}','cus_v','sub_v','month',19900,'active',now()+interval '1 month');`);
+  assert.equal((await scalar(db,`SELECT billing_private.charge_importer_unlocks('${V}',ARRAY['${B1}'::uuid],'mcp')`)).credits_used,1);
+ }finally{await db.close();}
+});
