@@ -11,6 +11,7 @@ export interface UserCredits {
   export_credits: number;
   next_reset_date: string | null;
   monthly?: Record<'campaign' | 'search' | 'export', number>;
+  annual?: { campaign: number; search: number; period_end: string | null } | null;
   purchased?: Partial<Record<'campaign' | 'search' | 'export', number>>;
 }
 
@@ -121,9 +122,10 @@ export const useCredits = () => {
   const resetDateLabel = formatResetDate(credits?.next_reset_date ?? null);
 
   const noCreditsMessage = (kind: 'campaign' | 'search' | 'export') => {
-    if (kind === 'campaign') return t('credits.noCreditsCampaign', { date: resetDateLabel });
-    if (kind === 'export') return t('credits.noCreditsExport', { date: resetDateLabel });
-    return t('credits.noCreditsSearch', { date: resetDateLabel });
+    const date = kind !== 'export' && credits?.annual?.period_end ? formatResetDate(credits.annual.period_end) : resetDateLabel;
+    if (kind === 'campaign') return t('credits.noCreditsCampaign', { date });
+    if (kind === 'export') return t('credits.noCreditsExport', { date });
+    return t('credits.noCreditsSearch', { date });
   };
 
   return {
