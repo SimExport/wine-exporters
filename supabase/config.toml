@@ -105,3 +105,6 @@ verify_jwt = false
 
 [functions.opportunity-email-draft]
 verify_jwt = false
+
+[functions.monetization-checkout]
+verify_jwt = false

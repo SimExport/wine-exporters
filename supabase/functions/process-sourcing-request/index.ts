@@ -131,41 +131,19 @@ Deno.serve(async (req) => {
 
   const userId: string = reqRow.user_id;
 
-  // Check credit
-  const { data: credits } = await supabase
-    .from("user_credits")
-    .select("search_credits")
-    .eq("user_id", userId)
-    .maybeSingle();
-  const hasCredit = credits && (credits.search_credits ?? 0) >= 1;
-  if (!hasCredit && !force) {
-    await supabase.from("sourcing_requests").update({
-      error_message: "Crédit de recherche insuffisant",
-    }).eq("id", sourcing_request_id);
-    return json({ error: "no_credits" }, 402);
+  // The reservation owns both the request and its debit. Parallel app/MCP calls cannot spend twice.
+  let creditClaim: string | null = null;
+  if (!force && !dry_run) {
+    const { data: claim, error } = await supabase.rpc('claim_sourcing_credit', { _id: sourcing_request_id });
+    if (error || !claim) return json({ error: error?.message?.includes('no_credits') ? 'no_credits' : 'already_processing' }, error?.message?.includes('no_credits') ? 402 : 409);
+    creditClaim = claim;
+  } else if (!dry_run) {
+    await supabase.from('sourcing_requests').update({ status: 'in_progress', processing_started_at: new Date().toISOString(), error_message: null }).eq('id', sourcing_request_id);
   }
-
-  // Decrement credit (only if available) + mark in_progress
-  const previousCredits = credits?.search_credits ?? 0;
-  if (hasCredit && !force && !dry_run) {
-    const {data: consumed,error: creditErr}=await supabase.from("user_credits")
-      .update({search_credits:previousCredits-1,updated_at:new Date().toISOString()})
-      .eq("user_id",userId).eq("search_credits",previousCredits)
-      .select("search_credits").maybeSingle();
-    if(creditErr||!consumed) return json({error:"Credit changed during processing; retry"},409);
-  }
-
-  if (!dry_run) await supabase.from("sourcing_requests").update({
-    status: "in_progress",
-    processing_started_at: new Date().toISOString(),
-    error_message: null,
-  }).eq("id", sourcing_request_id);
-
   const refundCredit = async () => {
-    if (!hasCredit || force || dry_run) return;
-    await supabase.from("user_credits")
-      .update({ search_credits: previousCredits, updated_at: new Date().toISOString() })
-      .eq("user_id", userId).eq("search_credits",previousCredits-1);
+    if (!creditClaim) return;
+    const { error } = await supabase.rpc('finish_sourcing_credit', { _id: sourcing_request_id, _token: creditClaim, _success: false });
+    if (error) throw Error('credit_reconciliation_required');
   };
 
   try {
@@ -413,14 +391,19 @@ Deno.serve(async (req) => {
     const summary = String(parsed.summary_markdown ?? "");
     if(dry_run)return json({ok:true,dry_run:true,shortlist:resultJson.shortlist,summary});
     const now = new Date().toISOString();
-    const {error: saveErr}=await supabase.from("sourcing_requests").update({
+    const resultPatch = {
       status: "validated",
       result_json: resultJson,
       result_summary: summary,
       processing_completed_at: now,
       validated_at: now,
-    }).eq("id", sourcing_request_id);
-    if(saveErr)throw saveErr;
+    };
+    const {error: saveErr} = creditClaim
+      ? await supabase.rpc('complete_sourcing_credit', { _id: sourcing_request_id, _token: creditClaim, _result: resultJson, _summary: summary })
+      : await supabase.from('sourcing_requests').update(resultPatch).eq('id', sourcing_request_id);
+    // An uncertain commit requires reconciliation, never an automatic refund or retry.
+    if(saveErr) return json({ error: 'result_reconciliation_required' }, 503);
+    creditClaim = null;
 
     // Trigger branded notification email (best-effort, never block the flow)
     try {
