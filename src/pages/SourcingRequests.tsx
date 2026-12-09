@@ -1,3 +1,4 @@
+import { CreditPacks } from '@/components/billing/CreditPacks';
 import { BrandLoading } from '@/components/BrandLoading';
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
@@ -322,12 +323,13 @@ export default function SourcingRequests() {
               )}
               <div className="flex items-center justify-between text-sm">
                 <span className="text-muted-foreground">{t('sourcing.dialog.creditRemaining')}</span>
-                <Badge variant={searchCredits > 0 ? 'default' : 'secondary'}>{searchCredits} / 1</Badge>
+                <Badge variant={searchCredits > 0 ? 'default' : 'secondary'}>{searchCredits}</Badge>
               </div>
               {searchCredits <= 0 && <p className="text-sm text-destructive">{noCreditsMessage('search')}</p>}
               {searchCredits > 0 && !market && (
                 <p className="text-sm text-muted-foreground text-center">{t('sourcing.dialog.selectMarketHint')}</p>
               )}
+              {searchCredits <= 0 && <CreditPacks kind="search" />}
               <Button className="w-full" disabled={!market || searchCredits <= 0 || submitting || (needsStates && states.length === 0)} onClick={handleSubmit}>
                 {submitting ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Target className="h-4 w-4 mr-2" />}
                 {t('sourcing.dialog.submit')}
@@ -337,13 +339,14 @@ export default function SourcingRequests() {
         </Dialog>
       </div>
 
+      <CreditPacks kind="search" />
       <Card className="we-credit-panel mb-6">
         <CardContent className="py-4 flex items-center justify-between">
           <div>
             <p className="text-sm font-medium">{t('sourcing.monthlyCredit')}</p>
             <p className="text-xs text-muted-foreground">{t('sourcing.resetOn', { date: resetDateLabel })}</p>
           </div>
-          <span className="we-credit-number">{searchCredits} / 1</span>
+          <span className="we-credit-number">{searchCredits}</span>
         </CardContent>
       </Card>
 

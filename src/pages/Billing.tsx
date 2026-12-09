@@ -1,3 +1,7 @@
+import { AnnualBilling } from '@/components/billing/AnnualBilling';
+import { WalletSummary } from '@/components/billing/WalletSummary';
+import { useBillingCopy } from '@/components/billing/CreditPacks';
+import { monetizationEnabled } from '@/lib/monetization';
 import { BrandLoading } from '@/components/BrandLoading';
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -14,7 +18,8 @@ import { useSubscription } from '@/hooks/useSubscription';
 import { toast } from 'sonner';
 
 const Billing = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const billingText = useBillingCopy();
   const { user } = useAuth();
   const { hasPaidAccess, campaignsRemaining, sourcingRequestsRemaining, loading: subscriptionLoading } = useSubscription();
   const [searchParams] = useSearchParams();
@@ -22,12 +27,15 @@ const Billing = () => {
   const [portalLoading, setPortalLoading] = useState(false);
   const [subscriptionData, setSubscriptionData] = useState<{
     subscribed: boolean;
+    billing_interval?: string;
+    amount?: number;
     subscription_plan: string | null;
     subscription_end: string | null;
   } | null>(null);
 
   // Check for success/cancel params
   useEffect(() => {
+    if (searchParams.get('credits') === 'true' || searchParams.get('subscription_pending') === 'true') { toast.info(billingText.processing); checkSubscription(); }
     if (searchParams.get('success') === 'true') {
       toast.success(t('billing.successToast'));
       checkSubscription();
@@ -165,6 +173,8 @@ const Billing = () => {
 
       <Separator />
 
+      <WalletSummary history />
+      {subscriptionData?.billing_interval !== 'year' && <AnnualBilling subscribed={Boolean(isSubscribed)} />}
       {/* Plan Selection for non-subscribers */}
       {!isSubscribed && (
         <Card className="border-border bg-card">
@@ -180,7 +190,7 @@ const Billing = () => {
           <CardContent className="space-y-4">
             <div>
               <p className="we-stat-number text-foreground">
-                {t('billing.premium.price')} <span className="text-base font-normal text-muted-foreground">{t('billing.premium.priceUnit')}</span>
+                {subscriptionData?.amount ? `${subscriptionData.amount / 100} € ${billingText.tax}` : t('billing.premium.price')} <span className="text-base font-normal text-muted-foreground">{subscriptionData?.billing_interval === 'year' ? billingText.annual : t('billing.premium.priceUnit')}</span>
               </p>
             </div>
             <ul className="space-y-2 text-sm text-muted-foreground">
@@ -226,13 +236,13 @@ const Billing = () => {
               <div>
                 <p className="text-2xl font-bold text-foreground">{t('billing.subscription.planName')}</p>
                 <p className="we-stat-number mt-1 text-primary">
-                  {t('billing.premium.price')} <span className="text-base font-normal text-muted-foreground">{t('billing.premium.priceUnit')}</span>
+                  {subscriptionData?.amount ? `${subscriptionData.amount / 100} € ${billingText.tax}` : t('billing.premium.price')} <span className="text-base font-normal text-muted-foreground">{subscriptionData?.billing_interval === 'year' ? billingText.annual : t('billing.premium.priceUnit')}</span>
                 </p>
               </div>
               
               <div className="flex items-center text-sm text-muted-foreground">
                 <RefreshCw className="h-4 w-4 mr-2" />
-                <span>{t('billing.subscription.renewal')}</span>
+                <span>{subscriptionData?.subscription_end ? new Date(subscriptionData.subscription_end).toLocaleDateString(i18n.language) : t('billing.subscription.renewal')}</span>
               </div>
 
               <div className="space-y-2">
@@ -261,8 +271,8 @@ const Billing = () => {
             </CardContent>
           </Card>
 
-          {/* Carte Utilisation du forfait */}
-          <Card>
+          {/* The wallet replaces legacy profile counters when monetization is enabled. */}
+          {!monetizationEnabled && <Card>
             <CardHeader>
               <CardTitle className="text-lg">{t('billing.usage.title')}</CardTitle>
               <CardDescription>{t('billing.usage.subtitle')}</CardDescription>
@@ -304,7 +314,7 @@ const Billing = () => {
                 </p>
               </div>
             </CardContent>
-          </Card>
+          </Card>}
         </div>
       )}
     </div>

@@ -1,3 +1,4 @@
+import { CreditPacks } from '@/components/billing/CreditPacks';
 import { CountryFlag } from '@/components/CountryFlag';
 import { getCountryFlag } from '@/lib/country-flag';
 import { BrandLoading } from '@/components/BrandLoading';
@@ -518,8 +519,9 @@ const Importers = () => {
                 </div>
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">{t('importers.sourcing.creditRemaining')}</span>
+      <CreditPacks kind="search" />
                   <Badge variant={searchCredits > 0 ? 'default' : 'secondary'}>
-                    {searchCredits} / 1
+                    {searchCredits}
                   </Badge>
                 </div>
                 {searchCredits <= 0 && (
