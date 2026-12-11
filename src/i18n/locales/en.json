@@ -955,7 +955,19 @@
       "draftError": "The draft could not be prepared. Please try again later.",
       "actionError": "Something went wrong. Please try again.",
       "completeProfile": "Complete your markets and wines to get more relevant suggestions.",
-      "completeLink": "Complete my profile"
+      "completeLink": "Complete my profile",
+      "history": {
+        "title": "History",
+        "toggle": "View previous recommendations",
+        "loading": "Loading history…",
+        "empty": "No previous recommendations yet.",
+        "error": "The history could not be loaded.",
+        "retry": "Try again",
+        "week": "Week of {{date}}",
+        "contactedCount": "{{count}} contacted",
+        "pendingCount": "{{count}} to review",
+        "more": "View older weeks"
+      }
     }
   },
   "billingSummary": {

@@ -955,7 +955,20 @@
       "draftError": "Le brouillon n'a pas pu être préparé. Réessayez plus tard.",
       "actionError": "Une erreur est survenue. Réessayez.",
       "completeProfile": "Complétez vos marchés et vos vins pour recevoir des suggestions plus justes.",
-      "completeLink": "Compléter mon profil"
+      "completeLink": "Compléter mon profil",
+      "history": {
+        "title": "Historique",
+        "toggle": "Voir les recommandations précédentes",
+        "loading": "Chargement de l'historique…",
+        "empty": "Aucune recommandation précédente pour le moment.",
+        "error": "L'historique n'a pas pu être chargé.",
+        "retry": "Réessayer",
+        "week": "Semaine du {{date}}",
+        "contactedCount_one": "{{count}} contacté",
+        "contactedCount_other": "{{count}} contactés",
+        "pendingCount": "{{count}} à traiter",
+        "more": "Voir les semaines plus anciennes"
+      }
     }
   },
   "billingSummary": {
