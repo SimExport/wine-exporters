@@ -2615,7 +2615,11 @@
       "customerRole": "WineExporters user",
       "readReviews": "Read customer stories",
       "otherReviews": "More producer testimonials",
-      "historicalTitle": "More examples of markets opened"
+      "historicalTitle": "More examples of markets opened",
+      "edmondMonnot": {
+        "market": "Sweden",
+        "result": "Opened the Swedish market in <strong>63 days</strong> through WineExporters."
+      }
     },
     "pricing": {
       "title": "Your export sales office.",

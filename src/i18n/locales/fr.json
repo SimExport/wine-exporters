@@ -2615,7 +2615,11 @@
       "customerRole": "Utilisateur WineExporters",
       "readReviews": "Découvrir les témoignages",
       "otherReviews": "D'autres producteurs témoignent",
-      "historicalTitle": "D'autres exemples de marchés ouverts"
+      "historicalTitle": "D'autres exemples de marchés ouverts",
+      "edmondMonnot": {
+        "market": "Suède",
+        "result": "Marché ouvert en <strong>63 jours</strong> grâce à WineExporters."
+      }
     },
     "pricing": {
       "title": "Votre bureau commercial export.",

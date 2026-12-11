@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { SEO } from "@/components/SEO";
 import { Button } from "@/components/ui/button";
@@ -339,6 +339,7 @@ const testimonials = [
   { name: "Champagne Cordeuil Père & Fille", result: "Ouverture du marché estonien." },
   { name: "Domaine Sibille", result: "Ouverture du marché italien." },
   { name: "Domaine Saint-Cels", result: "Première commande aux Pays-Bas." },
+  { name: "Domaine Edmond Monnot", flag: "🇸🇪", translationKey: "landing.testimonials.edmondMonnot" },
 ];
 
 const TestimonialsGrid = () => {
@@ -349,7 +350,12 @@ const TestimonialsGrid = () => {
             <Card className="h-full bg-background border border-border">
               <CardContent className="p-5 flex flex-col gap-1.5">
                 <h3 className="text-sm font-bold">{t.name}</h3>
-                <p className="text-primary font-medium text-sm leading-relaxed">{t.result}</p>
+                {"translationKey" in t ? (
+                  <>
+                    <p className="flex items-center gap-1.5 text-sm text-muted-foreground"><CountryFlag emoji={t.flag} />{<Trans i18nKey={`${t.translationKey}.market`} />}</p>
+                    <p className="text-primary font-medium text-sm leading-relaxed"><Trans i18nKey={`${t.translationKey}.result`} components={{ strong: <strong /> }} /></p>
+                  </>
+                ) : <p className="text-primary font-medium text-sm leading-relaxed">{t.result}</p>}
               </CardContent>
             </Card>
           </FadeIn>
