@@ -1,10 +1,12 @@
-# Gmail — phase 1 : préparation (10 décembre 2026)
+# Gmail — phase 1 : préparation (mise à jour le 12 décembre 2026)
 
 ## État effectif
 Branche : `feat/gmail-send-phase1`, issue de main `304b43292bf31ede3a94a520a7ae94baae721a8a`.
 Ce dossier prépare l'intégration ; aucun connecteur exécutable ni migration n'est livré à ce stade.
-Aucun déploiement, secret installé, changement Auth, écriture métier ou envoi.
-Google Cloud Console est ouverte mais demande une réauthentification de Simon avant l'accès aux projets. Projet Cloud, activation API, consentement et client OAuth : NON VÉRIFIÉS / NON CONFIGURÉS.
+Aucun déploiement Supabase, secret installé sur le backend, changement Auth du site, écriture métier ou envoi.
+Google Cloud : projet WineExporters créé (`wineexporters`, numéro `1073603990563`, organisation exportvins.fr), Gmail API activée. Application externe, statut Testing, seul testeur simon@exportvins.fr. Scopes enregistrés : gmail.send, openid, userinfo.email.
+Client Web « WineExporters Gmail — test local » créé et activé, avec une seule redirection locale, sans origine JavaScript. Le JSON téléchargé a été contrôlé hors ligne et son accès local restreint au propriétaire (0600).
+**Blocage credentials : le secret initial a été affiché par la sortie automatique du navigateur lors d'une reprise après expiration de l'outil. Il doit être désactivé et remplacé avant tout usage. Aucun token de boîte n'a été obtenu, aucun secret n'est commité.**
 
 ## Vérifications réalisées
 - Conversation de cadrage relue.
@@ -17,7 +19,7 @@ Google Cloud Console est ouverte mais demande une réauthentification de Simon a
 - Rappels : leads.remind_at/remind_note, notification existante send-daily-reminders. Ne pas appeler ce job pendant les essais.
 - Le broker wineexporters-oauth-broker appartient au MCP ; conserver son fonctionnement séparé.
 
-## Configuration Google à réaliser après authentification
+## Configuration Google réalisée et limites
 1. Identifier un projet WineExporters existant, vérifier propriétaires et usages avant modification. Sinon créer un projet dédié WineExporters, sans activer de facturation.
 2. Activer Gmail API.
 3. Application externe, statut Testing, nom WineExporters. Support/contact technique : adresse de Simon vérifiée dans la console. Ajouter uniquement Simon comme utilisateur test au démarrage.
@@ -27,7 +29,7 @@ Google Cloud Console est ouverte mais demande une réauthentification de Simon a
 
 ## Redirections préparées
 Décision d'architecture : callback de connexion messagerie dédié ; ne pas utiliser `/auth/v1/callback` de Supabase Auth pour ce flux.
-- Recette locale candidate : `http://127.0.0.1:54321/functions/v1/gmail-oauth-callback`. À enregistrer seulement après démarrage et vérification de ce serveur local.
+- Recette locale candidate : `http://127.0.0.1:54321/functions/v1/gmail-oauth-callback`. Enregistrée dans le client Google ; le callback applicatif n'est pas encore implémenté ni démarré. Aucun flux OAuth réel ne doit être lancé à ce stade.
 - Recette hébergée : `https://<REF_SUPABASE_RECETTE>.supabase.co/functions/v1/gmail-oauth-callback`. Remplacer après création/identification d'un environnement isolé. Ne jamais enregistrer le placeholder.
 - Adresse future de production déduite du projet inspecté : `https://dmgafmigqfycyaopdviw.supabase.co/functions/v1/gmail-oauth-callback`. Documentée seulement, NE PAS enregistrer dans le client de test ni déployer ici.
 - Retour frontend fixe vers `/settings` sur l'origine de recette explicitement autorisée. Ni token ni code OAuth dans le retour frontend. Aucun redirect arbitraire fourni par le navigateur.
@@ -44,7 +46,10 @@ Décision d'architecture : callback de connexion messagerie dédié ; ne pas uti
 - Réutiliser les champs subject/body existants sans nouvel appel IA. Garder Brevo et Resend existants. UI Gmail dans Settings et compositeur partagé FR/EN, fonctionnalité désactivée par défaut.
 
 ## Recette à exécuter (pas encore exécutée)
-Aucune suite applicative n'est exécutée pour ce changement documentaire.
+Contrôles exécutés le 12 décembre :
+- `node --test scripts/gmail-phase1/preflight.test.mjs` : 5 tests réussis, avec refus des scopes de lecture, des redirections de production, des endpoints étrangers et des configurations autorisant l'envoi.
+- `node scripts/gmail-phase1/preflight.mjs <fichier-client-local>` : format Web, projet/client, endpoints et unique callback local conformes. Secret chargé en mémoire pour contrôle de présence uniquement, sans affichage ni échange OAuth.
+Ces vérifications hors ligne ne testent ni consentement réel, ni stockage chiffré, ni envoi Gmail, ni intégration CRM. `send_enabled: false` décrit la préparation, ce n'est pas encore un garde serveur déployé. Les tests fonctionnels ci-dessous restent à réaliser.
 1. Local/recette : faux comptes et contacts de test, aucune copie des données importateurs réelles. Connexion impossible à la production depuis la configuration de recette.
 2. Tests OAuth : state invalide, expiré et rejoué ; nonce/audience invalides ; refus consentement ; scope absent ; token expiré/révoqué ; autre utilisateur interdit.
 3. Tests accès : lead/document d'un autre compte, recommandation non publiée, droits expirés, URL pièce jointe hostile et dépassement taille.
@@ -53,7 +58,9 @@ Aucune suite applicative n'est exécutée pour ce changement documentaire.
 6. Puis consentement Google par Simon et essai réel vers sa propre boîte uniquement ; aucune lecture des messages et aucun envoi à un importateur.
 
 ## Prochain point de reprise
-Simon doit terminer la vérification d'identité Google dans l'onglet préparé. Ensuite inspection des projets Cloud, configuration test et création du client après les consentements nécessaires. Un environnement de recette isolé doit être identifié et validé avant tout callback opérationnel ou test réel.
+Simon doit désactiver le secret initial exposé et créer un nouveau secret dans la console (intervention manuelle nécessaire pour modifier un identifiant d'authentification). Télécharger le nouveau JSON et le conserver confidentiel, sans le coller dans le chat.
+Ensuite implémenter le callback sécurisé et le stockage chiffré dans un environnement local/recette isolé. Le frontend reste relié à la production en main : ne pas lancer sa recette authentifiée sans rendre sa configuration Supabase isolable.
+La préparation est livrée sur branche ; aucun connecteur exécutable ni test réel d'envoi n'est encore livré.
 
 ## Références officielles consultées
 - https://developers.google.com/workspace/gmail/api/auth/scopes
