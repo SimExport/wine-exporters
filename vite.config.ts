@@ -17,12 +17,13 @@ export default defineConfig(({ mode }) => ({
     react(),
     mode === 'development' &&
     componentTagger(),
-    mcpPlugin(),
-    directoryPrerenderPlugin(),
+    mode !== 'gmail-pilot' && mcpPlugin(),
+    mode !== 'gmail-pilot' && directoryPrerenderPlugin(),
   ].filter(Boolean),
   resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "./src"),
-    },
+    alias: [
+      ...(mode === 'gmail-pilot' ? [{ find: '@/integrations/supabase/client', replacement: path.resolve(__dirname, './src/integrations/supabase/gmail-pilot-client.ts') }] : []),
+      { find: '@', replacement: path.resolve(__dirname, './src') },
+    ],
   },
 }));

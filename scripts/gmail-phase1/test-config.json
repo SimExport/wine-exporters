@@ -9,6 +9,6 @@
   ],
   "test_user": "simon@exportvins.fr",
   "publishing_status": "Testing",
-  "credential_status": "rotation_required",
+  "credential_status": "replacement_reported_not_installed",
   "send_enabled": false
 }

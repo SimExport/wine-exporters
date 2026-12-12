@@ -60,7 +60,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     if (issues.length) process.exitCode = 1;
     else console.log('Offline configuration checks passed. OAuth connection and sending are NOT tested.');
     if (config.credential_status !== 'ready') {
-      console.log('Live use blocked: client secret replacement and secure installation remain required.');
+      console.log('Live use blocked: isolated Supabase startup and secure secret installation remain required.');
     }
   } catch {
     // Never echo a parsing error: it can contain part of the credential JSON.

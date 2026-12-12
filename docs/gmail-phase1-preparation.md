@@ -1,4 +1,6 @@
-# Gmail — phase 1 : préparation (mise à jour le 12 décembre 2026)
+# Gmail — phase 1 : préparation initiale
+
+> Historique de cadrage. État de développement et recette à jour : [gmail-phase1-implementation.md](./gmail-phase1-implementation.md). Simon a depuis déclaré avoir remplacé le secret initial ; le remplacement n’a pas été installé côté backend.
 
 ## État effectif
 Branche : `feat/gmail-send-phase1`, issue de main `304b43292bf31ede3a94a520a7ae94baae721a8a`.

@@ -1,0 +1,35 @@
+name: Gmail pilot checks
+on:
+  push:
+    branches: [feat/gmail-send-phase1]
+  pull_request:
+    paths:
+      - 'supabase/functions/**/gmail/**'
+      - 'supabase/functions/gmail-*/**'
+      - 'supabase/migrations/*gmail*'
+      - 'src/components/mailbox/**'
+      - 'src/lib/gmail-mailbox.ts'
+      - 'scripts/gmail-phase1/**'
+      - '.github/workflows/gmail-pilot-check.yml'
+permissions:
+  contents: read
+jobs:
+  isolated-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --prefix scripts/gmail-phase1 --ignore-scripts --no-audit --no-fund
+      - run: npm test --prefix scripts/gmail-phase1
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: '2.9.9'
+      - name: Check both Edge Functions
+        run: deno check --frozen-lockfile --config supabase/functions/gmail-mailbox/deno.json supabase/functions/gmail-mailbox/index.ts supabase/functions/gmail-oauth-callback/index.ts
+      - name: OAuth HTTP tests without network permission
+        run: deno test --allow-env --frozen-lockfile --config supabase/functions/gmail-mailbox/deno.json supabase/functions/_shared/gmail/runtime_test.ts
