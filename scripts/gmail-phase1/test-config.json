@@ -1,0 +1,14 @@
+{
+  "project_id": "wineexporters",
+  "client_id": "1073603990563-firtlpsnbdeeodr3ft2j880jhqjq98io.apps.googleusercontent.com",
+  "redirect_uri": "http://127.0.0.1:54321/functions/v1/gmail-oauth-callback",
+  "scopes": [
+    "openid",
+    "https://www.googleapis.com/auth/userinfo.email",
+    "https://www.googleapis.com/auth/gmail.send"
+  ],
+  "test_user": "simon@exportvins.fr",
+  "publishing_status": "Testing",
+  "credential_status": "replacement_reported_not_installed",
+  "send_enabled": false
+}

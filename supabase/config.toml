@@ -105,3 +105,11 @@ verify_jwt = false
 
 [functions.opportunity-email-draft]
 verify_jwt = false
+
+# Gmail pilot authenticates site JWTs inside the handler; callback uses state + browser binding.
+# Runtime refuses hosted/production Supabase URLs. Serve locally only for this lot.
+[functions.gmail-mailbox]
+verify_jwt = false
+
+[functions.gmail-oauth-callback]
+verify_jwt = false

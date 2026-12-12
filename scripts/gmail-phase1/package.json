@@ -1,0 +1,7 @@
+{
+  "name": "wineexporters-gmail-pilot-tests",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --experimental-transform-types --test preflight.test.mjs integration.test.mjs" },
+  "devDependencies": { "@electric-sql/pglite": "0.6.3" }
+}
