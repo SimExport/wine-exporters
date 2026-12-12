@@ -110,7 +110,10 @@ export function createBroker(config: Config, store: Store, identity: Identity) {
       if (req.method === "OPTIONS") { trustedOrigin(req); return new Response(null, { status: 204, headers: cors }); }
       if (req.method === "GET" && path === "/authorize") {
         const p = url.searchParams;
-        allowedKeys(p, ["response_type", "client_id", "redirect_uri", "resource", "state", "scope", "code_challenge", "code_challenge_method"]);
+        allowedKeys(p, ["response_type", "client_id", "redirect_uri", "resource", "state", "scope", "code_challenge", "code_challenge_method", "ui_locales"]);
+        // ChatGPT sends this optional UI language hint. Validate length and uniqueness;
+        // it must not affect identity, requested scopes, redirects or consent.
+        one(p, "ui_locales", false, 256);
         if (one(p, "response_type") !== "code" || one(p, "code_challenge_method") !== "S256") throw new OAuthError("invalid_request");
         const challenge = one(p, "code_challenge"), state = one(p, "state");
         if (!opaque.test(challenge) || state.length > 1024) throw new OAuthError("invalid_request");
