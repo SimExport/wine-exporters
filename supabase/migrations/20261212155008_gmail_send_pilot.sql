@@ -1,4 +1,4 @@
--- Pilot only. Apply on isolated local Supabase, never on production for this lot.
+-- Gmail V1: per-user credentials and individual sending, reusing the existing CRM.
 create table public.gmail_connections (
  user_id uuid primary key references auth.users(id) on delete cascade,
  generation uuid not null default gen_random_uuid(),

@@ -1,32 +1,43 @@
-# Gmail phase 1 — pilote local (mise à jour du 14 décembre 2026)
+# Gmail V1 dans WineExporters
 
-Le développement passe directement par GitHub et Supabase. Aucune intervention Lovable, modification de production ou ressource payante créée.
+La branche `feat/gmail-send-phase1` ajoute Gmail à l'application existante. Il n'y a plus de build ou client Supabase spécifique au pilote, de session locale distincte, ni de blocage codé en dur sur Simon. Le client généré du site reste inchangé. GitHub et Supabase sont prioritaires ; aucun travail Lovable nécessaire pour ce lot.
 
-## Livré sur la branche dédiée
+## Parcours utilisateur
 
-- Connexion/déconnexion Gmail depuis Paramètres ; consentement limité à `gmail.send`, `openid` et email.
-- OAuth serveur : state à usage unique et expiration 10 minutes, PKCE S256, nonce, cookie HttpOnly de liaison au navigateur, signature JWT Google/issuer/audience/expiration et identité vérifiés. Une déconnexion invalide les callbacks en cours.
-- Chiffrement AES-GCM des refresh tokens et des données temporaires OAuth, avec contexte lié à l'utilisateur ou au flux ; access tokens uniquement en mémoire. Aucun token Google exposé au frontend.
-- Deux Edge Functions distinctes du broker MCP et de Supabase Auth du site : `gmail-mailbox`, `gmail-oauth-callback`.
-- Éditeur commun depuis les recommandations hebdomadaires et les fiches CRM. Reprise des textes existants, pas d'appel IA supplémentaire. Documents du domaine : trois pièces jointes au maximum, 10 Mio cumulés, propriétaire et chemin du bucket privé vérifiés.
-- Journal d'envoi durable avec clé d'idempotence ; une tentative incertaine ne peut pas être renvoyée automatiquement. Après acceptation Gmail, finalisation transactionnelle du CRM, de `contacted_at`, des notes et du rappel facultatif à J+7. Un rappel existant est conservé.
-- Une acceptation Google enregistrée mais non finalisée en CRM peut être réconciliée sans renvoyer le message. L'historique précise acceptation/incertitude/simulation, sans annoncer une délivrance.
-- Simulation par défaut : zéro appel d'envoi Gmail, zéro modification de prospect. Mode réel limité strictement à `simon@exportvins.fr`, même si un importateur autorisé est sélectionné.
-- Traductions FR/EN dédiées. Fonctions/écrans inactifs dans le build normal ; mode `gmail-pilot` distinct avec client Supabase local et session séparée. Le client de production généré reste inchangé. Le pilote bloque aussi les appels fetch externes hérités du reste de l'application.
+1. Dans Paramètres, connecter une boîte Gmail/Google Workspace et accepter l'envoi uniquement.
+2. Depuis une fiche CRM ou une recommandation hebdomadaire, reprendre le texte existant, choisir l'une des adresses connues du prospect et joindre jusqu'à trois documents du domaine (10 Mo cumulés).
+3. Cliquer sur Envoyer. Après acceptation Gmail, enregistrer le message dans le CRM et, si demandé, un rappel à J+7 sans remplacer un rappel existant. Une recommandation est marquée contactée et rejoint le CRM existant.
 
-## Validation effectuée
+La boîte connectée peut différer de l'adresse de connexion WineExporters. Les contrôles utilisent toujours l'identifiant du compte connecté et ses droits payants existants. Les documents et les prospects d'un autre domaine restent refusés. Aucun accès de lecture Gmail, campagne de masse, relance automatique ou nouveau service IA n'est ajouté.
 
-- 17 tests Node/PostgreSQL PGlite : rôles anon/authenticated refusés sur les secrets et RPCs, service_role autorisé, state expiré/rejoué/mauvais navigateur, chiffrement et isolation, pièces jointes hostiles, MIME Unicode/binaire, double tentative concurrente, réponse Google incertaine, panne d'enregistrement après acceptation, réconciliation sans renvoi, conteneur CRM manuel et recommandations.
-- 1 parcours HTTP OAuth Deno avec faux serveur Google, sans permission réseau : PKCE, cookies, signature valide, mauvaise signature, nonce erroné, rejeu, redirections fixes et absence de jetons dans les réponses.
-- `deno check` sur les deux Edge Functions, dépendances exactes et verrouillées.
-- Vérification TypeScript frontend sans erreur.
-- Builds Vite normal et `gmail-pilot` réussis. Le build normal utilise la résolution publique des dépendances car le verrou historique référence un registre Lovable ; la tentative de lecture publique des guides SEO durant le prérendu a échoué faute de réseau et son repli existant a produit les 42 pages. Le build Gmail ne lance pas ce prérendu ni la génération du MCP.
-- 12 contrôles supplémentaires sur Supabase réellement démarré localement : GoTrue, PostgREST/PostgreSQL 17, Storage privé et Edge Runtime. Authentification, isolation entre comptes/documents/prospects, idempotence, recommandations publiées/non publiées, absence de suivi CRM en simulation et consommation du state OAuth lors d'un refus passent.
-- Recette Chrome sur le frontend local : ouverture du CRM fictif, pièce jointe, rappel demandé, simulation, historique et réouverture après rechargement. Le reçu persiste et l'interface propose explicitement un nouveau message. Aucune note ni aucun rappel créé.
-- Correction découverte par cette recette : le gateway local Supabase renvoie un CORS incompatible avec les cookies inter-origines. En mode `gmail-pilot` seulement, Vite relaie `/functions/v1/gmail-mailbox` vers le backend local ; le cookie HttpOnly reste sur 127.0.0.1 et atteint le callback au port 54321.
-- Les tables métier de cette recette sont des fixtures minimales, pas une copie de la production et de tous ses triggers. Le parcours OAuth avec Google réel et l'envoi vers Simon restent à valider.
+## Intégration
 
-Commandes reproductibles :
+- Deux Edge Functions : `gmail-mailbox` (session WineExporters vérifiée avec `getUser`) et `gmail-oauth-callback` (state/PKCE/nonce/identité Google vérifiés). Leurs contrôles applicatifs justifient `verify_jwt=false`, notamment pour le callback public. Les tables et RPC Gmail ne sont accessibles qu'au service backend.
+- L'URL de callback est dérivée du projet Supabase. Pour WineExporters : `https://dmgafmigqfycyaopdviw.supabase.co/functions/v1/gmail-oauth-callback`.
+- Après le clic Connecter, le site fait un POST de navigation vers le callback avec les deux valeurs temporaires de liaison. Le serveur vérifie le flux, pose un cookie HttpOnly/Secure/SameSite=Lax en contexte de navigation principal puis redirige vers Google. Le retour Google arrive sur ce même hôte. Aucun cookie tiers ni proxy Vite nécessaire, aucun token Google dans le navigateur. Les paramètres de liaison ne sont pas placés dans l'URL de départ.
+- Les permissions sont exactement `gmail.send`, `openid`, `userinfo.email`. Les jetons de renouvellement sont chiffrés avec AES-GCM ; les jetons d'accès restent en mémoire serveur. Le retour dans Paramètres contient seulement un résultat fixe.
+- Le journal d'envoi réserve chaque tentative avant l'appel Gmail. Une réponse incertaine reste bloquée pour vérification manuelle ; aucun renvoi automatique. Si Gmail a accepté le message mais que le CRM n'est pas finalisé, la finalisation peut être reprise sans renvoi.
+
+## Configuration et activation restantes
+
+Code préparé sur la branche ; aucune mutation du Supabase de production ni fusion/déploiement effectué pendant ce lot. Le schéma métier et ses triggers ont été inspectés en lecture seule : conteneur de campagnes manuelles, droits payants, documents, recommandations, notes et rappels existants sont réutilisés. Aucun nouveau système de CRM à installer.
+
+La mise en service utilise seulement le déploiement habituel du site et de Supabase :
+
+1. Ajouter le callback HTTPS ci-dessus au client OAuth web Google existant. Garder OAuth externe en Testing avec Simon seul pour la première vérification ; l'ouverture aux clients demande ensuite le passage Google approprié, sans ajouter de scopes de lecture.
+2. Simon doit désactiver l'ancien secret exposé et conserver le remplacement. Lors de la dernière inspection, les deux anciens secrets étaient encore actifs et le JSON disponible correspondait à l'ancien : ne pas le réutiliser. Les secrets existants ne sont plus récupérables dans la console Google.
+3. Appliquer la migration `supabase/migrations/20261212155008_gmail_send_pilot.sql` (nom historique, tables/RPC de la V1), déployer les deux fonctions et installer leurs secrets backend à partir de `scripts/gmail-phase1/gmail.env.example`. Pas de secret dans GitHub ou `VITE_*`.
+4. Activer `GMAIL_ENABLED=true`, `GMAIL_FRONTEND_ORIGIN=https://wine-exporters.com`, le client/secret Google et une clé AES de 32 octets conservée stable. Le mode normal est `send` ; `simulate` est disponible pour vérifier le parcours sans envoi. `GMAIL_TEST_RECIPIENT=simon@exportvins.fr` est une restriction serveur facultative pour la vérification initiale ; elle n'est pas codée en dur dans la V1.
+5. Déployer le frontend normal. La section Gmail est dans Paramètres ; elle indique son indisponibilité tant que le backend n'est pas activé. Terminer le consentement Google puis vérifier un envoi volontaire vers Simon. Si une simulation est souhaitée avant cet essai, utiliser temporairement `GMAIL_SEND_MODE=simulate`. Après validation, retirer `GMAIL_TEST_RECIPIENT` pour permettre les destinataires autorisés du CRM. Cette restriction ne redirige jamais un message vers une autre adresse.
+
+Les modifications et consentements Google nécessaires, l'installation du secret et la mise en service sont encore à effectuer. Le parcours réel n'est pas présenté comme validé. L'instruction initiale de ne pas modifier la production reste respectée ; ce document prépare le changement à activer.
+
+## Vérification
+
+- 13 tests Node/PostgreSQL PGlite : configuration hébergée, permissions minimales, chiffrement et isolation, pièces jointes/MIME, accès aux RPC, state, concurrence/idempotence, réponse incertaine, finalisation CRM/recommandations/rappels, destinataire CRM et restriction de recette facultative.
+- 1 parcours HTTP OAuth Deno avec faux Google, sans accès réseau : URL hébergée réelle, navigation POST et cookie Secure, deux utilisateurs WineExporters, boîte Google différente de l'identité du site, PKCE/signature/nonce, refus d'origine et droits payants, rejeu, absence de jetons dans les réponses.
+- Vérification Deno des deux fonctions, TypeScript frontend et compilation du frontend normal.
+- Ces tests ne remplacent pas le consentement Google et un envoi réel. Les tables du test PostgreSQL sont des fixtures minimales ; les triggers de production ont été inspectés, pas exécutés en production.
 
 ```sh
 npm ci --prefix scripts/gmail-phase1 --ignore-scripts
@@ -35,28 +46,4 @@ deno check --frozen-lockfile --config supabase/functions/gmail-mailbox/deno.json
 deno test --allow-env --frozen-lockfile --config supabase/functions/gmail-mailbox/deno.json supabase/functions/_shared/gmail/runtime_test.ts
 ```
 
-## Conditions avant recette réelle
-
-Une instance locale fonctionne désormais dans une machine Lima dédiée (2 CPU, 4 Gio RAM), avec Docker et uniquement les services Supabase utiles. Aucun service cloud payant créé. La machine ne monte que le répertoire local de recette ; aucun home, donnée ou secret de production copié. Aucun cron de production installé. Ne pas appliquer la migration sur `dmgafmigqfycyaopdviw` ni y installer les secrets : le runtime refuse les URL hébergées.
-
-La fixture `scripts/gmail-phase1/local-fixture.sql` exige explicitement `SET wineexporters.gmail_fixture = 'local-only'`. Elle doit être appliquée uniquement sur une base locale vide, avant la migration Gmail. Le test vivant se lance avec :
-
-```sh
-node --experimental-transform-types scripts/gmail-phase1/local-stack-test.mjs /chemin/prive/local
-```
-
-Ce répertoire privé doit contenir `stack.json` (statut CLI local) et `gmail.env` en 0600. Le script impose l'URL locale et le mode simulation, crée des comptes et fichiers fictifs et conserve ses identifiants dans ce répertoire privé. Il termine en supprimant la connexion Gmail fictive. Il ne faut jamais remplacer ses clés par des clés hébergées.
-
-1. **Réalisé en local.** Préparer une instance Supabase **locale** jetable sur `127.0.0.1:54321`, avec uniquement des comptes et des données fictives. Reconstituer les tables métier et leurs règles depuis les migrations/schema existants dans cet environnement, vérifier les triggers et désactiver tout cron/service d'envoi hérité. Aucun seed ou secret de production ne doit être copié. Appliquer ensuite uniquement la nouvelle migration Gmail sur cette base de recette.
-2. **Réalisé en local.** Créer un faux compte de recette local dont l'email est celui de Simon et lui attribuer les droits payants locaux nécessaires. Ajouter un prospect fictif dont le destinataire est l'adresse de Simon et des documents de test. Utiliser uniquement les clés anon/service locales.
-3. Simon a déclaré avoir remplacé le secret Cloud initial. Cette déclaration est enregistrée ; le nouveau secret n'a pas été lu ni installé pendant ce développement. Installer ce secret et une clé AES de 32 octets dans un fichier backend local privé (0600), à partir de `scripts/gmail-phase1/gmail-pilot.env.example`. Ne jamais les mettre dans des variables `VITE_*`, un argument de commande ou un fichier suivi.
-4. **Démarré en simulation, secret Google encore absent.** Servir les fonctions **localement** avec le fichier d'environnement privé. Démarrer le frontend sur `http://127.0.0.1:8080` en mode `gmail-pilot`, avec `frontend.env.example` rempli de la clé anon locale seulement. Le callback Cloud déjà enregistré est `http://127.0.0.1:54321/functions/v1/gmail-oauth-callback`.
-5. Connecter Gmail depuis les Paramètres ; Simon effectue le consentement Google. Tester d'abord la simulation depuis un lead fictif puis une recommandation locale publiée. Vérifier l'absence de modification CRM en simulation et le téléchargement des seuls documents autorisés.
-6. Pour l'essai réel, passer le backend local à `GMAIL_SEND_MODE=send` puis cliquer explicitement sur Envoyer, vers Simon seulement. Vérifier manuellement dans Gmail et dans le CRM local. Le code ne lit pas la boîte pour confirmer la réception.
-7. Tester également révocation/expiration Google, fermeture/rechargement de fenêtre, deux onglets, pièce jointe d'un autre compte, refus de consentement et panne après acceptation. Conserver `needs_review` tant que l'issue n'est pas vérifiée manuellement ; aucune relance automatique.
-
-Les callbacks doivent rester locaux pour ce lot : le cookie SameSite=Lax lie le frontend et le callback sur le même hôte local. Un déploiement hébergé nécessitera une architecture de callback de même site ou une liaison équivalente revue, de nouvelles URL autorisées, les tests complets Supabase et une validation avant production. Les protections de pilote codées en dur doivent être remplacées par une politique de rollout revue, jamais simplement supprimées pour publier.
-
-## Reprise
-
-Le backend et le frontend locaux fonctionnent et la recette de simulation est passée. Le code est prêt à être revu, pas à être fusionné/déployé en production. Google demande une réauthentification de Simon avant de récupérer le secret remplacé. L'installation privée de ce secret, le consentement Google et l'essai réel vers Simon restent à faire. Outlook, SMTP et la lecture Gmail sont hors de ce lot.
+Outlook et SMTP viendront ensuite.

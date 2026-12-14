@@ -1,4 +1,4 @@
-name: Gmail pilot checks
+name: Gmail V1 checks
 on:
   push:
     branches: [feat/gmail-send-phase1]

@@ -61,7 +61,7 @@ export function GmailComposer({ source, email, initialSubject = '', initialBody 
   <Dialog open={show} onOpenChange={v => !busy && setShow(v)}><DialogContent className="max-w-[680px] max-h-[90dvh] overflow-y-auto"><DialogHeader><DialogTitle>{t('gmailMailbox.compose')}</DialogTitle><DialogDescription>{t('gmailMailbox.description')}</DialogDescription></DialogHeader>
    {error && <p role="alert">{t('gmailMailbox.error')}</p>}
    {loading ? <p>{t('gmailMailbox.sending')}</p> : !mailbox?.connected ? <p>{t('gmailMailbox.connectFirst')} <Link to="/settings">{t('gmailMailbox.settings')}</Link></p> : <>
-    <p>{mailbox.email}</p><p className="text-sm">{t(`gmailMailbox.${mailbox.mode === 'simulate' ? 'simulation' : 'realPilot'}`)}</p>
+    <p>{mailbox.email}</p>{mailbox.mode === 'simulate' && <p className="text-sm">{t('gmailMailbox.simulation')}</p>}{mailbox.testRecipient && <p>{t('gmailMailbox.testRecipient', {email: mailbox.testRecipient})}</p>}
     {result ? <div className="space-y-3" role="status"><p>{t(`gmailMailbox.${result.status}`)}</p>
      {result.status === 'accepted' && <Button disabled={busy} onClick={reconcile}>{t('gmailMailbox.reconcile')}</Button>}
      {['delivering', 'needs_review', 'accepted'].includes(result.status) && <><p>{t('gmailMailbox.blocked')}</p><Button disabled={busy} onClick={() => check().catch(() => setError(true))}>{t('gmailMailbox.refresh')}</Button></>}

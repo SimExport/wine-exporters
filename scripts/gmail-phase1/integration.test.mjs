@@ -2,10 +2,10 @@ import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
-import { SCOPES, CALLBACK, validateConfig, authorizationUrl, hash, randomToken, seal, open, mime, documentPath, verifyScopes, verifyIdentity, sendMessage } from '../../supabase/functions/_shared/gmail/core.ts';
+import { SCOPES, callbackUrl, validateConfig, authorizationUrl, hash, randomToken, seal, open, mime, documentPath, verifyScopes, verifyIdentity, sendMessage } from '../../supabase/functions/_shared/gmail/core.ts';
 
 const u='11111111-1111-4111-8111-111111111111', other='22222222-2222-4222-8222-222222222222', lead='33333333-3333-4333-8333-333333333333';
-const config={supabaseUrl:'http://127.0.0.1:54321',clientId:'1073603990563-firtlpsnbdeeodr3ft2j880jhqjq98io.apps.googleusercontent.com',clientSecret:'fictional-secret',encryptionKey:btoa('x'.repeat(32)),origin:'http://127.0.0.1:8080',mode:'send',pilotEmail:'simon@exportvins.fr'};
+const config={supabaseUrl:'http://127.0.0.1:54321',clientId:'1073603990563-firtlpsnbdeeodr3ft2j880jhqjq98io.apps.googleusercontent.com',clientSecret:'fictional-secret',encryptionKey:btoa('x'.repeat(32)),origin:'http://127.0.0.1:8080',mode:'send',testRecipient:undefined};
 const message=()=>({key:crypto.randomUUID(),source:{kind:'lead',id:lead},recipient:'simon@exportvins.fr',subject:'Échanges et tarifs',body:'Bonjour 🍷\nNos vins.',documentIds:[],reminder:true});
 const db=new PGlite();
 await db.exec(`
@@ -28,13 +28,13 @@ after(()=>db.close());
 const scalar=async(sql,params=[]) => (await db.query(sql,params)).rows[0];
 const mailbox=async()=>{
  const cipher=await seal({refresh_token:'fictional-refresh'},config.encryptionKey,`mailbox:${u}`);
- await db.query(`insert into gmail_connections(user_id,email,token_cipher) values($1,$2,$3) on conflict(user_id) do update set token_cipher=$3,email=$2`,[u,config.pilotEmail,cipher]);
+ await db.query(`insert into gmail_connections(user_id,email,token_cipher) values($1,$2,$3) on conflict(user_id) do update set token_cipher=$3,email=$2`,[u,'simon@exportvins.fr',cipher]);
  return await scalar('select * from gmail_connections where user_id=$1',[u]);
 };
 function deps(row, options={}){
  const counters={sends:0,refresh:0};
  const d={
-  authorize:async(source,to)=>{assert.equal(source.id,lead);if(options.denied)throw Error('forbidden');assert.equal(to,config.pilotEmail);},
+  authorize:async(source,to)=>{assert.equal(source.id,lead);if(options.denied)throw Error('forbidden');assert.equal(to,'simon@exportvins.fr');},
   attachments:async()=>[],connection:async()=>row,
   claim:async(m,f,g)=>{const r=await scalar('select gmail_claim_message($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) result',[u,g,m.key,f,m.source.kind,m.source.id,m.recipient,m.subject,m.body,m.documentIds,m.reminder]);return r.result;},
   refresh:async()=>{counters.refresh++;return 'fictional-access';},
@@ -45,13 +45,17 @@ function deps(row, options={}){
  return {d,counters};
 }
 
-test('pilot refuses hosted production and scopes remain strictly send-only',()=>{
+test('V1 supports hosted Supabase and scopes remain strictly send-only',()=>{
  validateConfig(config);
- assert.throws(()=>validateConfig({...config,supabaseUrl:'https://dmgafmigqfycyaopdviw.supabase.co'}));
+ const hosted={...config,supabaseUrl:'https://dmgafmigqfycyaopdviw.supabase.co',origin:'https://wine-exporters.com'};
+ validateConfig(hosted);
+ assert.equal(callbackUrl(hosted),'https://dmgafmigqfycyaopdviw.supabase.co/functions/v1/gmail-oauth-callback');
+ for(const c of [{...hosted,origin:'http://wine-exporters.com'},{...hosted,origin:'https://wine-exporters.com/path'},{...hosted,supabaseUrl:'https://evil.invalid'},{...hosted,supabaseUrl:hosted.supabaseUrl+'/path'}]) assert.throws(()=>validateConfig(c));
  assert.throws(()=>validateConfig({...config,mode:'all'}));
+ assert.throws(()=>validateConfig({...config,clientSecret:''}));
  verifyScopes(SCOPES.join(' '));assert.throws(()=>verifyScopes([...SCOPES,'https://mail.google.com/'].join(' ')));
  const url=new URL(authorizationUrl(config,randomToken(),'challenge','nonce'));
- assert.equal(url.searchParams.get('redirect_uri'),CALLBACK);assert.equal(url.searchParams.get('scope'),SCOPES.join(' '));assert.equal(url.searchParams.get('include_granted_scopes'),'false');
+ assert.equal(url.searchParams.get('redirect_uri'),callbackUrl(config));assert.equal(url.searchParams.get('scope'),SCOPES.join(' '));assert.equal(url.searchParams.get('include_granted_scopes'),'false');
 });
 test('ciphertext is authenticated and bound to the estate and purpose',async()=>{
  const encrypted=await seal({refresh_token:'fictional'},config.encryptionKey,`mailbox:${u}`);
@@ -61,8 +65,8 @@ test('ciphertext is authenticated and bound to the estate and purpose',async()=>
  const parts=encrypted.split('.');parts[2]='X'+parts[2].slice(1);await assert.rejects(open(parts.join('.'),config.encryptionKey,`mailbox:${u}`));
 });
 test('identity requires verified email and matching nonce; attachments reject external URLs and traversal',()=>{
- assert.throws(()=>verifyIdentity({sub:'s',nonce:'wrong',email:config.pilotEmail,email_verified:true},'expected',config.pilotEmail));
- assert.throws(()=>verifyIdentity({sub:'s',nonce:'n',email:config.pilotEmail,email_verified:false},'n',config.pilotEmail));
+ assert.throws(()=>verifyIdentity({sub:'s',nonce:'wrong',email:'simon@exportvins.fr',email_verified:true},'expected'));
+ assert.throws(()=>verifyIdentity({sub:'s',nonce:'n',email:'simon@exportvins.fr',email_verified:false},'n'));
  const path=`${config.supabaseUrl}/storage/v1/object/public/documents/${u}/prices.pdf`;
  assert.equal(documentPath(path,config.supabaseUrl,u),`${u}/prices.pdf`);
  for(const p of [path.replace(u,other),path.replace('127.0.0.1','169.254.169.254'),path+'?token=untrusted',path.replace('prices.pdf','%252e%252e/a')]) {
@@ -71,7 +75,7 @@ test('identity requires verified email and matching nonce; attachments reject ex
  assert.throws(()=>documentPath(path.replace('prices.pdf','%2e%2e%2fother.pdf'),config.supabaseUrl,u));
 });
 test('MIME supports Unicode and binary attachments, prevents header injection',()=>{
- const m=message(); const raw=mime(config.pilotEmail,m,[{id:'d',name:'tarifs é.pdf',bytes:new Uint8Array([0,255,1])}]);
+ const m=message(); const raw=mime('simon@exportvins.fr',m,[{id:'d',name:'tarifs é.pdf',bytes:new Uint8Array([0,255,1])}]);
  const decoded=Buffer.from(raw,'base64url').toString('utf8');
  assert.match(decoded,/Content-Transfer-Encoding: base64/);assert.match(decoded,/AP8B/);assert.ok(!decoded.includes('fictional-refresh'));
  assert.throws(()=>mime('simon@exportvins.fr\r\nBcc: other@example.com',m,[]));
@@ -146,4 +150,14 @@ test('weekly acceptance reuses the manual CRM container and finalizes only once'
  assert.equal((await scalar('select count(*)::int n from leads where buyer_contact_id=$1',[contact])).n,1);
  assert.equal((await scalar('select status from weekly_importer_recommendations where id=$1',[weekly])).status,'contacted');
  assert.equal((await scalar('select count(*)::int n from campaigns')).n,1);
+});
+
+
+test('V1 sends to the authorized CRM recipient; optional acceptance restriction never changes the recipient',async()=>{
+ const row=await mailbox(), m={...message(),recipient:'buyer@example.test'};
+ const x=deps(row);x.d.authorize=async(source,to)=>{assert.equal(source.id,lead);assert.equal(to,m.recipient);};
+ assert.equal((await sendMessage(m,u,config,x.d)).status,'sent');assert.equal(x.counters.sends,1);
+ const blocked=deps(row);blocked.d.authorize=x.d.authorize;
+ await assert.rejects(sendMessage({...m,key:crypto.randomUUID()},u,{...config,testRecipient:'simon@exportvins.fr'},blocked.d),/test_recipient_only/);
+ assert.equal(blocked.counters.sends,0);
 });

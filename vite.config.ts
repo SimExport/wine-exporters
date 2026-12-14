@@ -9,22 +9,19 @@ import { directoryPrerenderPlugin } from './scripts/directory-prerender';
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
   server: {
-    host: mode === 'gmail-pilot' ? "127.0.0.1" : "::",
+    host: "::",
     port: 8080,
-    // Same-origin proxy keeps the HttpOnly OAuth binder usable despite Kong's local wildcard CORS.
-    ...(mode === 'gmail-pilot' ? { proxy: { '/functions/v1/gmail-mailbox': { target: 'http://127.0.0.1:54321', changeOrigin: false } } } : {}),
   },
   plugins: [
     directoryPublicationPlugin(),
     react(),
     mode === 'development' &&
     componentTagger(),
-    mode !== 'gmail-pilot' && mcpPlugin(),
-    mode !== 'gmail-pilot' && directoryPrerenderPlugin(),
+    mcpPlugin(),
+    directoryPrerenderPlugin(),
   ].filter(Boolean),
   resolve: {
     alias: [
-      ...(mode === 'gmail-pilot' ? [{ find: '@/integrations/supabase/client', replacement: path.resolve(__dirname, './src/integrations/supabase/gmail-pilot-client.ts') }] : []),
       { find: '@', replacement: path.resolve(__dirname, './src') },
     ],
   },

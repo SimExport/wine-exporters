@@ -1,17 +1,17 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
 import { createRemoteJWKSet, jwtVerify } from 'npm:jose@6.3.1';
-import { authorizationUrl, CALLBACK, Fault, hash, open, randomToken, requireThat, seal, sendMessage, validateConfig, verifyIdentity, verifyScopes, emails, address, documentPath, uuid, type Config, type SendDeps, type Message } from './core.ts';
+import { authorizationUrl, callbackUrl, Fault, hash, open, randomToken, requireThat, seal, sendMessage, validateConfig, verifyIdentity, verifyScopes, emails, address, documentPath, uuid, type Config, type SendDeps, type Message } from './core.ts';
 
 const jwks = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'));
 const env = (key: string) => Deno.env.get(key) ?? '';
 export function configuration(): Config {
-  requireThat(env('GMAIL_PILOT_ENABLED') === 'true', 'gmail_disabled', 503);
-  const c: Config = { supabaseUrl: env('SUPABASE_URL'), clientId: env('GMAIL_CLIENT_ID'), clientSecret: env('GMAIL_CLIENT_SECRET'), encryptionKey: env('GMAIL_ENCRYPTION_KEY'), origin: env('GMAIL_FRONTEND_ORIGIN'), mode: (env('GMAIL_SEND_MODE') || 'simulate') as Config['mode'], pilotEmail: env('GMAIL_PILOT_EMAIL') };
+  requireThat(env('GMAIL_ENABLED') === 'true', 'gmail_disabled', 503);
+  const c: Config = { supabaseUrl: env('SUPABASE_URL'), clientId: env('GMAIL_CLIENT_ID'), clientSecret: env('GMAIL_CLIENT_SECRET'), encryptionKey: env('GMAIL_ENCRYPTION_KEY'), origin: env('GMAIL_FRONTEND_ORIGIN'), mode: (env('GMAIL_SEND_MODE') || 'send') as Config['mode'], testRecipient: env('GMAIL_TEST_RECIPIENT') || undefined };
   validateConfig(c); return c;
 }
 function dbError(error: unknown): void { if (error) throw new Fault('database_unavailable', 503); }
 const cookieName = (state: string) => `we_gmail_${state.slice(0, 12)}`;
-const cookie = (state: string, value: string, maxAge: number) => `${cookieName(state)}=${value}; Path=/functions/v1/gmail-oauth-callback; HttpOnly; SameSite=Lax; Max-Age=${maxAge}`;
+const cookie = (c: Config, state: string, value: string, maxAge: number) => `${cookieName(state)}=${value}; Path=/functions/v1/gmail-oauth-callback; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${callbackUrl(c).startsWith('https:') ? '; Secure' : ''}`;
 function admin(c: Config) { return createClient(c.supabaseUrl, env('SUPABASE_SERVICE_ROLE_KEY'), { auth: { persistSession: false, autoRefreshToken: false } }); }
 async function googleToken(c: Config, values: Record<string, string>) {
   requireThat(c.clientSecret.length > 10, 'missing_google_secret', 503);
@@ -31,14 +31,14 @@ export async function mailboxHandler(req: Request): Promise<Response> {
   try {
     const c = configuration();
     requireThat(req.headers.get('origin') === c.origin, 'origin_not_allowed', 403);
-    headers = { ...headers, 'Access-Control-Allow-Origin': c.origin, 'Access-Control-Allow-Credentials': 'true', 'Vary': 'Origin', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
+    headers = { ...headers, 'Access-Control-Allow-Origin': c.origin, 'Vary': 'Origin', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
     if (req.method === 'OPTIONS') return new Response(null, { headers });
     requireThat(req.method === 'POST', 'method_not_allowed', 405);
     const token = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
     requireThat(token.length > 0, 'not_authenticated', 401);
     const client = createClient(c.supabaseUrl, env('SUPABASE_ANON_KEY'), { global: { headers: { Authorization: `Bearer ${token}` } }, auth: { persistSession: false, autoRefreshToken: false } });
     const { data: auth, error: authError } = await client.auth.getUser(token);
-    requireThat(!authError && auth.user && auth.user.email?.toLowerCase() === c.pilotEmail, 'pilot_user_only', 403);
+    requireThat(!authError && auth.user, 'not_authenticated', 403);
     const uid = auth.user.id;
     const { data: paid, error: paidError } = await client.rpc('has_paid_access', { _user_id: uid });
     requireThat(!paidError && paid === true, 'paid_access_required', 403);
@@ -49,14 +49,15 @@ export async function mailboxHandler(req: Request): Promise<Response> {
     const connection = async () => { const r = await db.from('gmail_connections').select('generation,email,token_cipher,connected_at').eq('user_id', uid).maybeSingle(); dbError(r.error); return r.data; };
     if (input.action === 'status') {
       const row = await connection();
-      return respond({ connected: !!row?.token_cipher, email: row?.token_cipher ? row.email : null, mode: c.mode });
+      return respond({ connected: !!row?.token_cipher, email: row?.token_cipher ? row.email : null, mode: c.mode, testRecipient: c.testRecipient ?? null });
     }
     if (input.action === 'connect') {
       const state = randomToken(), verifier = randomToken(), nonce = randomToken(), binder = randomToken();
       const stateHash = await hash(state);
       const cipher = await seal({ verifier, nonce }, c.encryptionKey, `flow:${stateHash}`);
       const r = await db.rpc('gmail_begin_flow', { _user_id: uid, _state_hash: stateHash, _binder_hash: await hash(binder), _flow_cipher: cipher }); dbError(r.error);
-      return respond({ url: authorizationUrl(c, state, await hash(verifier), nonce) }, { 'Set-Cookie': cookie(state, binder, 600) });
+      // First-party navigation sets the callback cookie, independent of third-party cookie/CORS policies.
+      return respond({ url: callbackUrl(c), state, binder });
     }
     if (input.action === 'disconnect') {
       const r = await db.rpc('gmail_disconnect', { _user_id: uid }); dbError(r.error);
@@ -140,9 +141,23 @@ export async function mailboxHandler(req: Request): Promise<Response> {
 }
 
 export async function callbackHandler(req: Request): Promise<Response> {
-  let c: Config; let state = ''; let receivedRefresh: string | null = null; let saved = false;
+  let c: Config | undefined; let state = ''; let receivedRefresh: string | null = null; let saved = false;
   try {
-    c = configuration(); requireThat(req.method === 'GET', 'method_not_allowed', 405);
+    c = configuration();
+    if (req.method === 'POST') {
+      requireThat(req.headers.get('origin') === c.origin, 'origin_not_allowed', 403);
+      requireThat((req.headers.get('content-type') ?? '').startsWith('application/x-www-form-urlencoded'), 'invalid_start');
+      const body = await req.text(); requireThat(body.length < 512, 'invalid_start');
+      const form = new URLSearchParams(body);
+      state = form.get('state') ?? ''; const binder = form.get('binder') ?? '';
+      requireThat(/^[A-Za-z0-9_-]{43}$/.test(state) && /^[A-Za-z0-9_-]{43}$/.test(binder), 'invalid_start');
+      const stateHash = await hash(state);
+      const r = await admin(c).from('gmail_oauth_states').select('flow_cipher').eq('state_hash', stateHash).eq('binder_hash', await hash(binder)).gt('expires_at', new Date().toISOString()).maybeSingle();
+      dbError(r.error); requireThat(r.data, 'expired_or_used_state');
+      const flow = await open<{verifier: string; nonce: string}>(r.data.flow_cipher, c.encryptionKey, `flow:${stateHash}`);
+      return new Response(null, {status: 303, headers: { Location: authorizationUrl(c, state, await hash(flow.verifier), flow.nonce), 'Set-Cookie': cookie(c, state, binder, 600), 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' }});
+    }
+    requireThat(req.method === 'GET', 'method_not_allowed', 405);
     const u = new URL(req.url); state = u.searchParams.get('state') ?? '';
     requireThat(/^[A-Za-z0-9_-]{43}$/.test(state), 'invalid_state');
     const cookies = new Map((req.headers.get('cookie') ?? '').split(';').map(x => { const i = x.indexOf('='); return [x.slice(0, i).trim(), x.slice(i + 1)]; }));
@@ -153,25 +168,26 @@ export async function callbackHandler(req: Request): Promise<Response> {
     requireThat(!u.searchParams.has('error') && u.searchParams.getAll('code').length === 1, 'google_consent_declined');
     const code = u.searchParams.get('code')!; requireThat(code.length > 0 && code.length < 4096, 'invalid_code');
     const auth = await open<{ verifier: string; nonce: string }>(flow.flow_cipher, c.encryptionKey, `flow:${stateHash}`);
-    const data = await googleToken(c, { grant_type: 'authorization_code', code, redirect_uri: CALLBACK, code_verifier: auth.verifier });
+    const data = await googleToken(c, { grant_type: 'authorization_code', code, redirect_uri: callbackUrl(c), code_verifier: auth.verifier });
     receivedRefresh = typeof data.refresh_token === 'string' ? data.refresh_token : null;
     verifyScopes(data.scope);
     const verified = await jwtVerify(data.id_token, jwks, { issuer: ['https://accounts.google.com', 'accounts.google.com'], audience: c.clientId, algorithms: ['RS256'], requiredClaims: ['sub', 'exp', 'iat', 'nonce', 'email', 'email_verified'], maxTokenAge: '10m' });
     requireThat(verified.payload.aud === c.clientId && (!verified.payload.azp || verified.payload.azp === c.clientId), 'invalid_google_audience');
-    const identity = verifyIdentity(verified.payload, auth.nonce, c.pilotEmail);
+    const identity = verifyIdentity(verified.payload, auth.nonce);
     requireThat(receivedRefresh, 'missing_refresh_token');
     const { data: currentAuth, error: currentError } = await db.auth.admin.getUserById(flow.user_id); dbError(currentError);
-    requireThat(currentAuth.user?.email?.toLowerCase() === c.pilotEmail, 'pilot_user_only', 403);
+    requireThat(currentAuth.user, 'user_not_available', 403);
     const paid = await db.rpc('has_paid_access', { _user_id: flow.user_id }); dbError(paid.error); requireThat(paid.data === true, 'paid_access_required', 403);
     const cipher = await seal({ refresh_token: receivedRefresh }, c.encryptionKey, `mailbox:${flow.user_id}`);
     const r = await db.from('gmail_connections').update({ email: identity.email, google_subject: identity.sub, token_cipher: cipher, connected_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq('user_id', flow.user_id).eq('generation', flow.generation).select('user_id'); dbError(r.error); requireThat(r.data?.length === 1, 'connection_cancelled'); saved = true;
-    return callbackReturn(c.origin, state, 'connected');
+    return callbackReturn(c, state, 'connected');
   } catch {
     if (receivedRefresh && !saved) await revoke(receivedRefresh);
     // Fixed destination and fixed status only: no code, state, token or provider error in Location.
-    return callbackReturn('http://127.0.0.1:8080', state, 'error');
+    if (c) return callbackReturn(c, state, 'error');
+    return new Response('Gmail is not configured.', {status: 503, headers: {'Cache-Control': 'no-store'}});
   }
 }
-function callbackReturn(origin: string, state: string, result: string): Response {
-  return new Response(null, { status: 303, headers: { Location: `${origin}/settings?gmail=${result}`, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', ...(/^[A-Za-z0-9_-]{43}$/.test(state) ? { 'Set-Cookie': cookie(state, '', 0) } : {}) } });
+function callbackReturn(c: Config, state: string, result: string): Response {
+  return new Response(null, { status: 303, headers: { Location: `${c.origin}/settings?gmail=${result}`, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', ...(/^[A-Za-z0-9_-]{43}$/.test(state) ? { 'Set-Cookie': cookie(c, state, '', 0) } : {}) } });
 }

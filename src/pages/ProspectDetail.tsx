@@ -1,6 +1,5 @@
 import { GmailComposer } from '@/components/mailbox/GmailComposer';
 import { GmailHistory } from '@/components/mailbox/GmailHistory';
-import { gmailPilotEnabled } from '@/lib/gmail-mailbox';
 import { BrandLoading } from '@/components/BrandLoading';
 import { safeWebsiteUrl } from '@/lib/website-url';
 import { useState, useEffect } from 'react'
@@ -1047,7 +1046,7 @@ export default function ProspectDetail() {
               )}
 
               <div className="pt-4 space-y-2">
-                {gmailPilotEnabled && prospect.email && <GmailComposer source={{ kind: 'lead', id: prospect.id }} email={prospect.email} initialSubject={t('prospectDetail.contact.emailSubject', { company: prospect.company_name || '' })} onSent={() => { void loadData(); }} />}
+                {prospect.email && <GmailComposer key={prospect.id} source={{ kind: 'lead', id: prospect.id }} email={prospect.email} initialSubject={t('prospectDetail.contact.emailSubject', { company: prospect.company_name || '' })} onSent={() => { void loadData(); }} />}
                 <Button 
                   className="w-full"
                   onClick={() => {
@@ -1064,7 +1063,7 @@ export default function ProspectDetail() {
             </CardContent>
           </Card>
 
-          {gmailPilotEnabled && <GmailHistory leadId={prospect.id} refreshAt={prospect.last_activity_at} />}
+          {<GmailHistory leadId={prospect.id} refreshAt={prospect.last_activity_at} />}
           {/* Provenance (Recherche sur-mesure) */}
           {prospect.source === 'sourcing' && (
             <Card>

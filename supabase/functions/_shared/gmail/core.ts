@@ -1,6 +1,11 @@
-// Gmail pilot: send-only, local Supabase, explicit user action, no automatic retry.
+// Individual Gmail sending: existing WineExporters account, explicit action, no automatic retry.
 export const SCOPES = ['openid', 'https://www.googleapis.com/auth/userinfo.email', 'https://www.googleapis.com/auth/gmail.send'];
-export const CALLBACK = 'http://127.0.0.1:54321/functions/v1/gmail-oauth-callback';
+export function callbackUrl(c: Pick<Config, 'supabaseUrl'>): string {
+  const base = new URL(c.supabaseUrl);
+  // The local container address is not reachable by the browser.
+  const origin = ['kong', 'host.docker.internal'].includes(base.hostname) ? 'http://127.0.0.1:54321' : base.origin;
+  return `${origin}/functions/v1/gmail-oauth-callback`;
+}
 export class Fault extends Error {
   constructor(public code: string, public status = 400) { super(code); }
 }
@@ -24,13 +29,17 @@ export function address(s: unknown): string {
   const parsed = emails(s); requireThat(parsed.length === 1 && parsed[0] === s.toLowerCase(), 'invalid_recipient');
   return parsed[0];
 }
-export type Config = { supabaseUrl: string; clientId: string; clientSecret: string; encryptionKey: string; origin: string; mode: 'simulate' | 'send'; pilotEmail: string };
+export type Config = { supabaseUrl: string; clientId: string; clientSecret: string; encryptionKey: string; origin: string; mode: 'simulate' | 'send'; testRecipient?: string };
 export function validateConfig(c: Config): void {
-  const u = new URL(c.supabaseUrl);
-  requireThat(['127.0.0.1', 'localhost', 'kong', 'host.docker.internal'].includes(u.hostname) && u.protocol === 'http:', 'local_pilot_only', 503);
-  requireThat(c.origin === 'http://127.0.0.1:8080', 'local_origin_only', 503);
-  requireThat(c.clientId === '1073603990563-firtlpsnbdeeodr3ft2j880jhqjq98io.apps.googleusercontent.com', 'wrong_client', 503);
-  requireThat(c.pilotEmail === 'simon@exportvins.fr' && ['simulate', 'send'].includes(c.mode), 'invalid_pilot', 503);
+  const u = new URL(c.supabaseUrl), frontend = new URL(c.origin);
+  const local = ['127.0.0.1', 'localhost', 'kong', 'host.docker.internal'].includes(u.hostname);
+  requireThat((local && u.protocol === 'http:') || (u.protocol === 'https:' && /^[a-z0-9]+\.supabase\.co$/.test(u.hostname)), 'invalid_backend', 503);
+  requireThat(u.href === u.origin + '/' && !u.username && !u.password, 'invalid_backend', 503);
+  requireThat((frontend.protocol === 'https:' || (frontend.protocol === 'http:' && ['127.0.0.1','localhost'].includes(frontend.hostname))) && c.origin === frontend.origin && !frontend.username && !frontend.password, 'invalid_frontend_origin', 503);
+  requireThat(/^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/.test(c.clientId), 'invalid_google_client', 503);
+  requireThat(['simulate', 'send'].includes(c.mode), 'invalid_send_mode', 503);
+  if (c.testRecipient) address(c.testRecipient);
+  requireThat(c.clientSecret.length > 10, 'missing_google_secret', 503);
   requireThat(unb64(c.encryptionKey).length === 32, 'invalid_encryption_key', 503);
 }
 export async function seal(value: unknown, key: string, context: string): Promise<string> {
@@ -57,7 +66,7 @@ export function messageInput(raw: any): Message {
 }
 export function documentPath(fileUrl: string, supabaseUrl: string, userId: string): string {
   const u = new URL(fileUrl), base = new URL(supabaseUrl);
-  const publicLocal = new URL(CALLBACK).origin;
+  const publicLocal = new URL(callbackUrl({supabaseUrl})).origin;
   requireThat([base.origin, publicLocal].includes(u.origin) && !u.username && !u.password && !u.search && !u.hash, 'invalid_document_location');
   const prefix = '/storage/v1/object/public/documents/';
   requireThat(u.pathname.startsWith(prefix), 'invalid_document_location');
@@ -100,7 +109,7 @@ export interface SendDeps {
 export async function sendMessage(raw: unknown, userId: string, c: Config, d: SendDeps): Promise<Claim> {
   const msg = messageInput(raw);
   await d.authorize(msg.source, msg.recipient);
-  if (c.mode === 'send') requireThat(msg.recipient === c.pilotEmail, 'pilot_recipient_only', 403);
+  if (c.mode === 'send' && c.testRecipient) requireThat(msg.recipient === c.testRecipient, 'test_recipient_only', 403);
   const docs = await d.attachments(msg.documentIds);
   const connection = await d.connection(); requireThat(connection, 'mailbox_not_connected', 409);
   const rawMime = mime(connection.email, msg, docs);
@@ -127,11 +136,11 @@ export async function sendMessage(raw: unknown, userId: string, c: Config, d: Se
 }
 export function authorizationUrl(c: Config, state: string, challenge: string, nonce: string): string {
   const u = new URL('https://accounts.google.com/o/oauth2/v2/auth');
-  u.search = new URLSearchParams({ client_id: c.clientId, redirect_uri: CALLBACK, response_type: 'code', scope: SCOPES.join(' '), access_type: 'offline', prompt: 'consent', include_granted_scopes: 'false', state, code_challenge: challenge, code_challenge_method: 'S256', nonce }).toString();
+  u.search = new URLSearchParams({ client_id: c.clientId, redirect_uri: callbackUrl(c), response_type: 'code', scope: SCOPES.join(' '), access_type: 'offline', prompt: 'consent', include_granted_scopes: 'false', state, code_challenge: challenge, code_challenge_method: 'S256', nonce }).toString();
   return u.href;
 }
-export function verifyIdentity(p: any, nonce: string, pilotEmail: string): { sub: string; email: string } {
-  requireThat(p.nonce === nonce && typeof p.sub === 'string' && p.sub.length > 0 && p.email_verified === true && address(p.email) === pilotEmail, 'invalid_google_identity', 403);
+export function verifyIdentity(p: any, nonce: string): { sub: string; email: string } {
+  requireThat(p.nonce === nonce && typeof p.sub === 'string' && p.sub.length > 0 && p.email_verified === true, 'invalid_google_identity', 403);
   return { sub: p.sub, email: address(p.email) };
 }
 export function verifyScopes(value: unknown): void {

@@ -1,16 +1,21 @@
 import { supabase } from '@/integrations/supabase/client';
-export const gmailPilotEnabled = import.meta.env.MODE === 'gmail-pilot' && typeof location !== 'undefined' && location.origin === 'http://127.0.0.1:8080';
 export type MailSource = { kind: 'lead' | 'weekly'; id: string };
-export type MailStatus = { connected: boolean; email: string | null; mode: 'simulate' | 'send' };
+export type MailStatus = { connected: boolean; email: string | null; mode: 'simulate' | 'send'; testRecipient?: string | null };
 export type MailResult = { id: string; status: 'delivering' | 'needs_review' | 'accepted' | 'sent' | 'simulated'; lead_id?: string };
 export async function gmailApi<T>(body: unknown): Promise<T> {
-  if (!gmailPilotEnabled) throw new Error('gmail_disabled');
-  const { data } = await supabase.auth.getSession();
-  if (!data.session) throw new Error('not_authenticated');
-  const response = await fetch('/functions/v1/gmail-mailbox', {
-    method: 'POST', credentials: 'include', headers: { Authorization: `Bearer ${data.session.access_token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
-  });
-  const result = await response.json();
-  if (!response.ok) throw new Error(result.error ?? 'gmail_unavailable');
-  return result;
+  const { data, error } = await supabase.functions.invoke('gmail-mailbox', { body });
+  if (error || data?.error) throw new Error(data?.error ?? 'gmail_unavailable');
+  return data as T;
+}
+export function beginGmailConsent(start: {url: string; state: string; binder: string}): void {
+  const url = new URL(start.url);
+  if (url.origin !== 'https://dmgafmigqfycyaopdviw.supabase.co' || url.pathname !== '/functions/v1/gmail-oauth-callback' || url.search || url.hash) throw new Error('invalid_callback');
+  // Top-level POST establishes a first-party HttpOnly cookie on the Supabase callback host.
+  const form = document.createElement('form');
+  form.method = 'POST'; form.action = url.href;
+  for (const name of ['state','binder'] as const) {
+    if (!/^[A-Za-z0-9_-]{43}$/.test(start[name])) throw new Error('invalid_flow');
+    const input = document.createElement('input'); input.type = 'hidden'; input.name = name; input.value = start[name]; form.appendChild(input);
+  }
+  document.body.appendChild(form); form.submit();
 }
