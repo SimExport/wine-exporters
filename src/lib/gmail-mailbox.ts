@@ -7,7 +7,7 @@ export async function gmailApi<T>(body: unknown): Promise<T> {
   if (!gmailPilotEnabled) throw new Error('gmail_disabled');
   const { data } = await supabase.auth.getSession();
   if (!data.session) throw new Error('not_authenticated');
-  const response = await fetch('http://127.0.0.1:54321/functions/v1/gmail-mailbox', {
+  const response = await fetch('/functions/v1/gmail-mailbox', {
     method: 'POST', credentials: 'include', headers: { Authorization: `Bearer ${data.session.access_token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   });
   const result = await response.json();

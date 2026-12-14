@@ -9,8 +9,10 @@ import { directoryPrerenderPlugin } from './scripts/directory-prerender';
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
   server: {
-    host: "::",
+    host: mode === 'gmail-pilot' ? "127.0.0.1" : "::",
     port: 8080,
+    // Same-origin proxy keeps the HttpOnly OAuth binder usable despite Kong's local wildcard CORS.
+    ...(mode === 'gmail-pilot' ? { proxy: { '/functions/v1/gmail-mailbox': { target: 'http://127.0.0.1:54321', changeOrigin: false } } } : {}),
   },
   plugins: [
     directoryPublicationPlugin(),
