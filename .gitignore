@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Gmail credentials stay local
+supabase/functions/.env
+supabase/functions/.env.*
+client_secret_*.json
+supabase/.temp/

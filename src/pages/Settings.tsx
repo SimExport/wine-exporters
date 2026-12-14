@@ -1,3 +1,4 @@
+import { GmailConnection } from '@/components/mailbox/GmailConnection';
 import { BrandLoading } from '@/components/BrandLoading';
 import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -241,6 +242,7 @@ const Settings = () => {
   return <div className="we-page-shell space-y-5">
       <h1 className="we-page-title">{t('settings.title')}</h1>
 
+      {<GmailConnection />}
       {/* Account Settings */}
       <Card>
         <CardHeader>
