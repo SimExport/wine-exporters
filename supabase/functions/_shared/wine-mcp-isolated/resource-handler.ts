@@ -11,7 +11,8 @@ const json = (value: unknown, status = 200, headers = {}) => new Response(JSON.s
 });
 const ro = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const spend = { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false };
-const country = z.string().trim().min(2).max(70).regex(/^[\p{L}\p{M} .’'()&-]+$/u);
+// Validate Unicode on the server. JSON Schema consumers may not support JS Unicode property escapes.
+const country = z.string().trim().min(2).max(70).refine(value => /^[\p{L}\p{M} .’'()&-]+$/u.test(value));
 const approval = { request_id: z.string().uuid().describe("Keep this ID for retries of the same approved extraction."), confirm_credit_spend: z.literal(true) };
 const action = { request_id: z.string().uuid().describe("Reuse this ID only for retries of the same confirmed CRM action."), confirm_action: z.literal(true) };
 return async (req: Request): Promise<Response> => {
@@ -47,7 +48,7 @@ return async (req: Request): Promise<Response> => {
     tool("get_account_credits", "wineexporters:account", {}, ro, "Read the connected winery's shared export credit balance. No debit.");
     tool("get_market_overview", "wineexporters:importers", { country }, ro, "Count stored importer records for one country. No identities or debit.");
     tool("search_importers", "wineexporters:importers", { country,
-      company_name: z.string().trim().min(2).max(100).regex(/^[\p{L}\p{M}\p{N} .’'()&-]+$/u).optional(),
+      company_name: z.string().trim().min(2).max(100).refine(value => /^[\p{L}\p{M}\p{N} .’'()&-]+$/u.test(value)).optional(),
       keyword: z.string().trim().min(1).max(120).optional(), limit: z.number().int().min(1).max(30).default(5),
       offset: z.number().int().min(0).max(30000).default(0),
       request_id: z.string().uuid().optional(), confirm_credit_spend: z.boolean().optional() }, ro,
@@ -79,7 +80,31 @@ return async (req: Request): Promise<Response> => {
       "After approval, record an actual interaction on this winery's prospect. Never sends mail. Use draft_prepared for unsent drafts, provider_reported_sent only after separate connector success, user_reported_sent only after user confirmation. Reuse request_id for retries.");
     const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
     await server.connect(transport);
-    try { return await transport.handleRequest(req); } finally { await server.close(); }
+    try {
+      // Only inspect discovery results and transport errors. Never log request
+      // data, identifiers, tool output, tokens or free-form error messages.
+      const size = Number(req.headers.get("content-length"));
+      let listing = false;
+      if (req.method === "POST" && size > 0 && size <= 4096) {
+        try { listing = (await req.clone().json())?.method === "tools/list"; } catch { /* SDK validates */ }
+      }
+      const response = await transport.handleRequest(req);
+      if ((response.status === 400 || (response.status === 200 && listing))
+          && response.headers.get("content-type")?.includes("application/json")) {
+        try {
+          const rpc = await response.clone().json();
+          if (Array.isArray(rpc?.result?.tools)) {
+            console.info("wine_mcp_catalog", { count: rpc.result.tools.length });
+          } else if (response.status === 400) {
+            console.info("wine_mcp_transport", {
+              code: Number.isInteger(rpc?.error?.code) ? rpc.error.code : null,
+              unsupportedVersion: String(rpc?.error?.message).includes("Unsupported protocol version"),
+            });
+          }
+        } catch { /* Diagnostics must never alter responses. */ }
+      }
+      return response;
+    } finally { await server.close(); }
   } catch (e) {
     if (e instanceof OAuthError && e.status === 401) return json({ error: "invalid_token" }, 401, challenge);
     return json({ error: "service_unavailable" }, 503);

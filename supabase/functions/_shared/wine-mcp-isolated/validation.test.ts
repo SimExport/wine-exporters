@@ -1,3 +1,4 @@
+import { createResourceHandler } from "./resource-handler.ts";
 import { createBroker, hash, SCOPES, TOKEN_TTL } from "./oauth-core.ts";
 import { activeSubscription } from "./subscription.ts";
 import { publicConfig, LINKING_RELEASE_APPROVED } from "./public-config.ts";
@@ -96,4 +97,47 @@ Deno.test("Stripe eligibility: four real plan IDs, inactive, paused, mismatched,
  assert(await activeSubscription({...account,stripe_customer_id:null},"fake-key",mock(ids[0]) as typeof fetch));
  assert(!await activeSubscription({...account,stripe_customer_id:null},"fake-key",mock(ids[0],"active",false,false,true) as typeof fetch));
  assert(!await activeSubscription(account,"",mock(ids[0]) as typeof fetch));
+});
+
+Deno.test("MCP discovery is portable and preserves subscription, scope and Unicode checks", async () => {
+  let scopes: readonly string[] = SCOPES;
+  let active = true;
+  let calls = 0;
+  const handler = createResourceHandler(config, async op => {
+    if (op === "introspect") return { scopes };
+    calls++;
+    return { ok: true };
+  }, async () => active);
+  const post = (method: string, params?: unknown, auth = true) => handler(new Request(resource, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json", Accept: "application/json, text/event-stream",
+      ...(auth ? { Authorization: "Bearer wemcp_" + "a".repeat(43) } : {}),
+    },
+    body: JSON.stringify({ jsonrpc: "2.0", method, params,
+      id: method.startsWith("notifications/") ? undefined : 1 }),
+  }));
+  assert((await post("tools/list", undefined, false)).status === 401);
+  assert((await post("initialize", { protocolVersion: "2025-11-25", capabilities: {},
+    clientInfo: { name: "test", version: "1" } })).status === 200);
+  assert((await post("notifications/initialized")).status === 202);
+  const list = async () => (await (await post("tools/list")).json()).result.tools;
+  const tools = await list();
+  assert(tools.length === 14);
+  for (const t of tools) {
+    assert(!JSON.stringify(t.inputSchema).includes("\\p{"), t.name);
+    assert(t._meta.securitySchemes[0].type === "oauth2");
+  }
+  const market = async (country: string) => (await post("tools/call",
+    { name: "get_market_overview", arguments: { country } })).json();
+  assert(!(await market("Côte d’Ivoire")).result.isError);
+  assert(!(await market("日本")).result.isError);
+  assert((await market("a123")).result.isError);
+  scopes = ["wineexporters:account"];
+  assert((await list()).length === 2);
+  const denied = await market("Austria");
+  assert(denied.error || denied.result?.isError);
+  assert(calls === 2);
+  active = false;
+  assert((await post("tools/list")).status === 403);
 });
