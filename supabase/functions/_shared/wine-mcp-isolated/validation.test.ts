@@ -1,3 +1,4 @@
+import { createResourceHandler } from "./resource-handler.ts";
 import { createBroker, hash, SCOPES, TOKEN_TTL } from "./oauth-core.ts";
 import { activeSubscription } from "./subscription.ts";
 import { publicConfig, LINKING_RELEASE_APPROVED } from "./public-config.ts";
@@ -99,7 +100,6 @@ Deno.test("Stripe eligibility: four real plan IDs, inactive, paused, mismatched,
 });
 
 Deno.test("MCP discovery is portable and preserves subscription, scope and Unicode checks", async () => {
-  const { createResourceHandler } = await import("./resource-handler.ts");
   let scopes: readonly string[] = SCOPES;
   let active = true;
   let calls = 0;
