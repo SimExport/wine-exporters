@@ -1,0 +1,66 @@
+---
+import Base from '../layouts/Base.astro';
+import { LINKS as L } from '../lib/links';
+---
+<Base title="Campagnes email · WineExporters" description="Des campagnes de prospection rédigées en anglais, signées au nom de votre domaine, envoyées par notre équipe après votre validation." path="/campagnes">
+<main>
+<header class="phero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Fil d'Ariane"><a href="/">Accueil</a><span>/</span><span>Campagnes email</span></nav>
+    <span class="eyebrow">Les campagnes email</span>
+    <h1>Faites connaître vos vins. <span class="hl">Nous gérons la campagne.</span></h1>
+    <p class="lead">Une nouvelle cuvée à présenter ? Un marché à développer ? Vous choisissez les pays ciblés, les vins à présenter et les documents à transmettre. Nous prenons en charge la préparation et l'envoi.</p>
+    <div class="phero-cta"><a class="btn btn-gold" href={L.marketAnalysis}>Voir mes importateurs <span aria-hidden="true">→</span></a><a class="btn btn-ghost-light" href={L.demoRequest}>Demander une démo</a></div>
+    <div class="pstats"><div class="mchip gold"><b data-odo>1</b><span>campagne gérée incluse / mois</span></div></div>
+  </div>
+</header>
+<section class="sec" aria-label="Ce que nous faisons">
+  <div class="wrap split">
+    <div class="split-copy">
+      <span class="eyebrow">Ce que nous prenons en charge</span>
+      <h2>Vous restez concentré sur votre domaine.</h2>
+      <ul class="checks"><li>Rédaction du message commercial</li><li>Adaptation aux marchés ciblés</li><li>Rédaction en anglais, signée au nom de votre domaine</li><li>Préparation et gestion des envois</li><li>Optimisation de la délivrabilité</li><li>Suivi des résultats et des premiers signaux d'intérêt</li></ul>
+      <p class="closing">Votre prochaine campagne export commence en quelques clics.</p>
+    </div>
+    <div class="stage-mock"><div class="mock" data-anim="prosp2">
+              <div class="mock-bar"><i></i><i></i><i></i><span>Tableau de bord</span><small>Aperçu</small></div>
+              <div class="mb">
+                <div class="head"><b>Vos importateurs de la semaine</b></div>
+                <div class="row"><span class="grow"><span class="nm">Copenhagen Wine House</span><span class="why">Danemark · importe des rouges du Sud</span></span><span class="badge b-wine prep">Préparer mon email</span></div>
+                <div class="draft"><span class="d-sub">Objet : <span class="typed2" data-text="Southern French reds for Copenhagen Wine House">Southern French reds for Copenhagen Wine House</span></span><span class="d-line"></span><span class="d-line short"></span></div>
+                <div class="row"><span class="grow"><span class="nm">Amsterdam Wijnen</span><span class="why">Pays-Bas · portefeuille bio</span></span><span class="badge b-ok">Contacté</span></div>
+                <div class="row" style="display:grid;gap:8px"><span class="head" style="padding:0"><b>Campagne · Europe du Nord</b><span class="badge b-ok">Envoyée</span></span><span class="bar"><i style="width:78%"></i></span></div>
+              </div>
+            </div></div>
+  </div>
+</section>
+
+<section class="sec dark" aria-label="Le déroulé">
+  <div class="wrap split rev">
+    <div class="split-copy">
+      <span class="eyebrow">Le déroulé</span>
+      <h2>De votre brief à la boîte de réception de l'importateur.</h2>
+      <p>Vous validez, nous envoyons. Aucune campagne ne part sans votre accord.</p>
+    </div>
+    <ol class="flow"><li><div><b>Vous choisissez</b><span>Les pays ciblés, les cuvées à mettre en avant et les documents à joindre.</span></div></li><li><div><b>Nous rédigeons</b><span>Un email en anglais, adapté au marché, signé au nom de votre domaine.</span></div></li><li><div><b>Vous validez</b><span>Vous relisez l'aperçu de la campagne avant son envoi.</span></div></li><li><div><b>Nous envoyons</b><span>L'envoi et la délivrabilité sont gérés par notre équipe.</span></div></li><li><div><b>Vous suivez</b><span>Ouvertures, clics et réponses remontent dans votre espace.</span></div></li></ol>
+  </div>
+</section>
+
+<section class="sec white" aria-label="Signaux d'intérêt">
+  <div class="wrap">
+    <div class="sec-head"><span class="eyebrow">Les signaux d'intérêt</span><h2>Un importateur intéressé le dit en un clic.</h2><p>Chaque campagne permet à l'importateur de signaler ce qu'il souhaite recevoir. Il laisse ses coordonnées, et vous le recontactez directement.</p></div>
+    <div class="chips" style="margin-top:8px"><span>Recevoir des échantillons</span><span>Demander la liste de prix</span><span>Recevoir la présentation</span><span>Recevoir les fiches techniques</span><span>Planifier une visio</span><span>Planifier un appel téléphonique</span></div>
+  </div>
+</section>
+</main>
+<section class="final sub-final" aria-label="Commencer">
+  <div class="wrap final-in">
+    <h2>Vos prochains importateurs sont <em>à&nbsp;quelques contacts.</em></h2>
+    <p>Arrêtez de prospecter au hasard. Avancez, semaine après semaine.</p>
+    <div class="final-cta">
+      <a class="btn btn-gold" href={L.marketAnalysis}>Voir mes importateurs <span aria-hidden="true">→</span></a>
+      <a class="btn btn-ghost-light" href={L.demoRequest}>Demander une démo</a>
+    </div>
+  </div>
+</section>
+</Base>

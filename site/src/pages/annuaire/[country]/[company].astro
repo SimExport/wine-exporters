@@ -1,0 +1,40 @@
+---
+import Base from '../../../layouts/Base.astro';
+import FinalCta from '../../../components/FinalCta.astro';
+import { LINKS } from '../../../lib/links';
+import { COUNTRIES, getCompanies, type DirectoryCountry, type PublicDirectoryCompany } from '../../../lib/data';
+
+export function getStaticPaths() {
+  return getCompanies().flatMap(company => {
+    const country = COUNTRIES.find(row => row.code === company.countryCode);
+    return country ? [{ params: { country: country.slug, company: company.slug }, props: { country, company } }] : [];
+  });
+}
+interface Props { country: DirectoryCountry; company: PublicDirectoryCompany }
+const { country, company } = Astro.props;
+const path = `/annuaire/${country.slug}/${company.slug}.html`;
+---
+<Base title={`${company.name} | WineExporters`} description={company.description} path={path}>
+<main>
+<header class="phero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Fil d'Ariane"><a href="/">Accueil</a><span>/</span><a href="/annuaire.html">Annuaire</a><span>/</span><a href={`/annuaire/${country.slug}.html`}>{country.fr}</a><span>/</span><span>{company.name}</span></nav>
+    <span class="eyebrow">{country.flag} Importateur · {country.fr}</span>
+    <h1 style="max-width:20ch;font-size:clamp(40px,6vw,76px)">{company.name}</h1>
+    <p class="lead">{company.description}</p>
+    <div class="phero-cta">
+      <a class="btn btn-gold" href={company.website} target="_blank" rel="noopener noreferrer">Site officiel <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</header>
+<section class="sec" aria-labelledby="src-t">
+  <div class="wrap">
+    <div class="sec-head"><h2 id="src-t">Sources publiques</h2></div>
+    <ul class="src-list">{company.sources.map(source => <li><a href={source} target="_blank" rel="noopener noreferrer">{source}</a></li>)}</ul>
+    <p class="note" style="margin-top:24px">Les coordonnées ne sont pas publiées ici. Pour obtenir une shortlist adaptée à vos vins, choisissez ce pays dans le <a href={LINKS.marketAnalysis}>formulaire d’analyse de marché</a>.</p>
+    <a class="back" href={`/annuaire/${country.slug}.html`}>← Importateurs · {country.fr}</a>
+  </div>
+</section>
+</main>
+<FinalCta />
+</Base>

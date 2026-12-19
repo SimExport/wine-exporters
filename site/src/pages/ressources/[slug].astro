@@ -1,0 +1,101 @@
+---
+import Base from '../../layouts/Base.astro';
+import FinalCta from '../../components/FinalCta.astro';
+import { SITE_URL } from '../../lib/links';
+import { ctaBlock, renderMarkdown } from '../../lib/markdown';
+import { articlePath, formatDate, getArticles, pickRelated, readingTime, type Article } from '../../lib/data';
+
+export async function getStaticPaths() {
+  const articles = await getArticles();
+  return articles.map(article => ({ params: { slug: article.slug }, props: { article, articles } }));
+}
+
+interface Props { article: Article; articles: Article[] }
+const { article, articles } = Astro.props;
+
+const path = articlePath(article.slug);
+const url = article.canonical_url || `${SITE_URL}${path}`;
+const title = article.meta_title || article.seo_title || `${article.title} | WineExporters`;
+const description = article.meta_description || article.excerpt || '';
+const image = article.og_image || article.featured_image || undefined;
+const { html, headings } = renderMarkdown(article.content);
+const faq = (article.faq ?? []).filter(item => item.question?.trim() && item.answer?.trim());
+const cta = article.cta_type || 'market_analysis';
+const related = pickRelated(article, articles);
+const minutes = readingTime(article);
+const wasUpdated = Date.parse(article.updated_at) - Date.parse(article.published_at) > 86_400_000;
+const toc = faq.length ? [...headings, { id: 'faq', text: 'Questions fréquentes' }] : headings;
+const authorInitials = (article.author || 'WineExporters').split(/\s+/).map(part => part[0]).join('').slice(0, 2).toUpperCase();
+
+// Mêmes données structurées que l'app (src/lib/seo-articles.ts, buildArticleHead).
+const jsonLd: Record<string, unknown>[] = [
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: article.seo_title || article.title, description, inLanguage: article.language,
+    datePublished: article.published_at, dateModified: article.updated_at,
+    author: { '@type': 'Organization', name: article.author || 'WineExporters' },
+    publisher: { '@type': 'Organization', name: 'WineExporters', url: SITE_URL },
+    mainEntityOfPage: url, ...(image ? { image } : {}),
+  },
+  {
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'WineExporters', item: SITE_URL },
+      { '@type': 'ListItem', position: 2, name: 'Ressources', item: `${SITE_URL}/ressources` },
+      { '@type': 'ListItem', position: 3, name: article.title, item: url },
+    ],
+  },
+];
+if (faq.length) jsonLd.push({
+  '@context': 'https://schema.org', '@type': 'FAQPage',
+  mainEntity: faq.map(item => ({ '@type': 'Question', name: item.question, acceptedAnswer: { '@type': 'Answer', text: item.answer } })),
+});
+const eyebrow = [article.category, article.country].filter(Boolean).join(' · ');
+---
+<Base title={title} description={description} path={path} type="article" jsonLd={jsonLd}>
+<main>
+<div class="read-progress" aria-hidden="true"></div>
+<header class="phero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Fil d'Ariane"><a href="/">Accueil</a><span>/</span><a href="/ressources">Blog</a>{article.category && <Fragment><span>/</span><span>{article.category}</span></Fragment>}</nav>
+    {eyebrow && <span class="eyebrow">{eyebrow}</span>}
+    <h1 style="max-width:20ch;font-size:clamp(40px,6vw,76px)">{article.title}</h1>
+    {article.excerpt && <p class="lead">{article.excerpt}</p>}
+    <div class="meta">
+      {article.author && <span>Par <b>{article.author}</b></span>}
+      <span>Publié le <b>{formatDate(article.published_at)}</b></span>
+      {wasUpdated && <span>Mis à jour le <b>{formatDate(article.updated_at)}</b></span>}
+      <span><b>{minutes} min</b> de lecture</span>
+    </div>
+  </div>
+</header>
+<div class="wrap art-grid">
+  <nav class="toc" aria-label="Sommaire"><p>Sommaire</p>{toc.map(item => <a href={`#${item.id}`}>{item.text}</a>)}</nav>
+  <article class="art" lang={article.language}>
+    {article.featured_image && <img class="art-cover" src={article.featured_image} alt="" />}
+    <Fragment set:html={html} />
+    {faq.length > 0 && <Fragment>
+      <h2 id="faq">Questions fréquentes</h2>
+      <div class="qa">{faq.map((item, index) => <details open={index === 0}><summary>{item.question}</summary><p>{item.answer}</p></details>)}</div>
+    </Fragment>}
+    {(cta === 'market_analysis' || cta === 'both') && <Fragment set:html={ctaBlock('market_analysis')} />}
+    {(cta === 'demo' || cta === 'both') && <Fragment set:html={ctaBlock('demo')} />}
+    {article.author && <div class="author"><span class="av">{authorInitials}</span><div><b>{article.author}</b>{article.author === 'Simon Lemonnier' && <span>Fondateur de WineExporters</span>}</div></div>}
+  </article>
+</div>
+{related.length > 0 && <section class="sec white" aria-labelledby="related-t">
+  <div class="wrap">
+    <div class="sec-head"><h2 id="related-t">À lire aussi</h2></div>
+    <div class="cards3">{related.map(item => (
+      <a class="card2 post-card" href={articlePath(item.slug)}>
+        {item.category && <span class="cat">{item.category}</span>}
+        <h3>{item.title}</h3>
+        {item.excerpt && <p>{item.excerpt}</p>}
+        <span class="go">Lire l'article →</span>
+      </a>))}
+    </div>
+  </div>
+</section>}
+</main>
+<FinalCta />
+</Base>

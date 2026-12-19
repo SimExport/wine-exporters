@@ -1,0 +1,334 @@
+---
+import Base from '../layouts/Base.astro';
+import { LINKS as L } from '../lib/links';
+---
+<Base title="WineExporters · Trouvez vos importateurs de vin" description="WineExporters vous permet d'identifier, contacter, relancer et suivre vos importateurs, depuis une seule plateforme." path="/" home>
+<!-- HERO -->
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-text">
+      <span class="eyebrow">La plateforme export des domaines viticoles</span>
+      <h1>Trouvez vos importateurs <span class="rot-line"><span class="rot" id="rot"><span id="rot-txt">à Tokyo</span></span>.</span></h1>
+      <p class="sub">WineExporters vous permet d'<b>identifier, contacter, relancer et suivre</b> vos importateurs, depuis une seule plateforme.</p>
+      <div class="hero-cta">
+        <a class="btn btn-gold" href={L.marketAnalysis}>Voir mes importateurs <span aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost-light" href={L.demoRequest}>Demander une démo</a>
+      </div>
+      <p class="cta-note">Analyse de marché gratuite</p>
+    </div>
+  </div>
+  <div class="map" aria-hidden="true">
+    <canvas id="map"></canvas>
+    <div class="map-chips">
+      <div class="mchip"><b data-odo>27 000+</b><span>fiches de contacts</span></div>
+      <div class="mchip"><b data-odo>145+</b><span>pays couverts</span></div>
+      <div class="mchip gold"><b data-odo>97</b><span>demandes d'acheteurs publiées</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- BANDEAU DES DOMAINES ABONNÉS -->
+<section class="trust" aria-label="Domaines qui utilisent WineExporters">
+  <div class="logos">
+    <div class="wrap"><p class="logos-label big">Ils utilisent <img class="inline-logo" src="logo-bordeaux.svg" alt="WineExporters" width="1846" height="606"> pour développer leurs ventes export</p></div>
+    <div class="logo-strip"><div class="logo-track" id="ustrip"></div></div>
+  </div>
+</section>
+
+<!-- PROBLÈME -->
+<section class="problem" aria-labelledby="pb-t">
+  <div class="wrap">
+    <span class="eyebrow">Le problème</span>
+    <h2 id="pb-t">Vous faites du bon vin. Mais trouver des acheteurs prend du temps.</h2>
+    <ul class="strikes" id="strikes">
+      <li><span>Chercher des coordonnées.</span></li>
+      <li><span>Deviner qui contacter.</span></li>
+      <li><span>Relancer dans le vide.</span></li>
+      <li><span>Tout suivre dans Excel.</span></li>
+    </ul>
+    <p class="turn rv">Trouver des importateurs ne suffit pas. <em>Il faut en faire des clients.</em></p>
+  </div>
+</section>
+
+<!-- OPPORTUNITÉS -->
+<section class="opps" id="opportunites" aria-labelledby="opp-t">
+  <div class="wrap opps-grid">
+    <div>
+      <span class="eyebrow">Demandes d'acheteurs</span>
+      <h2 id="opp-t" class="rv">Et si vos prochains acheteurs vous cherchaient déjà ?</h2>
+      <p class="opps-lead">Des importateurs et acheteurs internationaux publient ce qu'ils cherchent. Vous leur répondez directement.</p>
+      <div class="opp-stat"><b data-odo>97</b><span>demandes d'acheteurs actuellement publiées sur la plateforme</span></div>
+      <div class="kinds">
+        <div class="kind"><b>Vérifiées</b><span>Notre équipe relit chaque demande avant de la publier.</span></div>
+        <div class="kind"><b>En un clic</b><span>La demande rejoint votre suivi commercial, prête à traiter.</span></div>
+      </div>
+      <div class="opps-cta"><a class="btn btn-gold" href="/demandes-acheteurs">Voir les demandes d'acheteurs <span aria-hidden="true">→</span></a></div>
+      <p class="imp-link">Vous êtes importateur ? <a href={L.publishRequest}>Publiez votre recherche de vins</a>, gratuitement et sans compte.</p>
+    </div>
+    <div class="feed-wrap" aria-hidden="true">
+      <div class="feed-top"><span>Demandes d'acheteurs · aperçu</span><span class="live">Nouvelles demandes</span></div>
+      <div class="feed" id="feed">
+        <div class="fc new"><div class="ft"><span class="badge b-info">Demande directe</span><span class="add">+ Ajouter au suivi</span></div><div class="t">Recherche de vins rouges bio</div><div class="m"><span>Allemagne</span><span>6 000 bouteilles / an</span></div></div>
+        <div class="fc"><div class="ft"><span class="badge b-info">Demande directe</span><span class="add">+ Ajouter au suivi</span></div><div class="t">Distributeur cherche blancs secs de Loire</div><div class="m"><span>Belgique</span><span>Réseau de cavistes</span></div></div>
+        <div class="fc"><div class="ft"><span class="badge b-info">Demande directe</span><span class="add">+ Ajouter au suivi</span></div><div class="t">Importateur cherche Bordeaux AOC</div><div class="m"><span>Japon</span><span>Référencement CHR</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONVICTION -->
+<section class="conv" aria-label="Notre conviction">
+  <div class="wrap">
+    <p class="conv-text" id="conv">Vous n'avez pas besoin d'être directeur export pour développer vos ventes à l'international.</p>
+    <p class="conv-foot">Il vous faut les bons contacts, les bons outils et une méthode. Une méthode née du terrain, chez ExportVins.</p>
+  </div>
+</section>
+
+<!-- COMMENT ÇA MARCHE -->
+<section class="how" id="comment" aria-labelledby="how-t">
+  <div class="wrap">
+    <div class="how-head rv">
+      <span class="eyebrow">Comment ça marche</span>
+      <h2 id="how-t">Du premier contact à la commande.</h2>
+      <p>Quatre étapes, une seule plateforme.</p>
+      <a class="more" href="/comment-ca-marche">Le parcours en détail →</a>
+    </div>
+
+    <div class="scrolly" id="scrolly">
+      <div class="stage" aria-hidden="true">
+        <div class="screen" id="screen"></div>
+      </div>
+
+      <div class="steps">
+        <article class="st">
+          <span class="st-n">01</span>
+          <h3>Trouvez</h3>
+          <p>27 000+ fiches de contacts dans 145+ pays. Filtrez par pays, activité et positionnement.</p>
+          <div class="tags"><span>Importateurs</span><span>Distributeurs</span><span>Cavistes</span></div>
+          <a class="more" href="/base-acheteurs">Tout sur la base acheteurs →</a>
+          <div class="inline-mock">
+            <div class="mock" data-anim="base">
+              <div class="mock-bar"><i></i><i></i><i></i><span>Base acheteurs</span><small>Aperçu</small></div>
+              <div class="mb">
+                <div class="search"><span aria-hidden="true">⌕</span><span class="typed" data-text="Importateurs de vin en Allemagne">Importateurs de vin en Allemagne</span><i class="caret"></i></div>
+                <div class="filters"><span class="on">Allemagne</span><span>Importateur</span><span>Distributeur</span><span>Caviste</span></div>
+                <div class="row"><span class="nm">Berlin Vintage</span><span class="c">Importateur</span></div>
+                <div class="row"><span class="nm">Nordic Cellars</span><span class="c">Distributeur</span></div>
+                <div class="row"><span class="nm">Atlantic Imports</span><span class="c">Grossiste</span></div>
+                <div class="row"><span class="nm blur">Weinhandel Muster</span><span class="c blur">Caviste</span></div>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="st">
+          <span class="st-n">02</span>
+          <h3>Ciblez</h3>
+          <p>Choisissez un marché. Recevez les importateurs les plus adaptés à votre domaine, avec un score et le pourquoi.</p>
+          <div class="tags"><span>Score de pertinence</span><span>Synthèse marché</span></div>
+          <a class="more" href="/base-acheteurs#ciblage">Tout sur le ciblage →</a>
+          <div class="inline-mock">
+            <div class="mock" data-anim="cible">
+              <div class="mock-bar"><i></i><i></i><i></i><span>Ciblage · Suède</span><small>Aperçu</small></div>
+              <div class="mb">
+                <div class="scan"><span>Analyse de votre domaine et du marché</span><span class="bar"><i></i></span></div>
+                <div class="row"><span class="grow"><span class="nm">Nordic Cellars</span><span class="why">Portefeuille bio, gamme 8 à 15 € EXW</span></span><span class="score" data-odo>92</span></div>
+                <div class="row"><span class="grow"><span class="nm blur">Stockholm Vinhus</span><span class="why">Distributeur CHR, vins du Sud de la France</span></span><span class="score" data-odo>87</span></div>
+                <div class="row"><span class="grow"><span class="nm blur">Göteborg Viner</span><span class="why">Recherche des rouges du Sud</span></span><span class="score" data-odo>81</span></div>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="st">
+          <span class="st-n">03</span>
+          <h3>Prospectez</h3>
+          <p>Chaque semaine, recevez vos importateurs à contacter avec un email prêt à envoyer. Et confiez-nous vos campagnes : rédigées en anglais, signées au nom de votre domaine.</p>
+          <div class="tags"><span>Vos importateurs de la semaine</span><span>Email prêt à envoyer</span><span>Campagnes gérées</span></div>
+          <div class="more-row"><a class="more" href="/importateurs-de-la-semaine">Importateurs de la semaine →</a><a class="more" href="/campagnes">Campagnes gérées →</a></div>
+          <div class="inline-mock">
+            <div class="mock" data-anim="prosp">
+              <div class="mock-bar"><i></i><i></i><i></i><span>Tableau de bord</span><small>Aperçu</small></div>
+              <div class="mb">
+                <div class="head"><b>Vos importateurs de la semaine</b></div>
+                <div class="row"><span class="grow"><span class="nm">Copenhagen Wine House</span><span class="why">Danemark · importe des rouges du Sud</span></span><span class="badge b-wine prep">Préparer mon email</span></div>
+                <div class="draft"><span class="d-sub">Objet : <span class="typed2" data-text="Southern French reds for Copenhagen Wine House">Southern French reds for Copenhagen Wine House</span></span><span class="d-line"></span><span class="d-line short"></span></div>
+                <div class="row"><span class="grow"><span class="nm">Amsterdam Wijnen</span><span class="why">Pays-Bas · portefeuille bio</span></span><span class="badge b-ok">Contacté</span></div>
+                <div class="row" style="display:grid;gap:8px"><span class="head" style="padding:0"><b>Campagne · Europe du Nord</b><span class="badge b-ok">Envoyée</span></span><span class="bar"><i style="width:78%"></i></span></div>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="st">
+          <span class="st-n">04</span>
+          <h3>Suivez</h3>
+          <p>Réponses, échantillons, négociations : votre pipeline export, sans tableur.</p>
+          <div class="tags"><span>CRM export</span><span>Échantillons</span><span>Relances</span></div>
+          <a class="more" href="/crm-export">Tout sur le CRM export →</a>
+          <div class="inline-mock">
+            <div class="mock" data-anim="suivi">
+              <div class="mock-bar"><i></i><i></i><i></i><span>Pipeline</span><small>Aperçu</small></div>
+              <div class="kb">
+                <div class="col"><h4>📥 À classer</h4><div class="cd">Vinos del Mundo<small>Espagne</small></div><div class="cd">Berlin Vintage<small>Allemagne</small></div></div>
+                <div class="col"><h4>✈️ Envoyés</h4><div class="cd">Tokyo Wine Co.<small>Japon</small></div></div>
+                <div class="col"><h4>🤝 Négociation</h4><div class="cd mover">Atlantic Imports<small>États-Unis</small></div></div>
+                <div class="col"><h4>🎉 Commande</h4><div class="cd">London Cellars<small>Royaume-Uni</small></div></div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TÉMOIGNAGES : PLATEFORME -->
+<section class="voices" id="temoignages" aria-labelledby="voice-t">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Avec la plateforme</span>
+      <h2 id="voice-t">Ce qu'en disent les domaines abonnés.</h2>
+      <p>Plus de <b class="inline-odo" data-odo>40</b> domaines utilisent WineExporters pour prospecter à l'export.</p>
+      <a class="more" href="/temoignages">Tous les témoignages →</a>
+    </div>
+    <figure class="voice-main rv" style="margin:0">
+      <span class="qmark" aria-hidden="true">«</span>
+      <blockquote>« Avec WineExporters, nous avons trouvé <em>la plateforme tout-en-un</em>, et c'est vraiment facile. Nous avons eu notre première commande pour un contact en Hollande, c'est un bon début ! »</blockquote>
+      <figcaption class="who"><span class="avatar">MR</span><span><b>Marie Rouanet</b><span class="dom">Domaine Saint-Cels</span></span><span class="res-pill">Première commande aux Pays-Bas</span></figcaption>
+    </figure>
+    <div class="voice-pair">
+      <figure class="vq rv" style="margin:0"><blockquote>« La plateforme répond à un vrai besoin pour nous, et nous connaissons la valeur et la pertinence de l'approche de Simon. »</blockquote><figcaption class="who"><span class="avatar">M</span><span><b>Mathilde</b><span class="dom">Maison Kieffer</span></span></figcaption></figure>
+      <figure class="vq rv" style="margin:0"><blockquote>« Ce que j'apprécie le plus : la qualification des leads, tout comme la capacité de la plateforme à s'actualiser pour répondre au plus près de nos besoins. »</blockquote><figcaption class="who"><span class="avatar">A</span><span><b>Arnaud</b><span class="dom">Château de France</span></span></figcaption></figure>
+      <figure class="vq rv" style="margin:0"><blockquote>« Bravo pour la plateforme, c'est génial ! J'ai de bons contacts et des retours intéressants avec des acheteurs. Je ne regrette pas d'avoir sauté le pas ! »</blockquote><figcaption class="who"><span class="avatar">JO</span><span><b>Julien Orosquette</b><span class="dom">Export Manager · utilisateur WineExporters</span></span></figcaption></figure>
+      <figure class="vq rv" style="margin:0"><blockquote>« Je trouve que votre site est très bien conçu, notamment en ce qui concerne la partie CRM, que je trouve particulièrement réussie. »</blockquote><figcaption class="who"><span class="avatar">AP</span><span><b>Alexandre Pipilis</b><span class="dom">Domaine Giroud</span></span></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- TOASTS -->
+<div class="toasts" aria-hidden="true">
+  <div class="marq" id="marq"></div>
+</div>
+
+<!-- RÉSULTATS : ACCOMPAGNEMENT EXPORTVINS -->
+<section class="results" id="resultats" aria-labelledby="res-t">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Accompagnement ExportVins</span>
+      <h2 id="res-t" class="rv">Ils trinquent déjà sur de nouveaux marchés.</h2>
+      <p>Avant la plateforme, il y a l'agence. Ces domaines ont ouvert des marchés avec l'accompagnement ExportVins, d'où est née WineExporters.</p>
+    </div>
+    <div class="cheers">
+      <article class="ch rv"><span class="lang">Allemand</span><span class="toast">Prost</span><h3>Château de France</h3><p>Ouverture du marché allemand et première commande.</p><span class="mkt">Allemagne</span></article>
+      <article class="ch rv"><span class="lang">Danois</span><span class="toast">Skål</span><h3>Maison Kieffer</h3><p>Ouverture du marché danois.</p><span class="mkt">Danemark</span></article>
+      <article class="ch rv"><span class="lang">Italien · anglais</span><span class="toast">Salute</span><h3>Domaine Sibille</h3><p>Ouverture du marché italien, États-Unis en cours.</p><span class="mkt">Italie · États-Unis en cours</span></article>
+    </div>
+    <div class="ev-slider rv" id="evSlider" aria-roledescription="carrousel" aria-label="Avis sur l'accompagnement ExportVins">
+      <div class="ev-slides">
+        <figure class="ev-slide on"><blockquote>« La première mission avec Simon s'est très bien passée, avec une première commande en Allemagne. »</blockquote><figcaption><b>Château de France</b>, Arnaud Thomassin</figcaption></figure>
+        <figure class="ev-slide"><blockquote>« La mission a été bien menée et bien organisée, elle est même fructueuse. À de prochaines pistes ensemble ! »</blockquote><figcaption><b>Maison Kieffer</b>, marché ouvert : Danemark</figcaption></figure>
+        <figure class="ev-slide"><blockquote>« Méthode, efficacité, accompagnement, communication au top. »</blockquote><figcaption><b>Domaine de Naisse</b>, Elodie, gérante</figcaption></figure>
+        <figure class="ev-slide"><blockquote>« Nous apprécions le sérieux et la réactivité de Simon Lemonnier. Nous recommandons ExportVins. »</blockquote><figcaption><b>Huber &amp; Bléger</b>, Franck Bleger · avis Trustpilot</figcaption></figure>
+        <figure class="ev-slide"><blockquote>« Très bon relationnel avec Simon ! Il y a eu des contacts et des commandes. »</blockquote><figcaption><b>JP</b> · avis Trustpilot</figcaption></figure>
+        <figure class="ev-slide"><blockquote>« Proposition commerciale très intéressante, correspondant bien aux besoins des viticulteurs petits ou moyens souhaitant se lancer à l'international pour un coût raisonnable. »</blockquote><figcaption><b>Jérôme Gelineau</b> · avis Trustpilot</figcaption></figure>
+        <figure class="ev-slide"><blockquote>« La réalisation et le professionnalisme avec Simon. Les importateurs ciblés sont intéressants, et le document avec les importateurs très intéressant. »</blockquote><figcaption><b>Domaine Haut Ventenac</b>, Rémi Bucherie, propriétaire</figcaption></figure>
+      </div>
+      <div class="ev-nav">
+        <button type="button" class="ev-btn" data-dir="-1" aria-label="Avis précédent">←</button>
+        <span class="ev-dots" aria-hidden="true"></span>
+        <button type="button" class="ev-btn" data-dir="1" aria-label="Avis suivant">→</button>
+      </div>
+    </div>
+    <p class="disc">Résultats obtenus avec l'accompagnement de l'agence ExportVins. Ils dépendent de chaque domaine et ne constituent pas une garantie de ventes.</p>
+  </div>
+</section>
+
+<!-- FONDATEUR -->
+<section class="founder" id="fondateur" aria-labelledby="founder-t">
+  <div class="wrap founder-grid">
+    <div class="f-photo rv" aria-hidden="true">
+      <span class="f-ring"></span>
+      <span class="f-mono">SL</span>
+      <span class="f-cap">Simon Lemonnier · fondateur</span>
+    </div>
+    <div class="f-copy">
+      <span class="eyebrow">Le fondateur</span>
+      <h2 id="founder-t" class="rv">Derrière WineExporters, il y a Simon.</h2>
+      <p class="f-quote">Simon Lemonnier a passé sept ans dans le vin, dont deux comme responsable commercial chez un importateur canadien, à Toronto et à Montréal. En 2021, il fonde l'agence ExportVins pour ouvrir des marchés aux domaines français. WineExporters réunit cette méthode dans une plateforme.</p>
+      <ul class="f-facts">
+        <li><b data-odo>120+</b><span>domaines accompagnés avec ExportVins</span></li>
+        <li><b data-odo>310+</b><span>importateurs trouvés pour ces domaines</span></li>
+        <li><b data-odo>24+</b><span>marchés ouverts</span></li>
+      </ul>
+      <a class="pod" href="https://open.spotify.com/episode/70CiHDcpI664qfJQ6Fxhua" target="_blank" rel="noopener">
+        <span class="pod-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+        <span class="pod-txt"><small>Podcast · Spotify</small><b>Écoutez Simon en podcast</b></span>
+        <span class="pod-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      </a>
+      <a class="btn btn-wine" href={L.demoCalendar}>Prendre rendez-vous avec Simon <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- TARIFS -->
+<section class="pricing" id="tarifs" aria-labelledby="price-t">
+  <div class="wrap price-grid">
+    <div class="pcard rv">
+      <span class="eyebrow">Tarif</span>
+      <h2 id="price-t">Un abonnement. Toute la plateforme.</h2>
+      <div class="amt"><b data-odo>199 €</b><span>HT / mois</span></div>
+      <p class="commit">Sans engagement, résiliable à tout moment.</p>
+      <div class="plus"><span>Tous les modules inclus, support dédié compris.</span></div>
+      <div class="cmp" aria-label="Comparaison avec un salon">
+        <div class="cmp-row"><span>Un an de WineExporters</span><b data-odo>2 388 € HT</b><span class="track"><span class="fill we"></span></span></div>
+        <div class="cmp-row"><span>Un salon professionnel, tout compris<em>stand, déplacement, temps passé</em></span><b data-odo>5 000 à 10 000 €</b><span class="track"><span class="fill salon"></span></span></div>
+        <div class="cmp-row"><span>Un petit salon ou un déplacement à l'étranger</span><b data-odo>1 500 à 5 000 € / pays</b><span class="track"><span class="fill small"></span></span></div>
+        <p class="risk">Salons et déplacements : aucune garantie de résultat, et un engagement financier risqué.</p>
+        <small>Barres à la même échelle.</small>
+      </div>
+      <div class="pcta">
+        <a class="btn btn-gold" href={L.marketAnalysis}>Voir mes importateurs <span aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost-light" href={L.demoRequest}>Demander une démo</a>
+      </div>
+    </div>
+    <div class="tiles">
+      <div class="tile big rv">
+        <svg viewBox="0 0 32 32"><rect x="5" y="7" width="22" height="20" rx="3"/><path d="M5 13h22M11 4v6M21 4v6M12 20l3 3 6-6"/></svg>
+        <div><b>Vos importateurs de la semaine</b><br><span>Une sélection adaptée à vos vins, avec l'email prêt à envoyer.</span></div>
+      </div>
+      <div class="tile rv"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12"/><path d="M4 16h24M16 4c4 4 4 20 0 24M16 4c-4 4-4 20 0 24"/></svg><b>27 000+ fiches de contacts dans 145+ pays</b></div>
+      <div class="tile rv"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11"/><circle cx="16" cy="16" r="6"/><circle cx="16" cy="16" r="1.5"/></svg><b>Ciblage personnalisé</b></div>
+      <div class="tile rv"><svg viewBox="0 0 32 32"><rect x="4" y="8" width="24" height="17" rx="3"/><path d="M5 10l11 8 11-8"/></svg><b>Campagnes email gérées</b></div>
+      <div class="tile rv"><svg viewBox="0 0 32 32"><path d="M8 22V14a8 8 0 0116 0v8l2 3H6z"/><path d="M13 28h6"/></svg><b>Demandes d'acheteurs publiées</b></div>
+      <div class="tile rv"><svg viewBox="0 0 32 32"><rect x="4" y="6" width="7" height="20" rx="2"/><rect x="13" y="6" width="7" height="13" rx="2"/><rect x="22" y="6" width="6" height="8" rx="2"/></svg><b>CRM export</b></div>
+      <div class="tile rv"><svg viewBox="0 0 32 32"><path d="M13 3h6v6c0 2 3 3 3 7v12a1 1 0 01-1 1H11a1 1 0 01-1-1V16c0-4 3-5 3-7z"/><path d="M10 18h12v6H10z"/></svg><b>Fiche domaine et vins</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq" id="faq" aria-labelledby="faq-t">
+  <div class="wrap faq-grid">
+    <div><span class="eyebrow">FAQ</span><h2 id="faq-t">Les questions qu'on nous pose.</h2></div>
+    <div class="qa">
+      <details open><summary>Y a-t-il un engagement ?</summary><p>Non. L'abonnement est sans engagement et résiliable à tout moment.</p></details>
+      <details><summary>En quelle langue partent les campagnes ?</summary><p>En anglais, signées au nom de votre domaine. Vous validez, nous envoyons.</p></details>
+      <details><summary>Adapté à un domaine qui débute à l'export ?</summary><p>Oui, que vous prospectiez votre premier marché ou que vous développiez un réseau existant.</p></details>
+      <details><summary>Dois-je déjà connaître les importateurs ?</summary><p>Non. Explorez la base ou lancez un ciblage personnalisé sur le marché de votre choix.</p></details>
+      <details><summary>Prospectez-vous à ma place ?</summary><p>Nous préparons et envoyons vos campagnes email. Chaque semaine, vous recevez aussi vos importateurs à contacter avec un email prêt : c'est vous qui l'envoyez, depuis votre messagerie.</p></details>
+      <details><summary>Garantissez-vous des clients ?</summary><p>Non. Nous apportons les contacts, les outils et la méthode. La décision reste celle des acheteurs.</p></details>
+      <details><summary>Faut-il maîtriser des logiciels compliqués ?</summary><p>Non. WineExporters est conçu pour des producteurs, pas pour des équipes commerciales.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL -->
+<section class="final" id="final" aria-labelledby="fin-t">
+  <div class="wrap final-in">
+    <h2 id="fin-t">Vos prochains importateurs sont <em>à&nbsp;quelques contacts.</em></h2>
+    <p>Arrêtez de prospecter au hasard. Avancez, semaine après semaine.</p>
+    <div class="final-cta">
+      <a class="btn btn-gold" href={L.marketAnalysis}>Voir mes importateurs <span aria-hidden="true">→</span></a>
+      <a class="btn btn-ghost-light" href={L.demoRequest}>Demander une démo</a>
+    </div>
+  </div>
+</section>
+</Base>

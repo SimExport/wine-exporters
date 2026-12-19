@@ -1,0 +1,116 @@
+---
+import Base from '../../layouts/Base.astro';
+import FinalCta from '../../components/FinalCta.astro';
+import { LINKS, SITE_URL } from '../../lib/links';
+import { renderMarkdown } from '../../lib/markdown';
+import { COUNTRIES, articlePath, getArticles, getCompanies, getGuides, type DirectoryCountry } from '../../lib/data';
+import { guideArticles, guideForCountry } from '../../../../src/lib/directory-guides-core';
+
+export function getStaticPaths() {
+  return COUNTRIES.map(country => ({ params: { country: country.slug }, props: { country } }));
+}
+interface Props { country: DirectoryCountry }
+const { country } = Astro.props;
+
+const path = `/annuaire/${country.slug}.html`;
+const companies = getCompanies().filter(company => company.countryCode === country.code);
+const [articles, guides] = await Promise.all([getArticles(), getGuides()]);
+const guide = guideForCountry(guides, country.code, 'fr');
+// guideArticles attend le type résumé de l'app ; les champs utilisés (slug, title…) sont présents.
+const related = guide
+  ? guideArticles(guide, articles as never[]) as unknown as typeof articles
+  : articles.filter(article => article.slug === country.articleSlug);
+const md = (value: string | null) => value ? renderMarkdown(value).html : '';
+
+const title = guide ? (guide.metaTitle || `Importateurs de vin en ${country.fr} : guide`) : `Importateurs de vin · ${country.fr} | WineExporters`;
+const description = guide
+  ? (guide.metaDescription || `Découvrez le marché ${country.fr}, des exemples d’importateurs et préparez votre prospection avec une analyse adaptée à vos vins.`)
+  : `Annuaire public des importateurs de vin en ${country.fr} : entreprises et ressources pour préparer votre prospection.`;
+const url = `${SITE_URL}${path}`;
+const jsonLd = guide ? [
+  { '@context': 'https://schema.org', '@type': 'WebPage', name: guide.h1, description: guide.metaDescription || guide.intro, inLanguage: guide.language, datePublished: guide.publishedAt, url, about: { '@type': 'Country', name: country.fr } },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Accueil', item: SITE_URL },
+    { '@type': 'ListItem', position: 2, name: 'Annuaire', item: `${SITE_URL}/annuaire.html` },
+    { '@type': 'ListItem', position: 3, name: country.fr, item: url },
+  ] },
+  ...(guide.faq.length ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: guide.faq.map(item => ({ '@type': 'Question', name: item.question, acceptedAnswer: { '@type': 'Answer', text: item.answer } })) }] : []),
+  ...(companies.length ? [{ '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: companies.map((company, index) => ({ '@type': 'ListItem', position: index + 1, name: company.name, url: `${SITE_URL}/annuaire/${country.slug}/${company.slug}.html` })) }] : []),
+] : undefined;
+---
+<Base title={title} description={description} path={path} jsonLd={jsonLd}>
+<main>
+<header class="phero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Fil d'Ariane"><a href="/">Accueil</a><span>/</span><a href="/annuaire.html">Annuaire</a><span>/</span><span>{country.fr}</span></nav>
+    <span class="eyebrow">{country.flag} Annuaire · {country.fr}</span>
+    <h1 style="max-width:20ch;font-size:clamp(40px,6vw,76px)">{guide?.h1 || `Importateurs de vin · ${country.fr}`}</h1>
+    <p class="lead">{guide?.intro || 'Des repères par pays pour préparer vos prochaines démarches export.'}</p>
+    {guide && <div class="phero-cta"><a class="btn btn-gold" href={LINKS.marketAnalysis}>Trouver mes importateurs gratuitement <span aria-hidden="true">→</span></a></div>}
+  </div>
+</header>
+
+{guide ? (
+<div class="wrap art-grid">
+  <nav class="toc" aria-label="Sommaire"><p>Sommaire</p>
+    <a href="#market-overview">Vue d’ensemble du marché</a>
+    {guide.keyFigures.length > 0 && <a href="#key-figures">Chiffres clés sourcés</a>}
+    {guide.demandNotes && <a href="#demand-notes">Demande et styles recherchés</a>}
+    {guide.importerTypes && <a href="#importer-types">Types d’importateurs</a>}
+    {companies.length > 0 && <a href="#published-examples">Exemples d’importateurs</a>}
+    {guide.howToApproach && <a href="#how-to-approach">Comment approcher ces importateurs</a>}
+    {guide.faq.length > 0 && <a href="#country-faq">Questions fréquentes</a>}
+  </nav>
+  <article class="art">
+    <h2 id="market-overview">Vue d’ensemble du marché</h2>
+    <Fragment set:html={md(guide.marketOverview)} />
+    {guide.keyFigures.length > 0 && <Fragment>
+      <h2 id="key-figures">Chiffres clés sourcés</h2>
+      <dl class="figs">{guide.keyFigures.map(figure => (
+        <div class="fig">
+          <dt>{figure.label}</dt>
+          <dd class="v">{figure.value}{figure.unit ? ` ${figure.unit}` : ''}</dd>
+          <dd class="s">{figure.asOf && <span>Situation : {figure.asOf} · </span>}<a href={figure.sourceUrl} target="_blank" rel="noopener noreferrer">{figure.sourceName}</a></dd>
+        </div>))}
+      </dl>
+    </Fragment>}
+    {guide.demandNotes && <Fragment><h2 id="demand-notes">Demande et styles recherchés</h2><Fragment set:html={md(guide.demandNotes)} /></Fragment>}
+    {guide.importerTypes && <Fragment><h2 id="importer-types">Types d’importateurs</h2><Fragment set:html={md(guide.importerTypes)} /></Fragment>}
+    {companies.length > 0 && <Fragment>
+      <h2 id="published-examples">Exemples d’importateurs déjà publiés</h2>
+      <div class="dir-list">{companies.map(company => <a class="dir-row" href={`/annuaire/${country.slug}/${company.slug}.html`}><b>{company.name}</b><span>{company.description}</span></a>)}</div>
+      <p class="note">Les coordonnées ne sont pas publiées ici. Pour obtenir une shortlist adaptée à vos vins, choisissez ce pays dans le formulaire d’analyse de marché.</p>
+    </Fragment>}
+    {guide.howToApproach && <Fragment><h2 id="how-to-approach">Comment approcher ces importateurs</h2><Fragment set:html={md(guide.howToApproach)} /></Fragment>}
+    <aside class="art-cta"><p class="art-cta-t">Préparez votre prospection sur ce marché</p><p>Obtenez une shortlist adaptée à vos vins et à votre projet. Vous choisirez vous-même le pays dans le formulaire d’analyse.</p><div class="art-cta-a"><a class="btn btn-gold" href={LINKS.marketAnalysis}>Trouver mes importateurs gratuitement <span aria-hidden="true">→</span></a></div></aside>
+    {guide.faq.length > 0 && <Fragment>
+      <h2 id="country-faq">Questions fréquentes</h2>
+      <div class="qa">{guide.faq.map((item, index) => <details open={index === 0}><summary>{item.question}</summary><p>{item.answer}</p></details>)}</div>
+    </Fragment>}
+    {guide.sources.length > 0 && <Fragment>
+      <h3>Sources du guide</h3>
+      <ul class="src-list">{guide.sources.map(source => <li><a href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a></li>)}</ul>
+    </Fragment>}
+  </article>
+</div>
+) : (
+<section class="sec" aria-label="Entreprises">
+  <div class="wrap">
+    {companies.length === 0
+      ? <p class="note">Aucune fiche publique n’est encore disponible pour ce pays.</p>
+      : <div class="dir-list">{companies.map(company => <a class="dir-row" href={`/annuaire/${country.slug}/${company.slug}.html`}><b>{company.name}</b><span>{company.description}</span></a>)}</div>}
+  </div>
+</section>
+)}
+
+<section class="sec white" aria-labelledby="res-t">
+  <div class="wrap">
+    <div class="sec-head"><h2 id="res-t">Guides et ressources</h2></div>
+    {related.length > 0 && <div class="dir-list">{related.map(article => <a class="dir-row" href={articlePath(article.slug)}><b>{article.title}</b>{article.excerpt && <span>{article.excerpt}</span>}</a>)}</div>}
+    <a class="back" href="/ressources">Tous les articles →</a><br>
+    <a class="back" href="/annuaire.html">← Tous les pays</a>
+  </div>
+</section>
+</main>
+<FinalCta />
+</Base>

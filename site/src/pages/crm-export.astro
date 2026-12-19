@@ -1,0 +1,73 @@
+---
+import Base from '../layouts/Base.astro';
+import { LINKS as L } from '../lib/links';
+---
+<Base title="CRM export · WineExporters" description="Un CRM pensé pour l&#x27;export de vin : pipeline des échantillons à la commande, rappels, étiquettes et notes." path="/crm-export">
+<main>
+<header class="phero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Fil d'Ariane"><a href="/">Accueil</a><span>/</span><span>CRM export</span></nav>
+    <span class="eyebrow">Le suivi commercial</span>
+    <h1>Gardez le fil de vos <span class="hl">relations commerciales</span>.</h1>
+    <p class="lead">Dans le commerce du vin, les discussions prennent du temps. Un importateur peut demander des tarifs, recevoir des échantillons, comparer plusieurs producteurs ou revenir vers vous quelques mois plus tard. Encore faut-il conserver l'historique de ces échanges.</p>
+    <div class="phero-cta"><a class="btn btn-gold" href={L.marketAnalysis}>Voir mes importateurs <span aria-hidden="true">→</span></a><a class="btn btn-ghost-light" href={L.demoRequest}>Demander une démo</a></div>
+    
+  </div>
+</header>
+<section class="sec" aria-label="Le pipeline">
+  <div class="wrap split">
+    <div class="split-copy">
+      <span class="eyebrow">Un pipeline pensé pour le vin</span>
+      <h2>Chaque échantillon a sa colonne.</h2>
+      <p>Le CRM WineExporters suit le vrai parcours d'une vente export : de l'importateur à classer jusqu'à la commande, en passant par chaque étape des échantillons.</p>
+      <div class="chips"><span>À classer</span><span>Échantillons à envoyer</span><span>Échantillons envoyés</span><span>Échantillons réceptionnés</span><span>Échantillons dégustés</span><span>Négociation</span><span>Commande</span><span>Refus</span></div>
+      <p>Les colonnes se renomment, se réordonnent et se complètent selon votre façon de travailler.</p>
+    </div>
+    <div class="stage-mock"><div class="mock" data-anim="suivi">
+              <div class="mock-bar"><i></i><i></i><i></i><span>Pipeline</span><small>Aperçu</small></div>
+              <div class="kb">
+                <div class="col"><h4>📥 À classer</h4><div class="cd">Vinos del Mundo<small>Espagne</small></div><div class="cd">Berlin Vintage<small>Allemagne</small></div></div>
+                <div class="col"><h4>✈️ Envoyés</h4><div class="cd">Tokyo Wine Co.<small>Japon</small></div></div>
+                <div class="col"><h4>🤝 Négociation</h4><div class="cd mover">Atlantic Imports<small>États-Unis</small></div></div>
+                <div class="col"><h4>🎉 Commande</h4><div class="cd">London Cellars<small>Royaume-Uni</small></div></div>
+              </div>
+            </div></div>
+  </div>
+</section>
+
+<section class="sec white" aria-label="Fonctions">
+  <div class="wrap">
+    <div class="sec-head"><span class="eyebrow">Suivez facilement</span><h2>Une vision claire, sans tableurs interminables.</h2></div>
+    <div class="cards3">
+      <div class="card2 rv"><span class="n">01</span><h3>Kanban ou liste</h3><p>Glissez vos prospects de colonne en colonne, ou passez en vue liste pour tout parcourir.</p></div>
+      <div class="card2 rv"><span class="n">02</span><h3>Chaud, tiède, froid</h3><p>Étiquetez vos prospects pour savoir où concentrer vos efforts.</p></div>
+      <div class="card2 rv"><span class="n">03</span><h3>Rappels</h3><p>Programmez vos relances et ne laissez plus une dégustation sans suite.</p></div>
+      <div class="card2 rv"><span class="n">04</span><h3>Notes et historique</h3><p>Retrouvez la dernière note et l'inactivité de chaque contact d'un coup d'œil.</p></div>
+      <div class="card2 rv"><span class="n">05</span><h3>Actions demandées</h3><p>Liste de prix, échantillons, visioconférence, fiches techniques : notez ce que chaque importateur attend.</p></div>
+      <div class="card2 rv"><span class="n">06</span><h3>Cartes sur mesure</h3><p>Choisissez les informations affichées : pays, provenance, campagne, échantillons, adresse…</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec dark" aria-label="D'où viennent les prospects">
+  <div class="wrap split">
+    <div class="split-copy">
+      <span class="eyebrow">Tout arrive au même endroit</span>
+      <h2>Chaque relation compte. Gardez-les à portée de main.</h2>
+      <p>Où que vous trouviez un importateur sur la plateforme, il rejoint votre CRM en un clic.</p>
+    </div>
+    <ol class="flow"><li><div><b>Depuis la base acheteurs</b><span>Ajoutez un importateur repéré en explorant un marché.</span></div></li><li><div><b>Depuis vos importateurs de la semaine</b><span>Dès que vous avez envoyé l'email préparé.</span></div></li><li><div><b>Depuis une demande d'acheteur</b><span>Ajoutez la demande à votre suivi pour y répondre.</span></div></li><li><div><b>Depuis vos campagnes</b><span>Les prospects et leurs réponses restent rattachés à leur campagne.</span></div></li></ol>
+  </div>
+</section>
+</main>
+<section class="final sub-final" aria-label="Commencer">
+  <div class="wrap final-in">
+    <h2>Vos prochains importateurs sont <em>à&nbsp;quelques contacts.</em></h2>
+    <p>Arrêtez de prospecter au hasard. Avancez, semaine après semaine.</p>
+    <div class="final-cta">
+      <a class="btn btn-gold" href={L.marketAnalysis}>Voir mes importateurs <span aria-hidden="true">→</span></a>
+      <a class="btn btn-ghost-light" href={L.demoRequest}>Demander une démo</a>
+    </div>
+  </div>
+</section>
+</Base>

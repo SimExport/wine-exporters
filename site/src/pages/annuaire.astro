@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import FinalCta from '../components/FinalCta.astro';
+import { COUNTRIES, articlePath, getArticles, getCompanies } from '../lib/data';
+
+const companies = getCompanies();
+const articles = await getArticles();
+const countryArticles = articles.filter(article => COUNTRIES.some(country => country.articleSlug === article.slug));
+const count = (code: string) => companies.filter(company => company.countryCode === code).length;
+const plural = (n: number) => `${n} entreprise${n > 1 ? 's' : ''}`;
+---
+<Base title="Annuaire des importateurs de vin | WineExporters" description="Explorez les pays et les entreprises de l’annuaire public WineExporters." path="/annuaire.html">
+<main>
+<header class="phero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Fil d'Ariane"><a href="/">Accueil</a><span>/</span><span>Annuaire</span></nav>
+    <span class="eyebrow">Annuaire public</span>
+    <h1>Annuaire des importateurs <span class="hl">de vin</span></h1>
+    <p class="lead">Des repères par pays pour préparer vos prochaines démarches export.</p>
+  </div>
+</header>
+<section class="sec" aria-labelledby="countries-t">
+  <div class="wrap">
+    <div class="sec-head"><h2 id="countries-t">Explorer par pays</h2></div>
+    <div class="cards3" style="margin-top:0">{COUNTRIES.map(country => (
+      <a class="card2 post-card" href={`/annuaire/${country.slug}.html`}>
+        <span class="flag" aria-hidden="true">{country.flag}</span>
+        <h3>{country.fr}</h3>
+        <span class="when">{plural(count(country.code))}</span>
+        <span class="go">Voir le pays →</span>
+      </a>))}
+    </div>
+  </div>
+</section>
+{countryArticles.length > 0 && <section class="sec white" aria-labelledby="res-t">
+  <div class="wrap">
+    <div class="sec-head"><h2 id="res-t">Guides et ressources</h2></div>
+    <div class="dir-list">{countryArticles.map(article => <a class="dir-row" href={articlePath(article.slug)}><b>{article.title}</b>{article.excerpt && <span>{article.excerpt}</span>}</a>)}</div>
+  </div>
+</section>}
+</main>
+<FinalCta />
+</Base>

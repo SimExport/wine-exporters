@@ -1,0 +1,70 @@
+---
+import Base from '../layouts/Base.astro';
+import { LINKS as L } from '../lib/links';
+---
+<Base title="Demandes d'acheteurs · WineExporters" description="97 demandes d&#x27;acheteurs actuellement publiées : des importateurs qui cherchent de nouveaux vins, vérifiées par notre équipe, sans commission." path="/demandes-acheteurs">
+<main>
+<header class="phero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Fil d'Ariane"><a href="/">Accueil</a><span>/</span><span>Demandes d'acheteurs</span></nav>
+    <span class="eyebrow">Demandes d'acheteurs</span>
+    <h1>Et si vos prochains acheteurs <span class="hl">vous cherchaient déjà</span> ?</h1>
+    <p class="lead">Prospecter est indispensable. Mais certains importateurs recherchent déjà activement de nouveaux producteurs et de nouvelles références. Ils publient leur besoin sur WineExporters, vous leur répondez directement.</p>
+    <div class="phero-cta"><a class="btn btn-gold" href={L.marketAnalysis}>Voir mes importateurs <span aria-hidden="true">→</span></a><a class="btn btn-ghost-light" href={L.demoRequest}>Demander une démo</a></div>
+    <div class="pstats"><div class="mchip gold"><b data-odo>97</b><span>demandes d'acheteurs actuellement publiées</span></div><div class="mchip"><b data-odo>0 %</b><span>de commission</span></div></div>
+  </div>
+</header>
+<section class="sec" aria-label="Le principe">
+  <div class="wrap split">
+    <div class="split-copy">
+      <span class="eyebrow">Côté domaines</span>
+      <h2>Ne vous contentez pas de chercher des acheteurs.</h2>
+      <p>Découvrez les besoins exprimés par des importateurs et acheteurs internationaux à la recherche de nouveaux vins ou producteurs : styles, origines souhaitées, volumes, fourchette de prix.</p>
+      <ul class="checks"><li>Répondez directement à l'acheteur, avec ses coordonnées</li><li>Ajoutez la demande à votre CRM pour la suivre</li><li>Archivez celles qui ne vous concernent pas, pour vous seul</li><li>Aucune commission : à vous de mener la relation</li></ul>
+      <p class="closing">Découvrez aussi ceux qui cherchent des vins.</p>
+    </div>
+    <div class="feed-wrap" aria-hidden="true">
+  <div class="feed-top"><span>Demandes d'acheteurs · aperçu</span><span class="live">Nouvelles demandes</span></div>
+  <div class="feed" id="feed">
+    <div class="fc new"><div class="ft"><span class="badge b-info">Demande directe</span><span class="add">+ Ajouter au CRM</span></div><div class="t">Recherche de vins rouges bio</div><div class="m"><span>Allemagne</span><span>6 000 bouteilles / an</span></div></div>
+    <div class="fc"><div class="ft"><span class="badge b-info">Demande directe</span><span class="add">+ Ajouter au CRM</span></div><div class="t">Distributeur cherche blancs secs de Loire</div><div class="m"><span>Belgique</span><span>Réseau de cavistes</span></div></div>
+    <div class="fc"><div class="ft"><span class="badge b-info">Demande directe</span><span class="add">+ Ajouter au CRM</span></div><div class="t">Importateur cherche Bordeaux AOC</div><div class="m"><span>Japon</span><span>Référencement CHR</span></div></div>
+  </div>
+</div>
+  </div>
+</section>
+
+<section class="sec white" aria-label="Vérification">
+  <div class="wrap">
+    <div class="sec-head"><span class="eyebrow">La qualité avant tout</span><h2>Chaque demande est vérifiée avant publication.</h2><p>Notre équipe relit chaque demande d'acheteur avant de la présenter aux domaines abonnés. Rien n'est publié automatiquement.</p></div>
+    <div class="cards3">
+      <div class="card2 rv"><span class="n">01</span><h3>L'acheteur publie</h3><p>Il décrit son besoin : styles, origines, volume envisagé, prix EXW, appellations ou certifications recherchées.</p></div>
+      <div class="card2 rv"><span class="n">02</span><h3>Notre équipe vérifie</h3><p>Chaque demande est relue avant d'être présentée aux domaines abonnés.</p></div>
+      <div class="card2 rv"><span class="n">03</span><h3>Vous répondez</h3><p>Vous contactez l'acheteur directement, ou via notre adresse relais s'il a préféré rester discret.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec dark" id="importateurs" aria-label="Côté importateurs">
+  <div class="wrap split rev">
+    <div class="split-copy">
+      <span class="eyebrow">Vous êtes importateur ?</span>
+      <h2>Dites-nous quels vins vous recherchez.</h2>
+      <p>Partagez gratuitement votre besoin, sans créer de compte. Notre équipe vérifie chaque demande avant de la présenter aux domaines abonnés à WineExporters.</p>
+      <div><a class="btn btn-gold" href={L.publishRequest}>Publier ma recherche de vins <span aria-hidden="true">→</span></a></div>
+    </div>
+    <div class="split-copy"><ul class="checks"><li>Gratuit, sans compte</li><li>Vérifiée par notre équipe avant publication</li><li>Vous choisissez si les domaines peuvent vous contacter directement</li><li>Sans cet accord, votre demande est publiée avec un contact générique et une adresse relais : vos coordonnées privées restent protégées</li><li>Votre adresse d'échantillons n'est jamais publiée</li></ul></div>
+  </div>
+</section>
+</main>
+<section class="final sub-final" aria-label="Commencer">
+  <div class="wrap final-in">
+    <h2>Vos prochains importateurs sont <em>à&nbsp;quelques contacts.</em></h2>
+    <p>Arrêtez de prospecter au hasard. Avancez, semaine après semaine.</p>
+    <div class="final-cta">
+      <a class="btn btn-gold" href={L.marketAnalysis}>Voir mes importateurs <span aria-hidden="true">→</span></a>
+      <a class="btn btn-ghost-light" href={L.demoRequest}>Demander une démo</a>
+    </div>
+  </div>
+</section>
+</Base>

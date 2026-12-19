@@ -1,0 +1,72 @@
+---
+import Base from '../layouts/Base.astro';
+import { LINKS as L } from '../lib/links';
+---
+<Base title="Importateurs de la semaine · WineExporters" description="Chaque semaine, une sélection d&#x27;importateurs adaptés à vos vins, avec un email prêt à envoyer." path="/importateurs-de-la-semaine">
+<main>
+<header class="phero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Fil d'Ariane"><a href="/">Accueil</a><span>/</span><span>Importateurs de la semaine</span></nav>
+    <span class="eyebrow">Vos importateurs de la semaine</span>
+    <h1>Chaque semaine, <span class="hl">vos prochains contacts</span>.</h1>
+    <p class="lead">La prospection export ne se construit pas en une seule campagne. Chaque semaine, WineExporters vous propose des importateurs adaptés à vos vins, avec un email prêt à envoyer. Vous gardez la main sur chaque message.</p>
+    <div class="phero-cta"><a class="btn btn-gold" href={L.marketAnalysis}>Voir mes importateurs <span aria-hidden="true">→</span></a><a class="btn btn-ghost-light" href={L.demoRequest}>Demander une démo</a></div>
+    
+  </div>
+</header>
+<section class="sec" aria-label="Le principe">
+  <div class="wrap split">
+    <div class="split-copy">
+      <span class="eyebrow">Le principe</span>
+      <h2>Vos prochains clients ne viendront pas tous à vous.</h2>
+      <p>La prospection export demande de la régularité, de nouveaux contacts et un suivi commercial dans la durée. Quelques nouveaux contacts chaque semaine peuvent suffire à construire progressivement un réseau commercial à l'international.</p>
+      <p>Chaque semaine, votre tableau de bord affiche une nouvelle sélection, en complément de vos recherches sur-mesure et de la base internationale.</p>
+      <p class="closing">L'important n'est pas de contacter tout le monde. C'est de prospecter régulièrement et intelligemment.</p>
+    </div>
+    <div class="stage-mock"><div class="mock" data-anim="prosp">
+              <div class="mock-bar"><i></i><i></i><i></i><span>Tableau de bord</span><small>Aperçu</small></div>
+              <div class="mb">
+                <div class="head"><b>Vos importateurs de la semaine</b></div>
+                <div class="row"><span class="grow"><span class="nm">Copenhagen Wine House</span><span class="why">Danemark · importe des rouges du Sud</span></span><span class="badge b-wine prep">Préparer mon email</span></div>
+                <div class="draft"><span class="d-sub">Objet : <span class="typed2" data-text="Southern French reds for Copenhagen Wine House">Southern French reds for Copenhagen Wine House</span></span><span class="d-line"></span><span class="d-line short"></span></div>
+                <div class="row"><span class="grow"><span class="nm">Amsterdam Wijnen</span><span class="why">Pays-Bas · portefeuille bio</span></span><span class="badge b-ok">Contacté</span></div>
+                <div class="row" style="display:grid;gap:8px"><span class="head" style="padding:0"><b>Campagne · Europe du Nord</b><span class="badge b-ok">Envoyée</span></span><span class="bar"><i style="width:78%"></i></span></div>
+              </div>
+            </div></div>
+  </div>
+</section>
+
+<section class="sec white" aria-label="Étape par étape">
+  <div class="wrap split rev">
+    <div class="split-copy">
+      <span class="eyebrow">Étape par étape</span>
+      <h2>De la suggestion au contact, en quatre clics.</h2>
+      <p>Chaque suggestion est accompagnée de la raison pour laquelle cet importateur correspond à votre domaine. Quand il recherche activement des vins, il porte le badge « Demande d'achat ».</p>
+    </div>
+    <ol class="flow"><li><div><b>Préparer mon email</b><span>Un brouillon est rédigé pour cet importateur : objet et message.</span></div></li><li><div><b>Relire et adapter</b><span>Ajustez le texte avant l'envoi. C'est votre message, à votre nom.</span></div></li><li><div><b>Envoyer depuis votre messagerie</b><span>Ouvrez-le dans votre messagerie ou copiez-le. Rien n'est envoyé automatiquement.</span></div></li><li><div><b>Ajouter au CRM</b><span>Une fois l'email réellement envoyé, l'importateur rejoint votre CRM, marqué comme contacté.</span></div></li></ol>
+  </div>
+</section>
+
+<section class="sec" aria-label="Pourquoi vous envoyez vous-même">
+  <div class="wrap">
+    <div class="sec-head"><span class="eyebrow">Pourquoi c'est vous qui envoyez</span><h2>Un importateur répond à un vigneron, pas à un robot.</h2></div>
+    <div class="cards3">
+      <div class="card2 rv"><span class="n">01</span><h3>Votre voix</h3><p>Le message part de votre adresse, signé par vous. L'importateur peut vous répondre directement.</p></div>
+      <div class="card2 rv"><span class="n">02</span><h3>Votre rythme</h3><p>Une sélection courte chaque semaine, pas une liste de 500 noms impossible à traiter.</p></div>
+      <div class="card2 rv"><span class="n">03</span><h3>Votre suivi</h3><p>Chaque contact envoyé arrive dans votre CRM : rien ne se perd entre deux semaines.</p></div>
+    </div>
+    <div class="notice" style="margin-top:28px">Complétez vos marchés et vos vins dans votre fiche domaine pour recevoir des suggestions plus justes.</div>
+  </div>
+</section>
+</main>
+<section class="final sub-final" aria-label="Commencer">
+  <div class="wrap final-in">
+    <h2>Vos prochains importateurs sont <em>à&nbsp;quelques contacts.</em></h2>
+    <p>Arrêtez de prospecter au hasard. Avancez, semaine après semaine.</p>
+    <div class="final-cta">
+      <a class="btn btn-gold" href={L.marketAnalysis}>Voir mes importateurs <span aria-hidden="true">→</span></a>
+      <a class="btn btn-ghost-light" href={L.demoRequest}>Demander une démo</a>
+    </div>
+  </div>
+</section>
+</Base>

@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import FinalCta from '../components/FinalCta.astro';
+import { articlePath, formatDate, getArticles, readingTime } from '../lib/data';
+
+const articles = await getArticles();
+---
+<Base title="Guides et articles export | WineExporters" description="Conseils pratiques pour trouver des importateurs, comprendre vos marchés et développer vos ventes à l'export." path="/ressources">
+<main>
+<header class="phero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Fil d'Ariane"><a href="/">Accueil</a><span>/</span><span>Blog</span></nav>
+    <span class="eyebrow">Blog</span>
+    <h1>Guides et articles <span class="hl">export</span></h1>
+    <p class="lead">Conseils pratiques pour trouver des importateurs, comprendre vos marchés et développer vos ventes à l'export.</p>
+  </div>
+</header>
+<section class="sec" aria-label="Articles">
+  <div class="wrap">
+    {articles.length === 0
+      ? <p class="note">Les premiers articles arrivent bientôt.</p>
+      : <div class="cards3" style="margin-top:0">{articles.map(article => (
+          <a class:list={['card2 post-card', { feat: article.is_featured }]} href={articlePath(article.slug)}>
+            {(article.category || article.country) && <span class="cat">{[article.category, article.country].filter(Boolean).join(' · ')}</span>}
+            <h3>{article.title}</h3>
+            {article.excerpt && <p>{article.excerpt}</p>}
+            <span class="when">{formatDate(article.published_at)} · {readingTime(article)} min de lecture</span>
+            <span class="go">Lire l'article →</span>
+          </a>))}
+        </div>}
+  </div>
+</section>
+</main>
+<FinalCta />
+</Base>

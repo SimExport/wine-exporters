@@ -1,0 +1,100 @@
+---
+import { LINKS, SITE_URL } from '../lib/links';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Chemin canonique, par ex. "/comment-ca-marche" ou "/annuaire/japon.html". */
+  path: string;
+  /** L'accueil embarque son propre script (carte, avis…) au lieu de site.js. */
+  home?: boolean;
+  /** Force le noindex (pages introuvables, brouillons). */
+  noindex?: boolean;
+  type?: 'website' | 'article';
+  jsonLd?: unknown;
+}
+
+const { title, description, path, home = false, noindex = false, type = 'website', jsonLd } = Astro.props;
+const indexable = import.meta.env.SITE_INDEXABLE === true && !noindex;
+const canonical = `${SITE_URL}${path === '/' ? '/' : path}`;
+const current = path.replace(/#.*$/, '');
+
+const NAV = [
+  { href: '/comment-ca-marche', label: 'Comment ça marche' },
+  { href: '/demandes-acheteurs', label: "Demandes d'acheteurs" },
+  { href: '/temoignages', label: 'Témoignages' },
+  { href: '/#tarifs', label: 'Tarifs' },
+  { href: LINKS.resources, label: 'Blog' },
+];
+const FOOTER = [
+  { href: '/comment-ca-marche', label: 'Comment ça marche' },
+  { href: '/base-acheteurs', label: 'Base acheteurs' },
+  { href: '/importateurs-de-la-semaine', label: 'Importateurs de la semaine' },
+  { href: '/campagnes', label: 'Campagnes' },
+  { href: '/crm-export', label: 'CRM export' },
+  { href: '/temoignages', label: 'Témoignages' },
+  { href: LINKS.resources, label: 'Blog' },
+  { href: LINKS.directory, label: 'Annuaire' },
+  { href: LINKS.login, label: 'Se connecter' },
+];
+const isOn = (href: string) => href !== '/#tarifs' && (current === href || current.startsWith(`${href}/`));
+---
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  <link rel="canonical" href={canonical}>
+  {!indexable && <meta name="robots" content="noindex, nofollow">}
+  <meta property="og:type" content={type}>
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:url" content={canonical}>
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="WineExporters">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/site.css">
+  <link rel="icon" href="/monogramme-bordeaux.svg" type="image/svg+xml">
+  {jsonLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
+</head>
+<body>
+<div class="nav-shell">
+  <div class="wrap">
+    <nav class="nav" aria-label="Navigation principale">
+      <a class="nav-logo" href={home ? '#top' : '/'} aria-label="WineExporters, accueil"><img src="/logo-bordeaux.svg" alt="WineExporters" width="1846" height="606"></a>
+      <div class="nav-links">
+        {NAV.map(item => <a href={home && item.href === '/#tarifs' ? '#tarifs' : item.href} class:list={[{ on: isOn(item.href) }]}>{item.label}</a>)}
+      </div>
+      <div class="nav-actions">
+        <a class="login" href={LINKS.login}>Se connecter</a>
+        <a class="btn btn-wine" href={LINKS.marketAnalysis}>Voir mes importateurs</a>
+      </div>
+      <button class="burger" id="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span><span></span></button>
+    </nav>
+    <div class="mobile-menu" id="mobile-menu" hidden>
+      {!home && <a href="/">Accueil</a>}
+      {NAV.map(item => <a href={home && item.href === '/#tarifs' ? '#tarifs' : item.href}>{item.label}</a>)}
+      <a href={LINKS.login}>Se connecter</a>
+      <a class="btn btn-wine" href={LINKS.marketAnalysis}>Voir mes importateurs</a>
+    </div>
+  </div>
+</div>
+
+<slot />
+
+<footer>
+  <div class="wrap foot">
+    <img src="/logo-blanc.svg" alt="WineExporters" width="1846" height="606">
+    <nav aria-label="Pied de page">{FOOTER.map(item => <a href={item.href}>{item.label}</a>)}</nav>
+    <span>© 2026 WineExporters</span>
+  </div>
+</footer>
+{home
+  ? <script is:inline src="/js/home.js"></script>
+  : <Fragment><script is:inline src="/js/users.js"></script><script is:inline src="/js/site.js"></script></Fragment>}
+</body>
+</html>

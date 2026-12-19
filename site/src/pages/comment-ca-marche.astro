@@ -1,0 +1,160 @@
+---
+import Base from '../layouts/Base.astro';
+import { LINKS as L } from '../lib/links';
+---
+<Base title="Comment ça marche · WineExporters" description="Le parcours WineExporters en quatre étapes : trouver, cibler, prospecter et suivre vos importateurs." path="/comment-ca-marche">
+<main>
+<header class="phero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Fil d'Ariane"><a href="/">Accueil</a><span>/</span><span>Comment ça marche</span></nav>
+    <span class="eyebrow">Comment ça marche</span>
+    <h1>Du premier contact <span class="hl">à la commande</span>.</h1>
+    <p class="lead">WineExporters vous permet d'identifier, contacter, relancer et suivre vos importateurs. Voici, étape par étape, ce qui se passe une fois votre domaine inscrit.</p>
+    <div class="phero-cta"><a class="btn btn-gold" href={L.marketAnalysis}>Voir mes importateurs <span aria-hidden="true">→</span></a><a class="btn btn-ghost-light" href={L.demoRequest}>Demander une démo</a></div>
+    
+  </div>
+</header>
+<section class="sec" aria-label="Les étapes">
+  <div class="wrap">
+    <div class="sec-head"><span class="eyebrow">Le parcours</span><h2>Quatre étapes, une seule plateforme.</h2><p>Faites défiler : la frise se remplit à mesure que votre prospection avance.</p></div>
+    <div class="tl">
+      <span class="tl-fill" aria-hidden="true"></span>
+
+      <div class="tl-step"><span class="tl-dot">0</span>
+        <div class="split"><div class="split-copy">
+          <span class="eyebrow">Avant de commencer</span>
+          <h3>Vous présentez votre domaine.</h3>
+          <p>Tout part de votre fiche domaine : vos appellations, vos cuvées, vos couleurs de vins, vos certifications, vos marchés prioritaires, ceux où vous êtes déjà présent et ceux que vous voulez éviter, et le type d'acheteur que vous recherchez.</p>
+          <div class="notice">Plus votre fiche est complète, plus les suggestions d'importateurs sont justes.</div>
+        </div>
+        <div class="split-copy"><ul class="checks"><li>Appellations et cuvées</li><li>Couleurs et types de vins</li><li>Certifications (bio, etc.)</li><li>Marchés prioritaires, actuels et à éviter</li><li>Profil d'acheteur recherché</li></ul></div></div>
+      </div>
+
+      <div class="tl-step"><span class="tl-dot">1</span>
+        <div class="split"><div class="split-copy">
+          <span class="eyebrow">Trouvez</span>
+          <h3>Explorez 27 000+ fiches de contacts.</h3>
+          <p>Importateurs, distributeurs, grossistes, cavistes : filtrez par pays, activité et positionnement, consultez les informations commerciales et constituez vos propres listes de prospection.</p>
+          <a class="more" href="/base-acheteurs">Tout sur la base acheteurs →</a>
+        </div><div class="stage-mock"><div class="mock" data-anim="base">
+              <div class="mock-bar"><i></i><i></i><i></i><span>Base acheteurs</span><small>Aperçu</small></div>
+              <div class="mb">
+                <div class="search"><span aria-hidden="true">⌕</span><span class="typed" data-text="Importateurs de vin en Allemagne">Importateurs de vin en Allemagne</span><i class="caret"></i></div>
+                <div class="filters"><span class="on">Allemagne</span><span>Importateur</span><span>Distributeur</span><span>Caviste</span></div>
+                <div class="row"><span class="nm">Berlin Vintage</span><span class="c">Importateur</span></div>
+                <div class="row"><span class="nm">Nordic Cellars</span><span class="c">Distributeur</span></div>
+                <div class="row"><span class="nm">Atlantic Imports</span><span class="c">Grossiste</span></div>
+                <div class="row"><span class="nm blur">Weinhandel Muster</span><span class="c blur">Caviste</span></div>
+              </div>
+            </div></div></div>
+      </div>
+
+      <div class="tl-step"><span class="tl-dot">2</span>
+        <div class="split rev"><div class="split-copy">
+          <span class="eyebrow">Ciblez</span>
+          <h3>Choisissez un marché, recevez votre sélection.</h3>
+          <p>Lancez une recherche sur-mesure : WineExporters analyse votre domaine, vos appellations, vos cuvées et vos tarifs, puis vous présente les importateurs à contacter en priorité, avec un score de pertinence et la raison de leur adéquation. Les résultats arrivent en quelques minutes et se téléchargent. Une recherche est incluse chaque mois.</p>
+          <a class="more" href="/base-acheteurs#ciblage">Tout sur le ciblage →</a>
+        </div><div class="stage-mock"><div class="mock" data-anim="cible">
+              <div class="mock-bar"><i></i><i></i><i></i><span>Ciblage · Suède</span><small>Aperçu</small></div>
+              <div class="mb">
+                <div class="scan"><span>Analyse de votre domaine et du marché</span><span class="bar"><i></i></span></div>
+                <div class="row"><span class="grow"><span class="nm">Nordic Cellars</span><span class="why">Portefeuille bio, gamme 8 à 15 € EXW</span></span><span class="score" data-odo>92</span></div>
+                <div class="row"><span class="grow"><span class="nm blur">Stockholm Vinhus</span><span class="why">Distributeur CHR, vins du Sud de la France</span></span><span class="score" data-odo>87</span></div>
+                <div class="row"><span class="grow"><span class="nm blur">Göteborg Viner</span><span class="why">Recherche des rouges du Sud</span></span><span class="score" data-odo>81</span></div>
+              </div>
+            </div></div></div>
+      </div>
+
+      <div class="tl-step"><span class="tl-dot">3</span>
+        <div class="split"><div class="split-copy">
+          <span class="eyebrow">Prospectez</span>
+          <h3>Chaque semaine, vos importateurs à contacter.</h3>
+          <p>Votre tableau de bord affiche « Vos importateurs de la semaine », chacun avec la raison de la suggestion. En un clic, un brouillon d'email est préparé : vous le relisez, l'adaptez et l'envoyez depuis votre messagerie. Rien n'est envoyé automatiquement.</p>
+          <p>En parallèle, confiez-nous vos campagnes : nous les rédigeons en anglais, signées au nom de votre domaine, et nous les envoyons après votre validation.</p>
+          <div class="more-row"><a class="more" href="/importateurs-de-la-semaine">Importateurs de la semaine →</a><a class="more" href="/campagnes">Campagnes gérées →</a></div>
+        </div><div class="stage-mock"><div class="mock" data-anim="prosp">
+              <div class="mock-bar"><i></i><i></i><i></i><span>Tableau de bord</span><small>Aperçu</small></div>
+              <div class="mb">
+                <div class="head"><b>Vos importateurs de la semaine</b></div>
+                <div class="row"><span class="grow"><span class="nm">Copenhagen Wine House</span><span class="why">Danemark · importe des rouges du Sud</span></span><span class="badge b-wine prep">Préparer mon email</span></div>
+                <div class="draft"><span class="d-sub">Objet : <span class="typed2" data-text="Southern French reds for Copenhagen Wine House">Southern French reds for Copenhagen Wine House</span></span><span class="d-line"></span><span class="d-line short"></span></div>
+                <div class="row"><span class="grow"><span class="nm">Amsterdam Wijnen</span><span class="why">Pays-Bas · portefeuille bio</span></span><span class="badge b-ok">Contacté</span></div>
+                <div class="row" style="display:grid;gap:8px"><span class="head" style="padding:0"><b>Campagne · Europe du Nord</b><span class="badge b-ok">Envoyée</span></span><span class="bar"><i style="width:78%"></i></span></div>
+              </div>
+            </div></div></div>
+      </div>
+
+      <div class="tl-step"><span class="tl-dot">4</span>
+        <div class="split rev"><div class="split-copy">
+          <span class="eyebrow">Suivez</span>
+          <h3>Du premier email à la commande.</h3>
+          <p>Chaque importateur contacté rejoint votre CRM export. Vous le faites avancer de colonne en colonne : échantillons à envoyer, envoyés, réceptionnés, dégustés, négociation, puis commande. Rappels, notes et étiquettes vous évitent de perdre un prospect en route.</p>
+          <a class="more" href="/crm-export">Tout sur le CRM export →</a>
+        </div><div class="stage-mock"><div class="mock" data-anim="suivi">
+              <div class="mock-bar"><i></i><i></i><i></i><span>Pipeline</span><small>Aperçu</small></div>
+              <div class="kb">
+                <div class="col"><h4>📥 À classer</h4><div class="cd">Vinos del Mundo<small>Espagne</small></div><div class="cd">Berlin Vintage<small>Allemagne</small></div></div>
+                <div class="col"><h4>✈️ Envoyés</h4><div class="cd">Tokyo Wine Co.<small>Japon</small></div></div>
+                <div class="col"><h4>🤝 Négociation</h4><div class="cd mover">Atlantic Imports<small>États-Unis</small></div></div>
+                <div class="col"><h4>🎉 Commande</h4><div class="cd">London Cellars<small>Royaume-Uni</small></div></div>
+              </div>
+            </div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec dark" aria-label="En parallèle">
+  <div class="wrap split">
+    <div class="split-copy">
+      <span class="eyebrow">En parallèle</span>
+      <h2>Les acheteurs qui vous cherchent déjà.</h2>
+      <p><b data-odo style="font-family:var(--display);font-weight:800;font-size:1.6em;color:var(--on-wine)">97</b> demandes d'acheteurs sont actuellement publiées sur la plateforme. Chaque demande est vérifiée par notre équipe, vous répondez directement à l'acheteur, sans commission.</p>
+      <a class="more light" href="/demandes-acheteurs">Voir comment fonctionnent les demandes →</a>
+    </div>
+    <div class="feed-wrap" aria-hidden="true">
+  <div class="feed-top"><span>Demandes d'acheteurs · aperçu</span><span class="live">Nouvelles demandes</span></div>
+  <div class="feed" id="feed">
+    <div class="fc new"><div class="ft"><span class="badge b-info">Demande directe</span><span class="add">+ Ajouter au CRM</span></div><div class="t">Recherche de vins rouges bio</div><div class="m"><span>Allemagne</span><span>6 000 bouteilles / an</span></div></div>
+    <div class="fc"><div class="ft"><span class="badge b-info">Demande directe</span><span class="add">+ Ajouter au CRM</span></div><div class="t">Distributeur cherche blancs secs de Loire</div><div class="m"><span>Belgique</span><span>Réseau de cavistes</span></div></div>
+    <div class="fc"><div class="ft"><span class="badge b-info">Demande directe</span><span class="add">+ Ajouter au CRM</span></div><div class="t">Importateur cherche Bordeaux AOC</div><div class="m"><span>Japon</span><span>Référencement CHR</span></div></div>
+  </div>
+</div>
+  </div>
+</section>
+
+<section class="sec" aria-label="Qui fait quoi">
+  <div class="wrap">
+    <div class="sec-head"><span class="eyebrow">Qui fait quoi</span><h2>Vous gardez la main. Nous gardons le rythme.</h2><p>WineExporters n'est pas une boîte noire : vous participez, et c'est ce qui fait la différence.</p></div>
+    <div class="duo2">
+      <div class="you"><h3>Vous</h3><ul class="checks"><li>Complétez votre fiche domaine et vos marchés</li><li>Choisissez les marchés de vos recherches et campagnes</li><li>Envoyez les emails préparés pour vos importateurs de la semaine</li><li>Validez vos campagnes avant l'envoi</li><li>Répondez aux importateurs et faites avancer votre CRM</li></ul></div>
+      <div class="us"><h3>WineExporters</h3><ul class="checks"><li>Tient à jour une base de 27 000+ fiches de contacts</li><li>Sélectionne vos importateurs de la semaine et prépare l'email</li><li>Livre vos recherches sur-mesure en quelques minutes</li><li>Rédige et envoie vos campagnes, en anglais, à votre nom</li><li>Vérifie chaque demande d'acheteur avant publication</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec beige" aria-label="Questions">
+  <div class="wrap faq-grid">
+    <div><span class="eyebrow">FAQ</span><h2>Les questions qu'on nous pose.</h2></div>
+    <div class="qa">
+      <details open><summary>Adapté à un domaine qui débute à l'export ?</summary><p>Oui, que vous prospectiez votre premier marché ou que vous développiez un réseau existant.</p></details>
+      <details><summary>Dois-je déjà connaître les importateurs ?</summary><p>Non. Explorez la base ou lancez une recherche sur-mesure sur le marché de votre choix.</p></details>
+      <details><summary>Prospectez-vous à ma place ?</summary><p>Nous préparons et envoyons vos campagnes email. Chaque semaine, vous recevez aussi vos importateurs à contacter avec un email prêt : c'est vous qui l'envoyez, depuis votre messagerie.</p></details>
+      <details><summary>En quelle langue partent les campagnes ?</summary><p>En anglais, signées au nom de votre domaine. Vous validez, nous envoyons.</p></details>
+      <details><summary>Y a-t-il un engagement ?</summary><p>Non. L'abonnement est sans engagement et résiliable à tout moment.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+<section class="final sub-final" aria-label="Commencer">
+  <div class="wrap final-in">
+    <h2>Vos prochains importateurs sont <em>à&nbsp;quelques contacts.</em></h2>
+    <p>Arrêtez de prospecter au hasard. Avancez, semaine après semaine.</p>
+    <div class="final-cta">
+      <a class="btn btn-gold" href={L.marketAnalysis}>Voir mes importateurs <span aria-hidden="true">→</span></a>
+      <a class="btn btn-ghost-light" href={L.demoRequest}>Demander une démo</a>
+    </div>
+  </div>
+</section>
+</Base>
