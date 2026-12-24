@@ -43,7 +43,7 @@ const PremiumFeaturePreview = ({ feature, discountEligible }: { feature: Premium
           ) : (
             <p className="text-foreground">{t('trial.subscribeNote')}</p>
           )}
-          <Button asChild><a href="https://calendar.app.google/rfx7N1bBhJcbwyJg9" target="_blank" rel="noopener noreferrer">{t('trial.bookCall')}</a></Button>
+          <Button asChild><a href="https://cal.com/exportvins/mail45" target="_blank" rel="noopener noreferrer">{t('trial.bookCall')}</a></Button>
           {/* Secondary 'Souscrire directement' intentionally hidden until Stripe link flow is verified */}
         </div>
       </div>

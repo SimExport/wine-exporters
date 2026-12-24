@@ -194,7 +194,7 @@ const Discover = () => {
               </div>
               <p className="mt-4 text-center text-[13px] text-[#6B4A4D]">
                 <a
-                  href="https://calendar.app.google/xPLu8ru2PpdC2uoG8"
+                  href="https://cal.com/exportvins/mail45"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="underline decoration-[#59191F] underline-offset-4 transition-colors hover:text-[#59191F]"

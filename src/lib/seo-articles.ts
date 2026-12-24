@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
  */
 
 export const SITE_URL = "https://wine-exporters.com";
-export const DEMO_URL = "https://calendar.app.google/rfx7N1bBhJcbwyJg9";
+export const DEMO_URL = "https://cal.com/exportvins/mail45";
 export const MARKET_ANALYSIS_PATH = "/market-analysis";
 
 export type ArticleStatus = "draft" | "published";

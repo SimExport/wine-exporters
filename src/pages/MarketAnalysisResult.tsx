@@ -147,7 +147,7 @@ const MarketAnalysisResult = () => {
   const demoCta = (
     <Button asChild size="lg" className="w-full sm:w-auto">
       <a
-        href="https://calendar.app.google/rfx7N1bBhJcbwyJg9"
+        href="https://cal.com/exportvins/mail45"
         target="_blank"
         rel="noopener noreferrer"
       >
@@ -414,7 +414,7 @@ const MarketAnalysisResult = () => {
                               </p>
                               <Button asChild variant="outline" size="sm" className="mt-4 w-full sm:w-auto">
                                 <a
-                                  href="https://calendar.app.google/rfx7N1bBhJcbwyJg9"
+                                  href="https://cal.com/exportvins/mail45"
                                   target="_blank"
                                   rel="noopener noreferrer"
                                 >

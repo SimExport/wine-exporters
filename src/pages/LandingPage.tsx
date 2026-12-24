@@ -318,7 +318,7 @@ const LandingPage = () => {
             </h1>
           </FadeIn>
           <FadeIn delay={0.2}>
-            <p className={`text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto mb-10 leading-relaxed whitespace-pre-line`}>
+            <p className={`text-lg sm:text-xl text-muted-foreground max-w-4xl mx-auto mb-10 leading-relaxed whitespace-pre-line`}>
               {t("landing.hero.subtitle")}
             </p>
           </FadeIn>
@@ -329,10 +329,11 @@ const LandingPage = () => {
             </div>
           </FadeIn>
         </div>
-        <FadeIn delay={0.25}>
-          <DashboardMock />
-          <p className="mt-4 text-center text-xs text-muted-foreground">{t("landing.mocks.caption")}</p>
-        </FadeIn>
+        {SPOT_VIDEO_ENABLED && (
+          <FadeIn delay={0.25}>
+            <div className="mx-auto w-full max-w-4xl"><SpotVideo /></div>
+          </FadeIn>
+        )}
         </div>
       </section>
 
@@ -396,6 +397,10 @@ const LandingPage = () => {
             <h2 className="font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl">{t("landing.method.title")}</h2>
             <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">{t("landing.pain.transition")}</p>
           </FadeIn>
+          <FadeIn className="mt-10">
+            <DashboardMock />
+            <p className="mt-4 text-center text-xs text-muted-foreground">{t("landing.mocks.caption")}</p>
+          </FadeIn>
 
           <div className="mt-14 space-y-6">
             <StageHeading id="find" />
@@ -456,17 +461,6 @@ const LandingPage = () => {
               </div>
             </FadeIn>
           </div>
-          {SPOT_VIDEO_ENABLED && (
-            <FadeIn>
-              <div className="mt-16 grid items-center gap-8 lg:grid-cols-[1fr_1.4fr] lg:gap-14">
-                <div>
-                  <h2 className="font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">{t("landing.video.title")}</h2>
-                  <p className="mt-3 text-lg text-muted-foreground">{t("landing.video.text")}</p>
-                </div>
-                <SpotVideo />
-              </div>
-            </FadeIn>
-          )}
         </div>
       </section>
 

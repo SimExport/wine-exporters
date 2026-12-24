@@ -199,7 +199,7 @@ const MarketAnalysis = () => {
               <div className="flex flex-col items-center gap-3">
                 <Button asChild size="lg" className="w-full sm:w-auto">
                   <a
-                    href="https://calendar.app.google/rfx7N1bBhJcbwyJg9"
+                    href="https://cal.com/exportvins/mail45"
                     target="_blank"
                     rel="noopener noreferrer"
                   >

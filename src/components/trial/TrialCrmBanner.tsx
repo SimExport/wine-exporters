@@ -21,7 +21,7 @@ const TrialCrmBanner = () => {
           <Lock className="h-8 w-8 text-primary mx-auto" />
           <h2 className="text-2xl font-heading">{t('trial.closedTitle')}</h2>
           <p className="text-muted-foreground">{t('trial.closedText')}</p>
-          <Button asChild><a href="https://calendar.app.google/rfx7N1bBhJcbwyJg9" target="_blank" rel="noopener noreferrer">{t('trial.bookCall')}</a></Button>
+          <Button asChild><a href="https://cal.com/exportvins/mail45" target="_blank" rel="noopener noreferrer">{t('trial.bookCall')}</a></Button>
         </div>
       </div>
     );
@@ -32,12 +32,12 @@ const TrialCrmBanner = () => {
       {a.isReadonly ? (
         <div className="rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 text-sm flex flex-wrap items-center justify-between gap-2">
           <span><strong>{t('trial.readonlyTitle')}</strong> {t('trial.readonlyText')}</span>
-          <span className="flex gap-3"><button onClick={exportCsv} className="text-primary underline underline-offset-2">{t('trial.exportCsv')}</button><a href="https://calendar.app.google/rfx7N1bBhJcbwyJg9" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2">{t('trial.bookCall')}</a></span>
+          <span className="flex gap-3"><button onClick={exportCsv} className="text-primary underline underline-offset-2">{t('trial.exportCsv')}</button><a href="https://cal.com/exportvins/mail45" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2">{t('trial.bookCall')}</a></span>
         </div>
       ) : (
         <div className="rounded-lg border border-border bg-secondary/40 px-4 py-2 text-sm flex flex-wrap items-center justify-between gap-2">
           <span>{t('trial.banner', { count: a.daysLeft })}</span>
-          <span className="flex gap-3"><button onClick={exportCsv} className="text-primary underline underline-offset-2">{t('trial.exportCsv')}</button><a href="https://calendar.app.google/rfx7N1bBhJcbwyJg9" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2">{t('trial.discover')}</a></span>
+          <span className="flex gap-3"><button onClick={exportCsv} className="text-primary underline underline-offset-2">{t('trial.exportCsv')}</button><a href="https://cal.com/exportvins/mail45" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2">{t('trial.discover')}</a></span>
         </div>
       )}
       {a.showWelcome && (
