@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useInView } from "framer-motion";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { SEO } from "@/components/SEO";
 import { Button } from "@/components/ui/button";
@@ -21,7 +21,7 @@ import {
   WeeklyMock,
 } from "@/components/landing/AppMocks";
 import { landingTestimonials, type LandingTestimonial } from "@/lib/landing-testimonials";
-import founderPhoto from "@/assets/simon-lemonnier-founder.jpeg.asset.json";
+import { landingClients, openedMarkets } from "@/lib/landing-clients";
 import {
   Accordion,
   AccordionContent,
@@ -54,25 +54,30 @@ const FadeIn = ({
 /* ─── Static config (icons + visuals) ─── */
 
 /* ─── Editorial building blocks ─── */
-const Marquee = ({ items }: { items: string[] }) => {
-  const sequence = [...items, ...items, ...items, ...items];
+/** Bandeau défilant des domaines clients, en pause au survol ; liste fixe si l'animation est réduite. */
+const ClientsMarquee = () => {
+  const { t, i18n } = useTranslation();
+  const lang = (i18n.resolvedLanguage || i18n.language || "fr").startsWith("en") ? "en" : "fr";
   return (
-    <div className="bg-primary text-primary-foreground overflow-hidden py-4 sm:py-5 border-y border-primary">
-      <div className="flex w-max animate-marquee hover:[animation-play-state:paused]">
-        {[0, 1].map((copy) => (
-          <div key={copy} className="flex shrink-0 items-center" aria-hidden={copy === 1}>
-            {sequence.map((item, i) => (
-              <span key={`${copy}-${i}`} className="flex items-center">
-                <span className="px-6 text-xs sm:text-sm font-semibold uppercase tracking-[0.25em] whitespace-nowrap">
-                  {item}
-                </span>
-                <span className="h-1.5 w-1.5 rounded-full bg-[#C8F031] shrink-0" />
-              </span>
-            ))}
-          </div>
-        ))}
+    <section aria-labelledby="clients-title" className="overflow-hidden border-y border-border bg-card py-8 sm:py-10">
+      <h2 id="clients-title" className="px-6 text-center font-display text-lg font-bold leading-tight text-primary text-balance sm:text-xl">
+        {t("landing.clients.title")}
+      </h2>
+      <div className="we-home-clients mt-6">
+        <div className="flex w-max animate-marquee hover:[animation-play-state:paused]">
+          {[0, 1].map((copy) => (
+            <ul key={copy} aria-hidden={copy === 1} className="flex shrink-0 gap-3 pr-3">
+              {landingClients.map((client) => (
+                <li key={client.name} className="flex shrink-0 flex-col justify-center rounded-[18px] bg-[#F6EFE4] px-5 py-3 text-center sm:px-6">
+                  <span className="whitespace-nowrap font-display text-[17px] font-bold leading-tight text-primary sm:text-[19px]">{client.name}</span>
+                  <span className="mt-0.5 text-[12px] text-muted-foreground">{client.region[lang]}</span>
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
       </div>
-    </div>
+    </section>
   );
 };
 
@@ -175,62 +180,91 @@ const painPoints = [
   { id: "tracking", icon: FileSpreadsheet },
 ] as const;
 
-/* ─── Testimonials with expand ─── */
-const testimonials = [
-  { name: "Château de France", result: "Ouverture du marché allemand, première commande dès la première campagne." },
-  { name: "Maison Kieffer", result: "Ouverture du marché danois." },
-  { name: "Potel-Aviron", result: "Ouverture de trois marchés, Pays-Bas, Suisse et Pologne." },
-  { name: "Domaine de Naisse", result: "Ouverture du marché finlandais." },
-  { name: "Famille Petitjean", result: "Ouverture des marchés autrichien et américain." },
-  { name: "Domaine François Cartier", result: "Ouverture du marché polonais." },
-  { name: "Champagne Cordeuil Père & Fille", result: "Ouverture du marché estonien." },
-  { name: "Domaine Sibille", result: "Ouverture du marché italien." },
-  { name: "Domaine Saint-Cels", result: "Première commande aux Pays-Bas." },
-  { name: "Domaine Edmond Monnot", flag: "🇸🇪", translationKey: "landing.testimonials.edmondMonnot" },
-];
-
-const TestimonialsGrid = () => {
+/* ─── Témoignages ─── */
+/** Le verbatim reste intact : seul un extrait exact est surligné. */
+const Quote = ({ testimonial, className }: { testimonial: LandingTestimonial; className: string }) => {
+  const { quote, highlight } = testimonial;
+  const at = highlight ? quote.indexOf(highlight) : -1;
   return (
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        {testimonials.map((t, i) => (
-          <FadeIn key={t.name} delay={(i % 4) * 0.05}>
-            <Card className="h-full bg-background border border-border">
-              <CardContent className="p-5 flex flex-col gap-1.5">
-                <h3 className="text-sm font-bold">{t.name}</h3>
-                {"translationKey" in t ? (
-                  <>
-                    <p className="flex items-center gap-1.5 text-sm text-muted-foreground"><CountryFlag emoji={t.flag} />{<Trans i18nKey={`${t.translationKey}.market`} />}</p>
-                    <p className="text-primary font-medium text-sm leading-relaxed"><Trans i18nKey={`${t.translationKey}.result`} components={{ strong: <strong /> }} /></p>
-                  </>
-                ) : <p className="text-primary font-medium text-sm leading-relaxed">{t.result}</p>}
-              </CardContent>
-            </Card>
-          </FadeIn>
-        ))}
-      </div>
+    <blockquote lang="fr" className={className}>
+      «&nbsp;
+      {at < 0 || !highlight ? quote : (
+        <>
+          {quote.slice(0, at)}
+          <mark className="we-home-highlight">{highlight}</mark>
+          {quote.slice(at + highlight.length)}
+        </>
+      )}
+      &nbsp;»
+    </blockquote>
   );
 };
 
-
-const TestimonialCard = ({ testimonial }: { testimonial: LandingTestimonial }) => {
+const Author = ({ testimonial, dark = false }: { testimonial: LandingTestimonial; dark?: boolean }) => {
   const { t } = useTranslation();
   const initials = testimonial.author.split(" ").map((part) => part.charAt(0)).slice(0, 2).join("");
   return (
-    <figure className="h-full rounded-2xl border border-border bg-card p-6 sm:p-8 flex flex-col gap-4">
-      <span aria-hidden="true" className="block font-display text-5xl leading-none text-primary/70">“</span>
-      <div className="flex-1 space-y-3">
-        {testimonial.headline && <p className="font-semibold text-lg text-primary">{testimonial.headline}</p>}
-        <blockquote lang="fr" className="text-base leading-relaxed text-card-foreground">{testimonial.quote}</blockquote>
-      </div>
-      <figcaption className="border-t border-border pt-4 flex items-center gap-3">
-        <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary text-sm font-bold">{initials}</span>
-        <div className="min-w-0">
-          <p className="font-semibold text-primary">{testimonial.author}</p>
-          <p className="text-sm text-card-foreground">{testimonial.domain}</p>
-          <p className="text-xs text-muted-foreground mt-1">{t("landing.testimonials.customerRole")}</p>
-        </div>
-      </figcaption>
+    <figcaption className="flex items-center gap-3">
+      <span aria-hidden="true" className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full font-display text-base font-extrabold ${dark ? "bg-[#F6EFE4] text-primary" : "bg-[#59191F] text-white"}`}>{initials}</span>
+      <span className="min-w-0 text-left">
+        <span className="block font-display text-[17px] font-bold leading-tight">{testimonial.author}</span>
+        <span className={`block text-sm leading-snug ${dark ? "text-[#F0DCD5]" : "text-muted-foreground"}`}>{testimonial.domain}</span>
+        <span className="sr-only">{t("landing.testimonials.customerRole")}</span>
+      </span>
+    </figcaption>
+  );
+};
+
+const FeaturedTestimonial = ({ testimonial, dark = false }: { testimonial: LandingTestimonial; dark?: boolean }) => {
+  const { i18n } = useTranslation();
+  const english = (i18n.resolvedLanguage || i18n.language || "fr").startsWith("en");
+  return (
+    <figure className={`flex h-full flex-col gap-6 rounded-[28px] p-6 sm:p-9 ${dark ? "bg-[#59191F] text-[#F6EFE4]" : "border border-border bg-card"}`}>
+      {testimonial.headline && (
+        <p className={`flex items-center gap-2.5 self-start rounded-full py-2 pl-3 pr-4 text-sm font-bold ${dark ? "bg-[#C8F031] text-[#2A0D10]" : "bg-[#EEF9C8] text-[#3E5406]"}`}>
+          <CountryFlag code={testimonial.resultCountry} />
+          {english && testimonial.headlineEn ? testimonial.headlineEn : testimonial.headline}
+        </p>
+      )}
+      <Quote
+        testimonial={testimonial}
+        className={dark
+          ? "flex-1 font-display text-[22px] font-bold leading-[1.35] sm:text-[28px]"
+          : "flex-1 text-base leading-[1.75] sm:text-[17px]"}
+      />
+      <Author testimonial={testimonial} dark={dark} />
     </figure>
+  );
+};
+
+const TestimonialCard = ({ testimonial }: { testimonial: LandingTestimonial }) => (
+  <figure className="flex h-full flex-col gap-5 rounded-[24px] border border-border bg-card p-6">
+    <Quote testimonial={testimonial} className="flex-1 text-[15px] leading-relaxed" />
+    <Author testimonial={testimonial} />
+  </figure>
+);
+
+const OpenedMarkets = () => {
+  const { t } = useTranslation();
+  return (
+    <ul className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+      {openedMarkets.map(({ domain, countries, note }) => (
+        <li key={domain} className="flex min-w-0 flex-col rounded-[20px] border border-border bg-card p-4 sm:p-5">
+          <span className="flex gap-1.5">
+            {countries.map((code) => <CountryFlag key={code} code={code} className="h-[21px] w-7 rounded-[4px]" />)}
+          </span>
+          <span className="mt-3 font-display text-[17px] font-bold leading-tight text-primary sm:text-lg">
+            {countries.map((code) => t(`landing.markets.countries.${code}`)).join(", ")}
+          </span>
+          <span className="mt-1 text-[13px] leading-snug text-muted-foreground">{domain}</span>
+          {note && (
+            <span className="mt-3 self-start rounded-[10px] bg-[#EEF9C8] px-2.5 py-1.5 text-[12px] font-bold leading-snug text-[#3E5406]">
+              {t(`landing.markets.notes.${note}`)}
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
   );
 };
 
@@ -252,7 +286,7 @@ const LandingPage = () => {
   const freeSteps = t("landing.free.steps", { returnObjects: true }) as Array<{ title: string; text: string }>;
   const inclusions = t("landing.pricing.inclusions", { returnObjects: true }) as string[];
   const faqs = t("landing.faq.items", { returnObjects: true }) as Array<{ q: string; a: string }>;
-  const marqueeItems = t("landing.marquee.items", { returnObjects: true }) as string[];
+  const [petitjean, rouanet, ...otherTestimonials] = landingTestimonials;
   const bigStats = t("landing.bigStats.items", { returnObjects: true }) as Array<{ value: string; label: string }>;
   const faqJsonLd = {
     "@context": "https://schema.org",
@@ -337,8 +371,8 @@ const LandingPage = () => {
         </div>
       </section>
 
-      {/* ── A. BANDEAU MARQUEE ── */}
-      <Marquee items={marqueeItems} />
+      {/* ── DOMAINES CLIENTS ── */}
+      <ClientsMarquee />
 
       {/* ── 2. PROBLÈME ── */}
       <section className="bg-card py-20 sm:py-24">
@@ -468,53 +502,67 @@ const LandingPage = () => {
       <BigStats items={bigStats} />
 
       {/* ── 4b. TÉMOIGNAGES ── */}
-      <section id="testimonials" aria-labelledby="testimonials-title" className="py-16 sm:py-24 bg-[#FBF7F1] scroll-mt-32">
-        <div className="max-w-6xl mx-auto px-6">
+      <section id="testimonials" aria-labelledby="testimonials-title" className="scroll-mt-28 bg-[#FBF7F1] py-20 sm:py-24">
+        <div className="mx-auto max-w-6xl px-6">
           <FadeIn>
-            <h2 id="testimonials-title" className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight tracking-tight text-center text-balance mb-3">
+            <h2 id="testimonials-title" className="max-w-3xl font-display text-3xl font-extrabold leading-tight tracking-tight text-balance sm:text-4xl lg:text-5xl">
               {t("landing.testimonials.title")}
             </h2>
-            <p className="text-center text-muted-foreground text-lg mb-14">
-              {t("landing.testimonials.intro")}
-            </p>
+            <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">{t("landing.testimonials.intro")}</p>
           </FadeIn>
-          <div className="grid md:grid-cols-2 gap-5">
-            {landingTestimonials.map((testimonial, i) => (
-              <FadeIn key={testimonial.author} delay={(i % 2) * 0.05} className="h-full">
+          <div className="mt-10 grid gap-4 lg:grid-cols-2">
+            <FadeIn className="h-full min-w-0"><FeaturedTestimonial testimonial={petitjean} dark /></FadeIn>
+            <FadeIn delay={0.08} className="h-full min-w-0"><FeaturedTestimonial testimonial={rouanet} /></FadeIn>
+          </div>
+          {/* Mobile : défilement horizontal, pour garder une page courte. */}
+          <div
+            role="group"
+            tabIndex={0}
+            aria-label={t("landing.nav.testimonials")}
+            className="we-home-scroller relative -mx-6 mt-4 flex snap-x snap-mandatory scroll-px-6 gap-4 overflow-x-auto px-6 pb-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0 md:pb-0 xl:grid-cols-4"
+          >
+            {otherTestimonials.map((testimonial) => (
+              <div key={testimonial.author} className="w-[84%] shrink-0 snap-start md:w-auto">
                 <TestimonialCard testimonial={testimonial} />
-              </FadeIn>
+              </div>
             ))}
           </div>
-          <div className="mt-12">
-            <h3 className="font-display text-xl sm:text-2xl font-bold mb-2">{t("landing.testimonials.historicalTitle")}</h3>
-            <p className="text-sm text-muted-foreground mb-5">{t("landing.testimonials.subtitle")}</p>
-            <TestimonialsGrid />
-          </div>
+          <FadeIn className="mt-16">
+            <h3 className="font-display text-2xl font-extrabold leading-tight text-primary sm:text-3xl">{t("landing.markets.title")}</h3>
+            <p className="mb-6 mt-2 max-w-3xl text-base leading-relaxed text-muted-foreground">{t("landing.testimonials.subtitle")}</p>
+            <OpenedMarkets />
+          </FadeIn>
         </div>
       </section>
 
       {/* ── D. FONDATEUR ── */}
-      <section className="bg-primary text-primary-foreground px-6 py-20 sm:py-24" aria-labelledby="founder-title">
-        <div className="max-w-5xl mx-auto">
+      <section className="bg-[#59191F] py-20 text-[#F6EFE4] sm:py-24" aria-labelledby="founder-title">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-6 lg:grid-cols-[minmax(0,440px)_1fr] lg:gap-16">
           <FadeIn>
-            <h2 id="founder-title" className="font-display text-3xl sm:text-4xl lg:text-5xl leading-tight font-extrabold tracking-tight text-center text-balance mb-10 sm:mb-14">
+            <img
+              src="/simon-lemonnier.webp"
+              alt="Simon Lemonnier"
+              width={800}
+              height={900}
+              loading="lazy"
+              decoding="async"
+              className="mx-auto aspect-[8/9] w-full max-w-[440px] rounded-[28px] object-cover"
+            />
+          </FadeIn>
+          <FadeIn delay={0.08}>
+            <h2 id="founder-title" className="font-display text-3xl font-extrabold leading-tight tracking-tight text-balance sm:text-4xl lg:text-[44px]">
               {t("landing.punchline.two")}
             </h2>
+            <p className="mt-6 text-lg leading-relaxed text-[#F0DCD5]">
+              {t("landing.punchline.founderBio")} {t("landing.punchline.founderMission")}
+            </p>
+            <p className="mt-6 font-display text-2xl font-bold leading-tight">Simon Lemonnier</p>
+            <p className="mt-1 text-sm text-[#F0DCD5]">{t("landing.punchline.founderRole")}</p>
+            <div className="mt-8"><FreeSearchButton /></div>
           </FadeIn>
-          <div className="grid md:grid-cols-[220px_1fr] items-center gap-6 sm:gap-10 max-w-3xl mx-auto">
-            <img src={founderPhoto.url} alt="Simon Lemonnier" width={768} height={870} loading="lazy" decoding="async" className="w-full max-w-[220px] mx-auto rounded-xl shadow-md object-cover" />
-            <div className="space-y-4 text-center md:text-left">
-              <div>
-                <h3 className="font-display text-2xl sm:text-3xl font-semibold">Simon Lemonnier</h3>
-                <p className="text-white/90 text-sm font-medium mt-1">{t("landing.punchline.founderRole")}</p>
-              </div>
-              <p className="text-base sm:text-lg leading-relaxed opacity-90">{t("landing.punchline.founderBio")}</p>
-              <p className="text-base sm:text-lg leading-relaxed opacity-90">{t("landing.punchline.founderMission")}</p>
-            </div>
-          </div>
-          <div className="mt-12 flex justify-center"><FreeSearchButton /></div>
         </div>
       </section>
+
       {/* ── 5. TARIFS ── */}
       <section id="pricing" className="py-24 scroll-mt-20">
         <div className="max-w-2xl mx-auto px-6">

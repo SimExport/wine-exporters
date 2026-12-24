@@ -58,3 +58,9 @@ test('the published list keeps the previously live reviews', () => {
   assert.ok(authors.includes('Mathilde Pauma'));
   assert.ok(authors.includes('Arnaud Thomassin'));
 });
+
+test('highlighted passages are exact excerpts of the verbatim', () => {
+  for (const t of landingTestimonials) {
+    if (t.highlight) assert.ok(t.quote.includes(t.highlight), `highlight not found in ${t.author}`);
+  }
+});

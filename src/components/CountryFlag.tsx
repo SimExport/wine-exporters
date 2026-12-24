@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Globe2 } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 /** Presentation only: accepts an ISO-3166 alpha-2 code or an existing flag emoji.
  * The country label remains visible if the SVG cannot be loaded.
  */
-export function CountryFlag({ code, emoji }: { code?: string | null; emoji?: string | null }) {
+export function CountryFlag({ code, emoji, className }: { code?: string | null; emoji?: string | null; className?: string }) {
   const points = Array.from(emoji ?? '').map(c => c.codePointAt(0) ?? 0);
   const fromEmoji = points.length === 2 && points.every(p => p >= 0x1f1e6 && p <= 0x1f1ff)
     ? points.map(p => String.fromCharCode(65 + p - 0x1f1e6)).join('')
@@ -25,6 +26,6 @@ export function CountryFlag({ code, emoji }: { code?: string | null; emoji?: str
     decoding="async"
     referrerPolicy="no-referrer"
     onError={() => setFailed(iso)}
-    className="inline-block h-[15px] w-5 shrink-0 rounded-[2px] object-contain"
+    className={cn("inline-block h-[15px] w-5 shrink-0 rounded-[2px] object-contain", className)}
   />;
 }

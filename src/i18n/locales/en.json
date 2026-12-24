@@ -2635,14 +2635,7 @@
       "title": "New markets. Not just new contacts.",
       "subtitle": "A few examples of markets opened through our ExportVins support and the tools now brought together in WineExporters.",
       "intro": "Hear from producers using WineExporters to develop international sales.",
-      "customerRole": "WineExporters user",
-      "readReviews": "Read customer stories",
-      "otherReviews": "More producer testimonials",
-      "historicalTitle": "More examples of markets opened",
-      "edmondMonnot": {
-        "market": "Sweden",
-        "result": "Opened the Swedish market in <strong>63 days</strong> through WineExporters."
-      }
+      "customerRole": "WineExporters user"
     },
     "pricing": {
       "title": "Your export sales office.",
@@ -2698,16 +2691,6 @@
       "contact": "Contact",
       "legal": "Legal notice",
       "demo": "Request a demo"
-    },
-    "marquee": {
-      "items": [
-        "NO MIDDLEMAN",
-        "NO COMMISSION ON YOUR SALES",
-        "27,000+ CONTACT RECORDS",
-        "145+ COUNTRIES",
-        "1 TARGETED SEARCH / MONTH",
-        "1 MANAGED CAMPAIGN / MONTH"
-      ]
     },
     "punchline": {
       "two": "5 years opening markets for estates like yours. Not in theory — in signed orders.",
@@ -2928,6 +2911,30 @@
     },
     "method": {
       "title": "Find. Connect. Sell."
+    },
+    "clients": {
+      "title": "They trust us to grow their export markets"
+    },
+    "markets": {
+      "title": "Markets opened, estate by estate",
+      "countries": {
+        "se": "Sweden",
+        "de": "Germany",
+        "nl": "Netherlands",
+        "ch": "Switzerland",
+        "pl": "Poland",
+        "at": "Austria",
+        "us": "United States",
+        "dk": "Denmark",
+        "fi": "Finland",
+        "ee": "Estonia",
+        "it": "Italy"
+      },
+      "notes": {
+        "firstCampaign": "First order from the first campaign",
+        "firstOrder": "First order",
+        "days63": "Market opened in 63 days"
+      }
     }
   },
   "adminCampaigns": {

@@ -14,10 +14,19 @@ export type LandingTestimonial = {
   domain: string;
   /** Résultat résumé, distinct du verbatim client. */
   headline?: string;
+  /** Traduction du résultat pour la version anglaise du site. */
+  headlineEn?: string;
+  /** Pays du résultat (code ISO), pour le drapeau. */
+  resultCountry?: string;
+  /** Extrait exact du verbatim à surligner. */
+  highlight?: string;
 };
 
 export const featuredLandingTestimonial: LandingTestimonial = {
   headline: "Deuxième commande au Danemark",
+  headlineEn: "Second order in Denmark",
+  resultCountry: "dk",
+  highlight: "je la recommande à tout le monde",
   quote: "J'apprécie beaucoup le partage d'opportunité. […] En tout cas, j'apprécie vraiment notre collaboration, et je la recommande à tout le monde",
   author: "Jérôme Petitjean",
   domain: "Famille Petitjean",
@@ -28,6 +37,10 @@ export const landingTestimonials: LandingTestimonial[] = [
   {
     quote:
       "Après avoir essayé différents outils (listings importateurs, CRM, Brevo), nous avons trouvé avec WineExporters la plateforme tout-en-un, et c'est vraiment facile. Pour le moment, nous avons lancé beaucoup de prospections ; les retours sont longs, mais nous avons eu notre première commande pour un contact en Hollande, c'est un bon début ! Nous sommes vraiment satisfaits de cet outil et souhaiterions pouvoir y consacrer plus de temps. Nous allons préparer nos salons avec WineExporters.",
+    headline: "Première commande aux Pays-Bas",
+    headlineEn: "First order in the Netherlands",
+    resultCountry: "nl",
+    highlight: "la plateforme tout-en-un",
     author: "Marie Rouanet",
     domain: "Domaine de Saint-Cels",
   },
