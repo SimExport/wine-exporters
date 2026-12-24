@@ -2,6 +2,7 @@
 // Requires admin role. Body: { campaign_id: string, mode: 'stats' | 'clicks' | 'both' }
 import { authorizeResults, serviceClient, internalJob, withResultOperation } from "../_shared/campaign-results-auth.ts";
 import { findBuyerContact } from "../_shared/buyer-match.ts";
+import { buildContext, enrich } from "../_shared/campaign-enrichment-openai.mjs";
 import { normalizeCountry } from "../_shared/country.ts";
 
 const corsHeaders = {
@@ -93,109 +94,11 @@ async function enrichClickerWithAI(input: {
   producer_profile: Record<string, unknown>;
   known_company_name?: string | null;
 }): Promise<{ description: string; score: number; matched_company: any | null }> {
-  const key = Deno.env.get("ANTHROPIC_API_KEY");
-  const localPart = input.email.split("@")[0] ?? input.email;
-  const domain = input.email.split("@")[1] ?? "";
-  const fallback = {
-    description: `A cliqué dans l'email de la campagne « ${input.campaign_name} » sans remplir le formulaire d'intérêt. Domaine : ${domain || "inconnu"}.`,
-    score: 5,
-    matched_company: null as any,
-  };
-
-  // Match against our own importer database before asking Claude.
-  let matched: any = null;
-  try {
-    matched = input.email
-      ? await findBuyerContact(input.admin, input.email, input.known_company_name ?? null)
-      : null;
-  } catch (e) {
-    console.error("buyer_contacts matching failed:", e);
-  }
-  if (!key) return { ...fallback, matched_company: matched };
-  try {
-    const matchedPrompt = `You enrich a CRM record for a wine producer named "${input.producer_name}".
-Producer profile: ${JSON.stringify(input.producer_profile)}
-A wine importer / distributor clicked on a link in the campaign email "${input.campaign_name}" but did NOT fill the interest form yet.
-This contact has been matched with a verified record in our own importer database. Use ONLY these factual data, do not invent anything and do NOT search the web.
-
-Buyer email: ${input.email}
-Verified record: ${JSON.stringify(matched ?? {})}
-
-Return STRICT JSON with two keys only:
-{
-  "description": "2-3 phrases EN FRANÇAIS décrivant la société à partir des données vérifiées ci-dessus (activité, localisation, présence en ligne, adéquation avec le producteur). Ton neutre et professionnel. Pas de formule de politesse. Garder les noms propres tels quels.",
-  "score": "Integer 5-7 qualifying the lead on a /10 scale. Base 5 because the contact is verified in our database, +1 or +2 depending on how well the company fits the producer profile."
-}
-No prose, no code fences. Le champ "description" doit impérativement être rédigé en français.`;
-
-    const webPrompt = `You enrich a CRM record for a wine producer named "${input.producer_name}".
-Producer profile: ${JSON.stringify(input.producer_profile)}
-A wine importer / distributor clicked on a link in the campaign email "${input.campaign_name}" but did NOT fill the interest form yet. Only the email address is known.
-Use the web_search tool (max 3 searches) on the email domain to identify the company before writing.
-
-Buyer email: ${input.email}
-Local part: ${localPart}
-Domain: ${domain}
-
-Return STRICT JSON with two keys only:
-{
-  "description": "2-3 phrases EN FRANÇAIS déduisant la société probable à partir du domaine de l'email (type d'activité, adéquation probable avec le producteur). Ton neutre et professionnel. Si le domaine est générique (gmail, yahoo, hotmail, outlook…), indiquer que la société ne peut pas être déduite. Pas de formule de politesse. Garder les noms propres tels quels.",
-  "score": "Integer 4-7 qualifying the lead on a /10 scale. Range is 4-7 because clicking is a passive signal, weaker than a form submission. Use 4 for generic free email, 5 standard, 6 for a plausible professional domain, 7 for a clear pro wine-import domain matching the producer profile."
-}
-No prose, no code fences. Le champ "description" doit impérativement être rédigé en français.`;
-
-    const prompt = matched ? matchedPrompt : webPrompt;
-    const useWebSearch = !matched;
-
-    const resp = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-api-key": key,
-        "anthropic-version": "2023-06-01",
-      },
-      body: JSON.stringify({
-        model: "claude-sonnet-4-5",
-        max_tokens: 2000,
-        messages: [{ role: "user", content: prompt }],
-        ...(useWebSearch
-          ? {
-              tools: [
-                { type: "web_search_20250305", name: "web_search", max_uses: 3 },
-              ],
-            }
-          : {}),
-        system: "You output only valid JSON. No commentary, no code fences. All human-readable text fields must be written in French.",
-      }),
-    });
-    if (!resp.ok) {
-      console.error("Anthropic clicker error", resp.status, await resp.text().catch(() => ""));
-      return { ...fallback, matched_company: matched };
-    }
-    const data = await resp.json();
-    const textBlocks = Array.isArray(data?.content)
-      ? data.content.filter((b: any) => b?.type === "text" && typeof b?.text === "string")
-      : [];
-    const raw = textBlocks.length ? textBlocks[textBlocks.length - 1].text : undefined;
-    if (typeof raw !== "string") return { ...fallback, matched_company: matched };
-    const cleaned = raw.trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/i, "");
-    const parsed = JSON.parse(cleaned);
-    const parsedScore = Number(parsed?.score);
-    const minScore = matched ? 5 : 4;
-    return {
-      description:
-        typeof parsed?.description === "string" && parsed.description.trim()
-          ? parsed.description.trim().slice(0, 2000)
-          : fallback.description,
-      score: Number.isFinite(parsedScore)
-        ? Math.min(7, Math.max(minScore, Math.round(parsedScore)))
-        : fallback.score,
-      matched_company: matched,
-    };
-  } catch (e) {
-    console.error("Clicker enrichment failed:", e);
-    return { ...fallback, matched_company: matched };
-  }
+  const matched=await findBuyerContact(input.admin,input.email,input.known_company_name??null);
+  const context=buildContext({name:input.campaign_name},input.producer_profile,[],
+    {origin:"click",email:input.email,company_name:matched?.company_name??input.known_company_name},matched);
+  const {value}=await enrich(context,{apiKey:Deno.env.get("OPENAI_API_KEY")});
+  return {description:value.description,score:value.score,matched_company:matched};
 }
 
 const handler = async (req: Request) => {
@@ -217,6 +120,33 @@ const handler = async (req: Request) => {
   }
   const campaign_id = typeof body?.campaign_id === "string" ? body.campaign_id : null;
   const modeRaw = typeof body?.mode === "string" ? body.mode : "both";
+  // No job lease needed for this read-only diagnostic. Authorization above is mandatory.
+  if (modeRaw === "recent" && access === "internal") {
+    try {
+      const result = await brevoGet("/emailCampaigns?limit=50&sort=desc&excludeHtmlContent=true&statistics=globalStats",BREVO_KEY);
+      return json(200, {campaigns:result.campaigns.map((c:any)=>({
+        id:c.id,name:c.name,status:c.status,sent:c.statistics?.globalStats?.sent,sentDate:c.sentDate
+      }))});
+    } catch {return json(502,{error:"Brevo list unavailable"});}
+  }
+  if (modeRaw === "inspect") {
+    if (!campaign_id) return json(400, { error: "Missing campaign_id" });
+    const { data: row, error } = await admin.from("campaigns")
+      .select("brevo_campaign_id").eq("id",campaign_id).maybeSingle();
+    if (error || !row?.brevo_campaign_id) return json(404, { error: "Missing campaign" });
+    const id = Number(row.brevo_campaign_id);
+    if (!Number.isSafeInteger(id) || id < 1) return json(400,{error:"Invalid id"});
+    try {
+      const report = await brevoGet("/emailCampaigns/" + id + "?statistics=globalStats&excludeHtmlContent=true", BREVO_KEY);
+      if (Number(report.id)!==id) return json(502,{error:"Brevo campaign mismatch"});
+      const g = report.statistics?.globalStats ?? {};
+      return json(200, {id, status:report.status, sentDate:report.sentDate,
+        sent:g.sent, delivered:g.delivered, uniqueViews:g.uniqueViews, clickers:g.clickers, uniqueClicks:g.uniqueClicks,
+        hardBounces:g.hardBounces,softBounces:g.softBounces});
+    } catch {return json(502,{error:"Brevo report unavailable"});}
+  }
+  if (modeRaw === "recent") return json(403,{error:"Internal only"});
+  if(!["stats","clicks","both"].includes(modeRaw)) return json(400,{error:"Invalid mode"});
   const mode = (["stats", "clicks", "both"].includes(modeRaw) ? modeRaw : "both") as
     | "stats"
     | "clicks"
@@ -254,7 +184,12 @@ const handler = async (req: Request) => {
   try {
     if (mode === "stats" || mode === "both") {
       const payload = await brevoGet(`/emailCampaigns/${brevoId}?statistics=globalStats`, BREVO_KEY);
+      const stats = payload?.statistics?.globalStats;
+      if (payload?.status !== "sent" || !(Number(stats?.sent)>0))
+        return json(422,{error:"Brevo campaign not sent: "+String(payload?.status??"unknown")});
       const { opens, clicks } = extractStats(payload);
+      if (stats?.clickers == null && stats?.uniqueClicks == null && stats?.clicks == null)
+        return json(502,{error:"Brevo stats incomplete"});
       const statsWrite = await admin
         .from("campaigns")
         .update({ stats_opens: opens, stats_clicks: clicks })
@@ -262,6 +197,9 @@ const handler = async (req: Request) => {
       if (statsWrite.error) throw statsWrite.error;
       result.opens = opens;
       result.clicks = clicks;
+      // Do not request an export if Brevo confirms no recipients clicked.
+      if (mode === "both" && stats.clickers === 0 && !stats.uniqueClicks && !stats.clicks && !job?.sync_process_id && !job?.sync_emails)
+        return json(200,{ok:true,...result,total_clickers:0,imported_leads:0,skipped:0});
     }
 
     if (mode === "clicks" || mode === "both") {
@@ -275,7 +213,7 @@ const handler = async (req: Request) => {
         else if (!job.sync_process_id) {
           const exported = await brevoPost(`/emailCampaigns/${brevoId}/exportRecipients`, BREVO_KEY, { recipientsType: "clickers" });
           const processId = exported.processId ?? exported.id ?? exported.process_id;
-          if (!processId) throw new Error("Brevo export missing process id");
+          if (!processId) return json(422, {error:"Brevo export missing process id; check status before retry"});
           await saveSync({ sync_process_id: String(processId) });
           return json(200, { ok: true, pending: true });
         } else {
@@ -286,6 +224,7 @@ const handler = async (req: Request) => {
           const response = await fetch(url);
           if (!response.ok) throw new Error(`Brevo export download ${response.status}`);
           emails = parseEmailsFromCsv(await response.text());
+          if (!emails.length && result.clicks) return json(422,{error:"Empty Brevo export with confirmed clicks"});
           await saveSync({ sync_emails: emails });
         }
       } else {
