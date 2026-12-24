@@ -267,55 +267,54 @@ export default function Pipeline() {
         }
       }
 
-      const { data: prospectsData, error } = await supabase
-        .from('leads')
-        .select(`
-          *,
-          campaigns!inner(name, user_id)
-        `)
-        .eq('campaigns.user_id', user?.id)
-        .is('archived_at', null)
-        .order('last_activity_at', { ascending: false })
-
-      if (error) throw error
-
-      const leadsList = prospectsData || []
-      const leadIds = leadsList.map((l: any) => l.id)
-
-      // Fetch latest internal note + sample counts in parallel
-      const [notesRes, samplesRes] = await Promise.all([
-        leadIds.length
-          ? supabase
-              .from('prospect_notes')
-              .select('lead_id, body, created_at')
-              .in('lead_id', leadIds)
-              .order('created_at', { ascending: false })
-          : Promise.resolve({ data: [] as any[] }),
-        leadIds.length
-          ? supabase
-              .from('sample_items')
-              .select('lead_id')
-              .in('lead_id', leadIds)
-          : Promise.resolve({ data: [] as any[] }),
-      ])
-
+      // Bound the IDs per URL and paginate rows independently of the REST cap.
+      const leadsList: any[] = []
+      const pageSize = 500
+      for (let offset = 0; ; offset += pageSize) {
+        const { data, error } = await supabase.from('leads')
+          .select('*, campaigns!inner(name, user_id)').eq('campaigns.user_id', user?.id)
+          .is('archived_at', null).order('last_activity_at', { ascending: false }).order('id')
+          .range(offset, offset + pageSize - 1)
+        if (error) throw error
+        leadsList.push(...(data || []))
+        if (!data || data.length < pageSize) break
+      }
       const lastNoteByLead: Record<string, string> = {}
-      ;((notesRes as any).data || []).forEach((n: any) => {
-        if (!lastNoteByLead[n.lead_id]) lastNoteByLead[n.lead_id] = n.body
-      })
       const samplesCountByLead: Record<string, number> = {}
-      ;((samplesRes as any).data || []).forEach((s: any) => {
-        samplesCountByLead[s.lead_id] = (samplesCountByLead[s.lead_id] || 0) + 1
-      })
-
-      setProspects(
-        leadsList.map((l: any) => ({
-          ...l,
-          last_note: lastNoteByLead[l.id] ?? null,
-          samples_count: samplesCountByLead[l.id] ?? 0,
-        }))
-      )
-
+      const loadDetails = async (ids: string[]) => {
+        for (let offset = 0; ; offset += pageSize) {
+          const { data, error } = await supabase.from('prospect_notes')
+            .select('lead_id, body, created_at').in('lead_id', ids)
+            .order('created_at', { ascending: false }).order('id')
+            .range(offset, offset + pageSize - 1)
+          if (error) throw error
+          for (const note of data || []) lastNoteByLead[note.lead_id] ??= note.body
+          if (!data || data.length < pageSize) break
+        }
+        for (let offset = 0; ; offset += pageSize) {
+          const { data, error } = await supabase.from('sample_items')
+            .select('lead_id').in('lead_id', ids).order('id')
+            .range(offset, offset + pageSize - 1)
+          if (error) throw error
+          for (const sample of data || []) {
+            samplesCountByLead[sample.lead_id] = (samplesCountByLead[sample.lead_id] || 0) + 1
+          }
+          if (!data || data.length < pageSize) break
+        }
+      }
+      for (let i = 0; i < leadsList.length; i += 300) {
+        const batch = leadsList.slice(i, i + 300)
+        const work = []
+        for (let j = 0; j < batch.length; j += 100) {
+          work.push(loadDetails(batch.slice(j, j + 100).map(row => row.id)))
+        }
+        await Promise.all(work)
+      }
+      setProspects(leadsList.map(row => ({
+        ...row,
+        last_note: lastNoteByLead[row.id] ?? null,
+        samples_count: samplesCountByLead[row.id] ?? 0,
+      })))
     } catch (error) {
       console.error('Error loading data:', error)
       toast({

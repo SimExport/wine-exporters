@@ -1,5 +1,9 @@
 # Roadmap — Passerelle ExportVins (essai CRM 30 jours)
 
+## Correctifs UI GitHub du 24/12/2026
+- [x] GitHub main confirmé à `3b71894d4fda934d30e063ccc0a8e457b0a5d692` ; base locale `40e9188`, sans synchronisation globale (pilotée par la plateforme). Correctifs ciblés repris dans Pipeline et SourcingRequests, dates/préférences CRM locales conservées, aucun fichier backend repris.
+- [x] Pagination 500, détails par groupes 100 (trois simultanés), erreurs visibles ; traitement attendu avant succès et reprise sur le même ID. Onze tests ciblés et compilation de production (exit 0) ; parcours simulé FR/EN avec/sans crédit vérifié, aucun appel réel ni publication.
+
 ## Appels d’offres — recherche et filtres V1
 - [x] Audit en lecture seule : 150 appels publiés, 33 échéances absentes, aucune date de début ; chargement par lots sur toute la collection.
 - [x] Recherche sur les champs FR/EN, marchés/types normalisés, échéances, tri et pagination de dix résultats ; demandes directes, archives et actions CRM préservées.
