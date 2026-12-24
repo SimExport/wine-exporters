@@ -272,7 +272,7 @@ const LandingPage = () => {
           <Link to="/" className="flex items-center">
             <BrandLogo variant="whiteTransparent" className="w-[140px] sm:w-[180px] h-auto" />
           </Link>
-          <nav aria-label={t("nav.navigation")} className="hidden items-center gap-6 text-sm font-medium lg:flex">
+          <nav aria-label={t("nav.navigation")} className="hidden items-center gap-6 whitespace-nowrap text-sm font-medium xl:flex">
             <a href="#recherche-gratuite" className="hover:underline underline-offset-4">{t("landing.nav.free")}</a>
             <a href="#method" className="hover:underline underline-offset-4">{t("landing.nav.method")}</a>
             <a href="#testimonials" className="hover:underline underline-offset-4">{t("landing.nav.testimonials")}</a>
