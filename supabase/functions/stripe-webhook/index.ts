@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { handleBillingEvent } from "../_shared/billing-sync.ts";
 import { activatePaidAccess, paidWineSubscription, processFirstPayment } from "./first-payment.ts";
 
 const logStep = (step: string, details?: any) => {
@@ -69,100 +70,24 @@ serve(async (req) => {
 
       case "invoice.payment_succeeded": {
         const invoice = event.data.object as Stripe.Invoice;
-        const customerId = invoice.customer as string;
-
         if (invoice.billing_reason === "subscription_create") {
           const result = await processFirstPayment(stripe, supabaseAdmin, invoice);
           logStep("First payment", { invoiceId: invoice.id, result });
-          break;
         }
-
-        // Only process subscription renewal invoices (not the first one)
-        if (invoice.billing_reason !== "subscription_cycle") {
-          logStep("Skipping invoice", { reason: invoice.billing_reason, customerId });
-          break;
-        }
-
-        logStep("invoice.payment_succeeded (renewal)", { customerId, invoiceId: invoice.id });
-
-        // Find user by stripe_customer_id
-        const { data: profile, error: profileFetchError } = await supabaseAdmin
-          .from("profiles")
-          .select("user_id, campaigns_remaining")
-          .eq("stripe_customer_id", customerId)
-          .maybeSingle();
-
-        if (profileFetchError || !profile) {
-          logStep("ERROR finding profile by stripe_customer_id", { 
-            error: profileFetchError?.message, 
-            customerId 
-          });
-          break;
-        }
-
-        // Reset campaigns_remaining to 1 for the new month
-        const { error: updateError } = await supabaseAdmin
-          .from("profiles")
-          .update({ campaigns_remaining: 1 })
-          .eq("stripe_customer_id", customerId);
-
-        if (updateError) {
-          logStep("ERROR resetting campaigns_remaining", { error: updateError.message });
-        } else {
-          logStep("campaigns_remaining reset to 1", { userId: profile.user_id, customerId });
-        }
-
+        logStep("Billing", { type: event.type, invoiceId: invoice.id, result: await handleBillingEvent(stripe, supabaseAdmin, event) });
         break;
       }
 
+      case "invoice.finalized":
+      case "invoice.payment_failed":
+      case "invoice.voided":
+      case "invoice.marked_uncollectible":
+      case "customer.subscription.updated":
+      case "customer.subscription.paused":
+      case "customer.subscription.resumed":
       case "customer.subscription.deleted": {
-        const subscription = event.data.object as Stripe.Subscription;
-        const customerId = subscription.customer as string;
-
-        logStep("customer.subscription.deleted", { customerId, subscriptionId: subscription.id });
-
-        // Find user by stripe_customer_id
-        const { data: profile, error: profileFetchError } = await supabaseAdmin
-          .from("profiles")
-          .select("user_id")
-          .eq("stripe_customer_id", customerId)
-          .maybeSingle();
-
-        if (profileFetchError || !profile) {
-          logStep("ERROR finding profile for cancellation", { 
-            error: profileFetchError?.message, 
-            customerId 
-          });
-          break;
-        }
-
-        const userId = profile.user_id;
-
-        // Update profiles: set subscription_plan to 'none'
-        const { error: profileError } = await supabaseAdmin
-          .from("profiles")
-          .update({ subscription_plan: "none" })
-          .eq("user_id", userId);
-
-        if (profileError) {
-          logStep("ERROR updating profile on cancellation", { error: profileError.message });
-        } else {
-          logStep("Profile subscription_plan set to none", { userId });
-        }
-
-        // Update user_roles: set role to 'free'
-        const { error: roleError } = await supabaseAdmin
-          .from("user_roles")
-          .update({ role: "free" })
-          .eq("user_id", userId)
-          .neq("role", "admin");
-
-        if (roleError) {
-          logStep("ERROR updating role on cancellation", { error: roleError.message });
-        } else {
-          logStep("User role set to free", { userId });
-        }
-
+        logStep("Billing", { type: event.type, objectId: (event.data.object as { id?: string }).id,
+          result: await handleBillingEvent(stripe, supabaseAdmin, event) });
         break;
       }
 

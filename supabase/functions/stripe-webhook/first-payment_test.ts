@@ -3,7 +3,7 @@ import { activatePaidAccess, paidWineSubscription, processFirstPayment, WINEEXPO
 
 function fixture(existing = false) {
   const tables: Record<string, any[]> = {
-    stripe_invitation_jobs: [], admin_invitations: [],
+    stripe_invitation_jobs: [], admin_invitations: [], billing_accounts: [],
     profiles: existing ? [{ user_id: "u1", subscription_plan: "none" }] : [],
     user_roles: existing ? [{ user_id: "u1", role: "free" }] : [],
     user_credits: existing ? [{ user_id: "u1", campaign_credits: 7, search_credits: 3, export_credits: 42 }] : [],
@@ -150,4 +150,10 @@ Deno.test("already paying profile keeps its campaign counter strictly", async ()
   f.tables.profiles[0].campaigns_remaining = 0;
   await activatePaidAccess(f.admin, "u1", "cus_test");
   assertEquals(f.tables.profiles[0].campaigns_remaining, 0);
+});
+Deno.test("linked customer paying with another email never gets a second account", async () => {
+  const f = fixture(true); f.tables.billing_accounts.push({ user_id: "u1", stripe_customer_id: "cus_test" });
+  f.stripe.customers.retrieve = async () => ({ email: "accounting@example.test" });
+  assertEquals(await processFirstPayment(f.stripe, f.admin, f.invoice), "completed");
+  assertEquals(f.mails(), 0); assertEquals(f.tables.user_roles[0].role, "paid"); assertEquals(f.tables.stripe_invitation_jobs.length, 0);
 });
