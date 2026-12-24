@@ -839,6 +839,7 @@ export type Database = {
           attempts: number
           campaign_id: string
           created_at: string
+          hold_notification: boolean
           hops: number
           last_error: string | null
           lease_token: string | null
@@ -859,6 +860,7 @@ export type Database = {
           attempts?: number
           campaign_id: string
           created_at?: string
+          hold_notification?: boolean
           hops?: number
           last_error?: string | null
           lease_token?: string | null
@@ -878,6 +880,7 @@ export type Database = {
           attempts?: number
           campaign_id?: string
           created_at?: string
+          hold_notification?: boolean
           hops?: number
           last_error?: string | null
           lease_token?: string | null
@@ -3026,6 +3029,47 @@ export type Database = {
           },
         ]
       }
+      we_importer_lead_limits: {
+        Row: {
+          bucket: string
+          client: string
+          hits: number
+        }
+        ComputedFields: never
+        Insert: {
+          bucket: string
+          client: string
+          hits: number
+        }
+        Update: {
+          bucket?: string
+          client?: string
+          hits?: number
+        }
+        Relationships: []
+      }
+      we_importer_leads: {
+        Row: {
+          country: string
+          created_at: string
+          email: string
+          keyword: string
+        }
+        ComputedFields: never
+        Insert: {
+          country: string
+          created_at?: string
+          email: string
+          keyword: string
+        }
+        Update: {
+          country?: string
+          created_at?: string
+          email?: string
+          keyword?: string
+        }
+        Relationships: []
+      }
       we_late_form_jobs: {
         Row: {
           attempts: number
@@ -3465,6 +3509,7 @@ export type Database = {
           attempts: number
           campaign_id: string
           created_at: string
+          hold_notification: boolean
           hops: number
           last_error: string | null
           lease_token: string | null
@@ -4015,6 +4060,10 @@ export type Database = {
       we_create_campaign_buyer_from_public_facts: {
         Args: { _contact_id: string; _country: string; _facts: Json }
         Returns: string
+      }
+      we_importer_lead_lookup: {
+        Args: { _client: string; _country: string; _email?: string; _q: string }
+        Returns: Json
       }
       we_merge_campaign_buyer_facts: {
         Args: { _buyer_id: string; _contact_id: string; _facts: Json }
