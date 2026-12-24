@@ -994,7 +994,7 @@
     },
     "invoices": {
       "title": "Historique des paiements",
-      "subtitle": "Vos packs et factures Stripe",
+      "subtitle": "Vos factures WineExporters",
       "empty": "Aucun paiement enregistré pour le moment.",
       "paid": "Payée",
       "open": "En attente",
@@ -2450,7 +2450,8 @@
     "status": {
       "active": "Actif",
       "pastDue": "Impayé",
-      "inactive": "Inactif"
+      "inactive": "Inactif",
+      "paused": "En pause"
     },
     "premium": {
       "title": "Passer Premium",
@@ -2465,10 +2466,15 @@
     },
     "subscription": {
       "title": "Mon Abonnement",
-      "planName": "ExportVins Premium",
+      "planName": "WineExporters",
       "renewal": "Renouvellement automatique mensuel",
       "manage": "Gérer mon abonnement",
-      "manageHelp": "Pour télécharger vos factures, changer de carte ou résilier, accédez au portail de gestion."
+      "manageHelp": "Pour télécharger vos factures, changer de carte ou résilier, accédez au portail de gestion.",
+      "renewsOn": "Prochain renouvellement le {{date}}",
+      "endsOn": "Votre abonnement se termine le {{date}}",
+      "paused": "Votre abonnement est en pause",
+      "pausedUntil": "Abonnement en pause, accès ouvert jusqu'au {{date}} inclus",
+      "direct": "Votre abonnement est géré directement avec notre équipe"
     },
     "usage": {
       "title": "Utilisation du forfait",
@@ -2479,7 +2485,19 @@
       "sourcingLabel": "Recherches sur mesure",
       "sourcingUsed": "Vous avez utilisé votre recherche sur mesure ce mois-ci",
       "sourcingAvailable": "{{count}} recherche sur mesure disponible",
-      "renewInfo": "Vos crédits sont renouvelés automatiquement chaque mois à la date anniversaire de votre abonnement."
+      "renewInfo": "Vos crédits sont renouvelés automatiquement chaque mois à la date anniversaire de votre abonnement.",
+      "exportsLabel": "Exports de contacts",
+      "exportsAvailable": "{{count}} exports de contacts disponibles",
+      "exportsUsed": "Vous avez utilisé tous vos exports de contacts",
+      "renewOn": "Prochain renouvellement de vos crédits le {{date}}.",
+      "pausedInfo": "Vos crédits se renouvelleront à la reprise de votre abonnement."
+    },
+    "alreadySubscribed": "Vous avez déjà un abonnement en cours.",
+    "invoicesError": "Impossible de charger vos factures pour le moment.",
+    "unpaid": {
+      "title": "Votre dernier paiement n'est pas passé",
+      "text": "Votre facture du {{date}} ({{amount}} TTC) est en attente de règlement.",
+      "pay": "Régler ma facture"
     }
   },
   "settings": {

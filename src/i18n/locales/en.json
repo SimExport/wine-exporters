@@ -993,7 +993,7 @@
     },
     "invoices": {
       "title": "Payment history",
-      "subtitle": "Your Stripe packs and invoices",
+      "subtitle": "Your WineExporters invoices",
       "empty": "No payments recorded yet.",
       "paid": "Paid",
       "open": "Open",
@@ -2449,7 +2449,8 @@
     "status": {
       "active": "Active",
       "pastDue": "Past due",
-      "inactive": "Inactive"
+      "inactive": "Inactive",
+      "paused": "Paused"
     },
     "premium": {
       "title": "Go Premium",
@@ -2464,10 +2465,15 @@
     },
     "subscription": {
       "title": "My Subscription",
-      "planName": "ExportVins Premium",
+      "planName": "WineExporters",
       "renewal": "Automatic monthly renewal",
       "manage": "Manage my subscription",
-      "manageHelp": "To download invoices, change card or cancel, access the management portal."
+      "manageHelp": "To download invoices, change card or cancel, access the management portal.",
+      "renewsOn": "Next renewal on {{date}}",
+      "endsOn": "Your subscription ends on {{date}}",
+      "paused": "Your subscription is paused",
+      "pausedUntil": "Subscription paused, access open until {{date}} included",
+      "direct": "Your subscription is managed directly with our team"
     },
     "usage": {
       "title": "Plan usage",
@@ -2478,7 +2484,19 @@
       "sourcingLabel": "Bespoke searches",
       "sourcingUsed": "You've used your bespoke search this month",
       "sourcingAvailable": "{{count}} bespoke search available",
-      "renewInfo": "Your credits are automatically renewed each month on your subscription anniversary date."
+      "renewInfo": "Your credits are automatically renewed each month on your subscription anniversary date.",
+      "exportsLabel": "Contact exports",
+      "exportsAvailable": "{{count}} contact exports available",
+      "exportsUsed": "You have used all your contact exports",
+      "renewOn": "Your credits renew on {{date}}.",
+      "pausedInfo": "Your credits will renew when your subscription resumes."
+    },
+    "alreadySubscribed": "You already have an active subscription.",
+    "invoicesError": "Your invoices could not be loaded right now.",
+    "unpaid": {
+      "title": "Your last payment did not go through",
+      "text": "Your invoice dated {{date}} ({{amount}} incl. VAT) is awaiting payment.",
+      "pay": "Pay my invoice"
     }
   },
   "settings": {
