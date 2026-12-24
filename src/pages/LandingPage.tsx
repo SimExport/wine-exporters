@@ -54,7 +54,10 @@ const FadeIn = ({
 /* ─── Static config (icons + visuals) ─── */
 
 /* ─── Editorial building blocks ─── */
-/** Bandeau défilant des domaines clients, en pause au survol ; liste fixe si l'animation est réduite. */
+const half = Math.ceil(landingClients.length / 2);
+const CLIENT_ROWS = [landingClients.slice(0, half), landingClients.slice(half)];
+
+/** Bandeau défilant des domaines clients (deux lignes, sens opposés), en pause au survol ; liste fixe si l'animation est réduite. */
 const ClientsMarquee = () => {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage || i18n.language || "fr").startsWith("en") ? "en" : "fr";
@@ -63,19 +66,25 @@ const ClientsMarquee = () => {
       <h2 id="clients-title" className="px-6 text-center font-display text-lg font-bold leading-tight text-primary text-balance sm:text-xl">
         {t("landing.clients.title")}
       </h2>
-      <div className="we-home-clients mt-6">
-        <div className="flex w-max animate-marquee hover:[animation-play-state:paused]">
-          {[0, 1].map((copy) => (
-            <ul key={copy} aria-hidden={copy === 1} className="flex shrink-0 gap-3 pr-3">
-              {landingClients.map((client) => (
-                <li key={client.name} className="flex shrink-0 flex-col justify-center rounded-[18px] bg-[#F6EFE4] px-5 py-3 text-center sm:px-6">
-                  <span className="whitespace-nowrap font-display text-[17px] font-bold leading-tight text-primary sm:text-[19px]">{client.name}</span>
-                  <span className="mt-0.5 text-[12px] text-muted-foreground">{client.region[lang]}</span>
-                </li>
-              ))}
-            </ul>
-          ))}
-        </div>
+      <div className="we-home-clients mt-6 space-y-3">
+        {CLIENT_ROWS.map((row, r) => (
+          <div
+            key={r}
+            className="flex w-max animate-marquee hover:[animation-play-state:paused]"
+            style={{ animationDuration: `${row.length * 5}s`, animationDirection: r === 1 ? "reverse" : "normal" }}
+          >
+            {[0, 1].map((copy) => (
+              <ul key={copy} aria-hidden={copy === 1} className="flex shrink-0 gap-3 pr-3">
+                {row.map((client) => (
+                  <li key={client.name} className="flex shrink-0 flex-col justify-center rounded-[18px] bg-[#F6EFE4] px-5 py-3 text-center sm:px-6">
+                    <span className="whitespace-nowrap font-display text-[17px] font-bold leading-tight text-primary sm:text-[19px]">{client.name}</span>
+                    <span className="mt-0.5 text-[12px] text-muted-foreground">{client.region[lang]}</span>
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        ))}
       </div>
     </section>
   );
