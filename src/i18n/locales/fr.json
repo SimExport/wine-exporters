@@ -2601,43 +2601,36 @@
     "nav": {
       "signIn": "Se connecter",
       "start": "Démarrer",
-      "requestDemo": "Demander une démo"
+      "requestDemo": "Demander une démo",
+      "free": "La recherche gratuite",
+      "method": "La plateforme",
+      "testimonials": "Témoignages",
+      "pricing": "Tarif"
     },
     "hero": {
       "badge": "Votre bureau commercial export",
       "titleLead": "Trouvez vos prochains clients",
-      "titleHighlight": "à l’export.",
+      "titleHighlight": "à l’export.",
       "subtitle": "Identifiez les bons acheteurs, contactez-les directement et développez vos ventes.\nSans intermédiaire, sans commission.",
-      "ctaPrimary": "Trouver mes futurs acheteurs",
-      "ctaSecondary": "Demander une démo",
-      "haveAccount": "J'ai déjà un compte → Se connecter",
-      "stats": {
-        "domains": "domaines accompagnés",
-        "importers": "importateurs trouvés",
-        "markets": "marchés ouverts"
-      },
-      "statsAttribution": "Résultats obtenus via l'accompagnement ExportVins et la plateforme WineExporters.",
-      "database": "Plus de 27 000 fiches de contacts acheteurs et importateurs de vin dans 145+ pays",
-      "ctaVideo": "Découvrir WineExporters",
-      "demoShort": "Démo interactive"
+      "haveAccount": "J'ai déjà un compte → Se connecter"
     },
     "pain": {
       "title": "Vous savez produire vos vins. Trouver les bons importateurs est une autre histoire.",
       "items": {
         "search": {
           "title": "Des heures à chercher les bons contacts",
-          "text": "Salons, Google, LinkedIn, fichiers achetés : beaucoup de temps investi pour peu de certitudes sur la qualité des contacts."
+          "text": "Salons, Google, LinkedIn, fichiers achetés : beaucoup de temps investi pour peu de certitudes sur la qualité des contacts."
         },
         "silence": {
           "title": "Une prospection qui reste sans réponse",
-          "text": "Ciblage, message, langue, délivrabilité : il suffit qu'un élément soit mauvais pour que votre campagne disparaisse dans le bruit."
+          "text": "Ciblage, message, langue, délivrabilité : il suffit qu'un élément soit mauvais pour que votre campagne disparaisse dans le bruit."
         },
         "tracking": {
           "title": "Des opportunités difficiles à suivre",
           "text": "Échantillons, relances, tarifs et négociations se retrouvent vite dispersés entre emails, Excel et notes."
         }
       },
-      "transition": "WineExporters devient votre bureau commercial export : un seul espace pour trouver vos acheteurs, les contacter et suivre chaque échange."
+      "transition": "WineExporters devient votre bureau commercial export : un seul espace pour trouver vos acheteurs, les contacter et suivre chaque échange."
     },
     "testimonials": {
       "title": "De nouveaux marchés. Pas seulement de nouveaux contacts.",
@@ -2672,36 +2665,40 @@
       "title": "Questions fréquentes",
       "items": [
         {
-          "q": "Qu'est ce que la recherche sur-mesure ?",
-          "a": "C'est un service de conciergerie inclus. Vous choisissez un marché, nous cherchons pour vous 3 à 5 importateurs qui matchent parfaitement avec votre domaine."
+          "q": "Que contient la recherche gratuite ?",
+          "a": "Les importateurs les plus adaptés à votre domaine sur le marché de votre choix, avec un score et une explication pour chacun, une synthèse du marché et une approche recommandée. Les coordonnées directes sont réservées aux abonnés."
         },
         {
-          "q": "Puis-je lancer plus d'une campagne par mois ?",
+          "q": "Quelle différence avec la recherche sur-mesure ?",
+          "a": "La recherche sur-mesure est incluse dans l'abonnement, une fois par mois. Elle va plus loin que la recherche gratuite et vous donne accès aux coordonnées disponibles pour contacter les importateurs."
+        },
+        {
+          "q": "Puis-je lancer plus d'une campagne par mois ?",
           "a": "L'abonnement inclut l'envoi géré d'une campagne qualifiée pour garantir la qualité. Pour des besoins supérieurs, contactez-nous."
         },
         {
-          "q": "Y a-t-il un engagement ?",
+          "q": "Y a-t-il un engagement ?",
           "a": "Non. L’abonnement est sans engagement, résiliable à tout moment."
         },
         {
-          "q": "Combien de temps pour recevoir une première commande ?",
+          "q": "Combien de temps pour recevoir une première commande ?",
           "a": "En moyenne 3 mois en Europe, 6 à 12 mois pour le grand export."
         },
         {
-          "q": "Qui envoie les campagnes ?",
+          "q": "Qui envoie les campagnes ?",
           "a": "Notre équipe s'occupe de l'envoi et de l'optimisation de la délivrabilité. Vous validez, nous envoyons."
         }
       ]
     },
     "finalCta": {
-      "title": "Prêt à trouver vos prochains clients ?",
-      "subtitle": "Développez vos ventes à l’international avec WineExporters.",
-      "button": "Demander une démo"
+      "title": "Quel marché voulez-vous ouvrir ?",
+      "subtitle": "Lancez votre recherche et découvrez les importateurs à contacter en priorité."
     },
     "footer": {
       "copyright": "WineExporters by ExportVins © 2026",
       "contact": "Contact",
-      "legal": "Mentions légales"
+      "legal": "Mentions légales",
+      "demo": "Demander une démo"
     },
     "marquee": {
       "items": [
@@ -2746,102 +2743,196 @@
       "error": "La vidéo n'a pas pu être chargée. Vous pouvez réessayer plus tard.",
       "soon": "Spot vidéo bientôt disponible",
       "pageTitle": "WineExporters en 30 secondes — Spot vidéo",
-      "pageDescription": "Découvrez WineExporters en 30 secondes : trouvez les bons importateurs de vin à l'étranger.",
+      "pageDescription": "Découvrez WineExporters en 30 secondes : trouvez les bons importateurs de vin à l'étranger.",
       "share": "Copier le lien",
       "copied": "Lien copié",
       "home": "Retour à l'accueil"
     },
-    "pillars": {
-      "title": "Trouvez. Contactez. Vendez.",
-      "find": {
-        "title": "Trouvez vos futurs clients",
-        "text": "Identifiez les acheteurs adaptés à vos vins.",
-        "bullet1": "27 000+ fiches de contacts dans 145+ pays.",
-        "bullet2": "Une sélection personnalisée chaque mois.",
-        "bullet3": "Demandes directes et appels d’offres."
-      },
-      "contact": {
-        "title": "Contactez les bons acheteurs",
-        "text": "Prospectez en direct ou confiez-nous vos campagnes.",
-        "bullet1": "Coordonnées et décisionnaires, selon les fiches.",
-        "bullet2": "Une campagne gérée chaque mois.",
-        "bullet3": "Rédaction, envoi et suivi des résultats."
-      },
-      "grow": {
-        "title": "Développez vos ventes",
-        "text": "Faites avancer vos échanges jusqu’à la commande.",
-        "bullet1": "Centralisez vos contacts et échanges.",
-        "bullet2": "Organisez vos relances.",
-        "bullet3": "Suivez vos échantillons.",
-        "bullet4": "Pilotez vos négociations."
-      }
-    },
     "mocks": {
       "search": "Rechercher un importateur…",
-      "marketAll": "Marché : Tous",
-      "colImporter": "Importateur",
-      "colCountry": "Pays",
-      "colType": "Type",
-      "colStatus": "Statut",
-      "kanban": "Kanban",
-      "list": "Liste",
       "countries": {
         "es": "Espagne",
         "jp": "Japon",
         "se": "Suède",
-        "us": "USA",
+        "us": "États-Unis",
         "de": "Allemagne",
         "sg": "Singapour",
         "kr": "Corée",
         "dk": "Danemark",
         "nl": "Pays-Bas",
-        "uk": "UK",
+        "uk": "Royaume-Uni",
         "ca": "Canada"
       },
-      "wineTypes": {
-        "red": "Rouge",
-        "white": "Blanc",
-        "rose": "Rosé",
-        "sparkling": "Pétillant"
-      },
-      "statuses": {
-        "new": "Nouveau",
-        "active": "Actif",
-        "contacted": "Contacté",
-        "inProgress": "En cours",
-        "done": "Terminée",
-        "interested": "Intéressé",
-        "negotiation": "Négociation",
-        "converted": "Converti"
-      },
-      "campaigns": {
-        "c1Title": "Export Premium — Asie",
-        "c1Result": "18 importateurs contactés",
-        "c2Title": "Bio & Biodynamie — Europe du Nord",
-        "c2Result": "7 importateurs contactés",
-        "c3Title": "Cuvée Tradition — UK & USA",
-        "c3Result": "24 mises en relation générées"
-      },
       "opportunities": {
-        "heading": "Opportunités",
-        "newCount": "3 nouvelles",
         "direct": "Demande directe",
         "tender": "Appel d'offres",
         "o1Title": "Recherche de vins rouges bio",
         "o1Detail": "6 000 bouteilles / an",
-        "o2Title": "Appel d'offres — Crémant & effervescents",
+        "o2Title": "Crémants et effervescents",
         "o2Detail": "Monopole provincial",
         "o3Title": "Importateur cherche Bordeaux AOC",
         "o3Detail": "Référencement CHR"
+      },
+      "importerTypes": {
+        "importer": "Importateur",
+        "distributor": "Distributeur",
+        "wineShop": "Caviste"
+      },
+      "dashboardLabel": "Aperçu du tableau de bord WineExporters",
+      "freeLabel": "Aperçu d'un résultat de recherche gratuite",
+      "importersLabel": "Aperçu de la base d'importateurs",
+      "sourcingLabel": "Aperçu d'une recherche sur-mesure",
+      "opportunitiesLabel": "Aperçu des opportunités",
+      "weeklyLabel": "Aperçu des importateurs de la semaine",
+      "campaignLabel": "Aperçu d'une campagne",
+      "pipelineLabel": "Aperçu du CRM export",
+      "caption": "Écrans d'exemple, noms d'importateurs fictifs.",
+      "dashboard": {
+        "campaignStatus": "Campagne envoyée"
+      },
+      "weekly": {
+        "reason1": "Portefeuille bio, vins du sud de la France.",
+        "reason2": "Distribue des effervescents en cave et restauration."
+      },
+      "free": {
+        "reason2": "Travaille avec des domaines familiaux.",
+        "approach1": "Mettez en avant vos cuvées bio.",
+        "approach2": "Proposez des échantillons dès le premier échange.",
+        "reason3": "Présent chez les cavistes indépendants."
+      },
+      "sourcing": {
+        "ready": "Résultat disponible"
+      },
+      "stages": {
+        "toSort": "📥 À classer",
+        "samplesSent": "✈️ Échantillons",
+        "negotiation": "🤝 Négociation",
+        "order": "🎉 Commande"
+      },
+      "campaigns": {
+        "name": "Vins bio, Europe du Nord",
+        "step1": "Marchés et vins choisis",
+        "step2": "Email rédigé en anglais",
+        "step3": "Votre validation",
+        "step4": "Envoi et résultats"
       }
     },
-    "synthesis": {
-      "title": "Autonome quand vous le voulez. Accompagné quand vous en avez besoin.",
-      "text": "Explorez l’annuaire, consultez vos opportunités et pilotez votre pipeline en autonomie. Pour la recherche ciblée et les campagnes incluses dans votre offre, notre équipe prend le relais."
+    "cta": {
+      "main": "Lancer ma recherche gratuite",
+      "short": "Recherche gratuite",
+      "note": "3 étapes. Résultat en quelques minutes. Sans carte bancaire."
     },
-    "demo": {
-      "title": "Explorer la plateforme — Démo interactive",
-      "subtitle": "Parcourez vous-même les écrans de WineExporters, à votre rythme."
+    "free": {
+      "title": "Commencez par une recherche gratuite.",
+      "text": "Choisissez un marché. Vous recevez les importateurs à contacter en priorité pour votre domaine.",
+      "steps": [
+        {
+          "title": "Présentez votre domaine",
+          "text": "Nom, appellation et site internet."
+        },
+        {
+          "title": "Décrivez vos vins",
+          "text": "Types de vins, certifications et gamme de prix."
+        },
+        {
+          "title": "Choisissez votre marché",
+          "text": "Un pays et le profil d'importateur que vous visez."
+        }
+      ],
+      "getTitle": "Ce que vous recevez",
+      "get": [
+        "Le nom des importateurs les plus adaptés",
+        "Un score et une explication pour chacun",
+        "Une synthèse du marché et une approche recommandée"
+      ],
+      "limit": "Une recherche gratuite par adresse email. Les coordonnées directes sont réservées aux abonnés."
+    },
+    "blocks": {
+      "find": {
+        "title": "Trouvez les bons importateurs",
+        "text": "Cherchez vous-même, ou recevez une sélection."
+      },
+      "contact": {
+        "title": "Contactez-les directement",
+        "text": "Un par un chaque semaine, ou en campagne."
+      },
+      "follow": {
+        "title": "Suivez jusqu'à la commande",
+        "text": "Tous vos échanges au même endroit."
+      },
+      "importers": {
+        "title": "La base d'importateurs",
+        "text": "Explorez les marchés en libre-service.",
+        "points": [
+          "27 000+ fiches de contacts dans 145+ pays",
+          "Vins importés, portefeuille et décisionnaires, selon les fiches",
+          "Ajout direct à votre CRM"
+        ]
+      },
+      "sourcing": {
+        "title": "La recherche sur-mesure",
+        "text": "Le tri est fait pour votre domaine.",
+        "points": [
+          "Une recherche incluse chaque mois",
+          "Un score et une justification par importateur",
+          "Une synthèse du marché : prix, positionnement, distribution"
+        ]
+      },
+      "opportunities": {
+        "title": "Des importateurs cherchent déjà des vins.",
+        "text": "Consultez leurs demandes et répondez-leur directement.",
+        "points": [
+          "Demandes directes d'importateurs",
+          "Appels d'offres des monopoles",
+          "Aucune commission sur vos ventes"
+        ]
+      },
+      "weekly": {
+        "title": "Les importateurs de la semaine",
+        "text": "De nouveaux acheteurs à contacter, chaque semaine.",
+        "points": [
+          "Une sélection liée à votre profil",
+          "Un email déjà rédigé, que vous relisez et envoyez",
+          "L'importateur contacté rejoint votre CRM"
+        ]
+      },
+      "campaigns": {
+        "title": "Les campagnes gérées",
+        "text": "Vous choisissez les marchés, les vins et les documents.",
+        "points": [
+          "Une campagne incluse chaque mois",
+          "Un email en anglais, au nom de votre domaine",
+          "Vous validez, nous envoyons"
+        ]
+      },
+      "crm": {
+        "title": "Le CRM export",
+        "text": "Échantillons, dégustations, négociations, commandes : chaque importateur avance d'une étape à l'autre, et vos relances du jour ressortent en premier."
+      }
+    },
+    "split": {
+      "title": "Autonome quand vous le voulez. Accompagné quand vous en avez besoin.",
+      "youTitle": "Vous gardez la main",
+      "you": [
+        "Vous choisissez vos marchés et vos vins",
+        "Vous validez l'email avant chaque campagne",
+        "Vous répondez aux importateurs",
+        "Vous négociez vos prix et vos conditions"
+      ],
+      "weTitle": "Nous vous faisons gagner du temps",
+      "we": [
+        "Nous enrichissons la base d'importateurs",
+        "Nous préparons et envoyons vos campagnes",
+        "Nous publions les demandes d'importateurs",
+        "Nous répondons à vos questions"
+      ]
+    },
+    "video": {
+      "title": "WineExporters en 30 secondes.",
+      "text": "Le principe de la plateforme, en vidéo."
+    },
+    "method": {
+      "title": "Trouvez. Contactez. Vendez."
     }
   },
   "adminCampaigns": {

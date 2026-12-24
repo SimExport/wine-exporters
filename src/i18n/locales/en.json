@@ -2600,25 +2600,18 @@
     "nav": {
       "signIn": "Sign in",
       "start": "Get started",
-      "requestDemo": "Request a demo"
+      "requestDemo": "Request a demo",
+      "free": "Free search",
+      "method": "The platform",
+      "testimonials": "Testimonials",
+      "pricing": "Pricing"
     },
     "hero": {
       "badge": "Your export sales office",
       "titleLead": "Find your next",
       "titleHighlight": "international customers.",
       "subtitle": "Find the right buyers, reach them directly and grow your sales.\nNo middlemen, no commission.",
-      "ctaPrimary": "Find my future buyers",
-      "ctaSecondary": "Request a demo",
-      "haveAccount": "I already have an account → Sign in",
-      "stats": {
-        "domains": "wineries supported",
-        "importers": "importers found",
-        "markets": "markets opened"
-      },
-      "statsAttribution": "Results achieved through ExportVins support and the WineExporters platform.",
-      "database": "27,000+ wine buyer & importer contact records across 145+ countries",
-      "ctaVideo": "Explore WineExporters",
-      "demoShort": "Interactive demo"
+      "haveAccount": "I already have an account → Sign in"
     },
     "pain": {
       "title": "You know how to make your wines. Finding the right importers is another story.",
@@ -2671,8 +2664,12 @@
       "title": "Frequently asked questions",
       "items": [
         {
-          "q": "What is bespoke search?",
-          "a": "It's an included concierge service. You pick a market, and we find 3 to 5 importers that perfectly match your winery."
+          "q": "What does the free search include?",
+          "a": "The importers best suited to your winery in the market you choose, with a score and an explanation for each one, a market summary and a recommended approach. Direct contact details are reserved for subscribers."
+        },
+        {
+          "q": "How is it different from the bespoke search?",
+          "a": "The bespoke search is included in the subscription, once a month. It goes further than the free search and gives you access to the available contact details so you can reach the importers."
         },
         {
           "q": "Can I run more than one campaign per month?",
@@ -2693,14 +2690,14 @@
       ]
     },
     "finalCta": {
-      "title": "Ready to find your next customers?",
-      "subtitle": "Grow your international sales with WineExporters.",
-      "button": "Request a demo"
+      "title": "Which market do you want to open?",
+      "subtitle": "Start your search and see which importers to contact first."
     },
     "footer": {
       "copyright": "WineExporters by ExportVins © 2026",
       "contact": "Contact",
-      "legal": "Legal notice"
+      "legal": "Legal notice",
+      "demo": "Request a demo"
     },
     "marquee": {
       "items": [
@@ -2750,97 +2747,191 @@
       "copied": "Link copied",
       "home": "Back to home"
     },
-    "pillars": {
-      "title": "Find. Connect. Sell.",
-      "find": {
-        "title": "Find your future customers",
-        "text": "Identify buyers suited to your wines.",
-        "bullet1": "27,000+ contact records across 145+ countries.",
-        "bullet2": "A personalised shortlist each month.",
-        "bullet3": "Direct buyer requests and tenders."
-      },
-      "contact": {
-        "title": "Reach the right buyers",
-        "text": "Prospect directly or let us manage your campaigns.",
-        "bullet1": "Contact details and decision-makers where available.",
-        "bullet2": "One managed campaign each month.",
-        "bullet3": "Copywriting, sending and reporting."
-      },
-      "grow": {
-        "title": "Grow your sales",
-        "text": "Move your conversations towards an order.",
-        "bullet1": "Keep contacts and conversations together.",
-        "bullet2": "Organise your follow-ups.",
-        "bullet3": "Track your samples.",
-        "bullet4": "Manage your negotiations."
-      }
-    },
     "mocks": {
       "search": "Search for an importer…",
-      "marketAll": "Market: All",
-      "colImporter": "Importer",
-      "colCountry": "Country",
-      "colType": "Type",
-      "colStatus": "Status",
-      "kanban": "Kanban",
-      "list": "List",
       "countries": {
         "es": "Spain",
         "jp": "Japan",
         "se": "Sweden",
-        "us": "USA",
+        "us": "United States",
         "de": "Germany",
         "sg": "Singapore",
         "kr": "Korea",
         "dk": "Denmark",
         "nl": "Netherlands",
-        "uk": "UK",
+        "uk": "United Kingdom",
         "ca": "Canada"
       },
-      "wineTypes": {
-        "red": "Red",
-        "white": "White",
-        "rose": "Rosé",
-        "sparkling": "Sparkling"
-      },
-      "statuses": {
-        "new": "New",
-        "active": "Active",
-        "contacted": "Contacted",
-        "inProgress": "In progress",
-        "done": "Completed",
-        "interested": "Interested",
-        "negotiation": "Negotiation",
-        "converted": "Won"
-      },
-      "campaigns": {
-        "c1Title": "Premium Export — Asia",
-        "c1Result": "18 importers contacted",
-        "c2Title": "Organic & Biodynamic — Northern Europe",
-        "c2Result": "7 importers contacted",
-        "c3Title": "Cuvée Tradition — UK & USA",
-        "c3Result": "24 introductions generated"
-      },
       "opportunities": {
-        "heading": "Opportunities",
-        "newCount": "3 new",
         "direct": "Direct request",
         "tender": "Tender",
         "o1Title": "Looking for organic red wines",
         "o1Detail": "6,000 bottles / year",
-        "o2Title": "Tender — Crémant & sparkling wines",
+        "o2Title": "Crémant and sparkling wines",
         "o2Detail": "Provincial monopoly",
         "o3Title": "Importer looking for Bordeaux AOC",
         "o3Detail": "On-trade listing"
+      },
+      "importerTypes": {
+        "importer": "Importer",
+        "distributor": "Distributor",
+        "wineShop": "Wine shop"
+      },
+      "dashboardLabel": "Preview of the WineExporters dashboard",
+      "freeLabel": "Preview of a free search result",
+      "importersLabel": "Preview of the importer database",
+      "sourcingLabel": "Preview of a bespoke search",
+      "opportunitiesLabel": "Preview of opportunities",
+      "weeklyLabel": "Preview of the importers of the week",
+      "campaignLabel": "Preview of a campaign",
+      "pipelineLabel": "Preview of the export CRM",
+      "caption": "Sample screens, fictional importer names.",
+      "dashboard": {
+        "campaignStatus": "Campaign sent"
+      },
+      "weekly": {
+        "reason1": "Organic portfolio, wines from the South of France.",
+        "reason2": "Supplies sparkling wines to shops and restaurants."
+      },
+      "free": {
+        "reason2": "Works with family-owned estates.",
+        "approach1": "Lead with your organic wines.",
+        "approach2": "Offer samples from the first exchange.",
+        "reason3": "Works with independent wine shops."
+      },
+      "sourcing": {
+        "ready": "Results available"
+      },
+      "stages": {
+        "toSort": "📥 To sort",
+        "samplesSent": "✈️ Samples",
+        "negotiation": "🤝 Negotiation",
+        "order": "🎉 Order"
+      },
+      "campaigns": {
+        "name": "Organic wines, Northern Europe",
+        "step1": "Markets and wines chosen",
+        "step2": "Email written in English",
+        "step3": "Your approval",
+        "step4": "Sending and results"
       }
     },
-    "synthesis": {
-      "title": "Independent when you want. Supported when you need it.",
-      "text": "Explore the directory, review your opportunities and run your pipeline on your own. For the targeted search and campaigns included in your plan, our team takes over."
+    "cta": {
+      "main": "Start my free search",
+      "short": "Free search",
+      "note": "3 steps. Results in minutes. No credit card."
     },
-    "demo": {
-      "title": "Explore the platform — Interactive demo",
-      "subtitle": "Click through the WineExporters screens yourself, at your own pace."
+    "free": {
+      "title": "Start with a free search.",
+      "text": "Pick a market. You receive the importers to contact first for your winery.",
+      "steps": [
+        {
+          "title": "Introduce your winery",
+          "text": "Name, appellation and website."
+        },
+        {
+          "title": "Describe your wines",
+          "text": "Wine types, certifications and price range."
+        },
+        {
+          "title": "Pick your market",
+          "text": "One country and the type of importer you want."
+        }
+      ],
+      "getTitle": "What you receive",
+      "get": [
+        "The names of the best-suited importers",
+        "A score and an explanation for each one",
+        "A market summary and a recommended approach"
+      ],
+      "limit": "One free search per email address. Direct contact details are reserved for subscribers."
+    },
+    "blocks": {
+      "find": {
+        "title": "Find the right importers",
+        "text": "Search on your own, or receive a shortlist."
+      },
+      "contact": {
+        "title": "Contact them directly",
+        "text": "One by one each week, or through a campaign."
+      },
+      "follow": {
+        "title": "Follow up until the order",
+        "text": "All your conversations in one place."
+      },
+      "importers": {
+        "title": "The importer database",
+        "text": "Explore markets on your own.",
+        "points": [
+          "27,000+ contact records across 145+ countries",
+          "Wines imported, portfolio and decision-makers, where available",
+          "Add importers straight to your CRM"
+        ]
+      },
+      "sourcing": {
+        "title": "Bespoke search",
+        "text": "The shortlist is built for your winery.",
+        "points": [
+          "One search included every month",
+          "A score and a reason for each importer",
+          "A market summary: prices, positioning, distribution"
+        ]
+      },
+      "opportunities": {
+        "title": "Importers are already looking for wines.",
+        "text": "Browse their requests and reply to them directly.",
+        "points": [
+          "Direct requests from importers",
+          "Tenders from monopoly markets",
+          "No commission on your sales"
+        ]
+      },
+      "weekly": {
+        "title": "Importers of the week",
+        "text": "New buyers to contact, every week.",
+        "points": [
+          "A selection based on your profile",
+          "A drafted email for you to review and send",
+          "Contacted importers go into your CRM"
+        ]
+      },
+      "campaigns": {
+        "title": "Managed campaigns",
+        "text": "You choose the markets, wines and documents.",
+        "points": [
+          "One campaign included every month",
+          "An email in English, in your winery's name",
+          "You approve, we send"
+        ]
+      },
+      "crm": {
+        "title": "The export CRM",
+        "text": "Samples, tastings, negotiations, orders: each importer moves from one stage to the next, and today's follow-ups come first."
+      }
+    },
+    "split": {
+      "title": "Independent when you want. Supported when you need it.",
+      "youTitle": "You stay in control",
+      "you": [
+        "You choose your markets and wines",
+        "You approve the email before each campaign",
+        "You reply to importers",
+        "You negotiate your prices and terms"
+      ],
+      "weTitle": "We save you time",
+      "we": [
+        "We enrich the importer database",
+        "We prepare and send your campaigns",
+        "We publish importer requests",
+        "We answer your questions"
+      ]
+    },
+    "video": {
+      "title": "WineExporters in 30 seconds.",
+      "text": "How the platform works, on video (in French)."
+    },
+    "method": {
+      "title": "Find. Connect. Sell."
     }
   },
   "adminCampaigns": {
