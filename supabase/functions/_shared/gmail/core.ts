@@ -88,8 +88,16 @@ export function mime(from: string, msg: Message, docs: Attachment[]): string {
   const boundary = `we_${randomToken()}`;
   const parts = [`From: ${from}`, `To: ${msg.recipient}`, `Subject: ${subjectHeader(msg.subject)}`, `Message-ID: <${msg.key}@wine-exporters.com>`, 'MIME-Version: 1.0', `Content-Type: multipart/mixed; boundary="${boundary}"`, '', `--${boundary}`, 'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', folded(enc.encode(msg.body))];
   for (const d of docs) {
-    const name = d.name.replace(/[\x00-\x1f\x7f"\\/]/g, '_').slice(0, 100) || 'document';
-    parts.push(`--${boundary}`, 'Content-Type: application/octet-stream', `Content-Disposition: attachment; filename="document"; filename*=UTF-8''${encodeURIComponent(name).replace(/'/g, '%27')}`, 'Content-Transfer-Encoding: base64', '', folded(d.bytes));
+    const name = d.name.replace(/[\x00-\x1f\x7f"\\/]/g, '_').slice(-150) || 'document';
+    const fallback = name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9._ -]/g, '_');
+    const types: Record<string, string> = {
+      pdf: 'application/pdf', doc: 'application/msword', xls: 'application/vnd.ms-excel',
+      docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', csv: 'text/csv',
+    };
+    const ext = name.match(/\.(pdf|docx?|xlsx?|csv)$/i)?.[1]?.toLowerCase();
+    const media = ext ? types[ext] : 'application/octet-stream';
+    parts.push(`--${boundary}`, `Content-Type: ${media}; name="${fallback}"`, `Content-Disposition: attachment; filename="${fallback}"; filename*=UTF-8''${encodeURIComponent(name).replace(/'/g, '%27')}`, 'Content-Transfer-Encoding: base64', '', folded(d.bytes));
   }
   parts.push(`--${boundary}--`, '');
   return base64url(enc.encode(parts.join('\r\n')));
