@@ -106,7 +106,6 @@ verify_jwt = false
 [functions.opportunity-email-draft]
 verify_jwt = false
 
-# Gmail authenticates site JWTs inside the handler; callback uses state + browser binding.
 [functions.gmail-mailbox]
 verify_jwt = false
 

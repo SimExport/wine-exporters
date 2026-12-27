@@ -194,7 +194,7 @@ export function WeeklyImporterRecommendations({ profileIncomplete }: { profileIn
                 <Textarea rows={8} value={body} onChange={(e) => setBody(e.target.value)} />
               </div>
               <div className="flex flex-wrap gap-2">
-                {open && <GmailComposer key={open.id} source={{ kind: 'weekly', id: open.id }} email={email} initialSubject={subject} initialBody={body} onSent={() => { patch(open.id, { status: 'contacted' }); setOpen(null); }} />}
+                {user?.email === 'simon@exportvins.fr' && open && <GmailComposer key={open.id} source={{ kind: 'weekly', id: open.id }} email={email} initialSubject={subject} initialBody={body} onSent={() => { patch(open.id, { status: 'contacted' }); setOpen(null); }} />}
                 <Button asChild variant="outline" size="sm" disabled={!email}>
                   <a href={email ? mailto : undefined}><Mail className="mr-1 h-3.5 w-3.5" />{t('dashboardPage.weekly.openMail')}</a>
                 </Button>

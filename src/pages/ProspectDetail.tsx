@@ -1046,7 +1046,7 @@ export default function ProspectDetail() {
               )}
 
               <div className="pt-4 space-y-2">
-                {prospect.email && <GmailComposer key={prospect.id} source={{ kind: 'lead', id: prospect.id }} email={prospect.email} initialSubject={t('prospectDetail.contact.emailSubject', { company: prospect.company_name || '' })} onSent={() => { void loadData(); }} />}
+                {user?.email === 'simon@exportvins.fr' && prospect.email && <GmailComposer key={prospect.id} source={{ kind: 'lead', id: prospect.id }} email={prospect.email} initialSubject={t('prospectDetail.contact.emailSubject', { company: prospect.company_name || '' })} onSent={() => { void loadData(); }} />}
                 <Button 
                   className="w-full"
                   onClick={() => {
@@ -1063,7 +1063,7 @@ export default function ProspectDetail() {
             </CardContent>
           </Card>
 
-          {<GmailHistory leadId={prospect.id} refreshAt={prospect.last_activity_at} />}
+          {user?.email === 'simon@exportvins.fr' && <GmailHistory leadId={prospect.id} refreshAt={prospect.last_activity_at} />}
           {/* Provenance (Recherche sur-mesure) */}
           {prospect.source === 'sourcing' && (
             <Card>

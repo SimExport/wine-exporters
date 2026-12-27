@@ -242,7 +242,7 @@ const Settings = () => {
   return <div className="we-page-shell space-y-5">
       <h1 className="we-page-title">{t('settings.title')}</h1>
 
-      {<GmailConnection />}
+      {user?.email === 'simon@exportvins.fr' && <GmailConnection />}
       {/* Account Settings */}
       <Card>
         <CardHeader>
