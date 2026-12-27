@@ -1,0 +1,5 @@
+{
+  "nodeModulesDir": "none",
+  "lock": "../_shared/gmail/deno.lock",
+  "compilerOptions": { "strict": true }
+}

@@ -108,3 +108,9 @@ verify_jwt = false
 
 [functions.opportunity-email-draft]
 verify_jwt = false
+
+[functions.gmail-mailbox]
+verify_jwt = false
+
+[functions.gmail-oauth-callback]
+verify_jwt = false
