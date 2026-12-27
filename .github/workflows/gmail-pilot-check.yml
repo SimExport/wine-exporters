@@ -1,7 +1,7 @@
 name: Gmail V1 checks
 on:
   push:
-    branches: [feat/gmail-send-phase1]
+    branches: [feat/gmail-send-phase1, feat/mail-microsoft-smtp-20261227]
   pull_request:
     paths:
       - 'supabase/functions/**/gmail/**'
@@ -32,4 +32,4 @@ jobs:
       - name: Check both Edge Functions
         run: deno check --frozen-lockfile --config supabase/functions/gmail-mailbox/deno.json supabase/functions/gmail-mailbox/index.ts supabase/functions/gmail-oauth-callback/index.ts
       - name: OAuth HTTP tests without network permission
-        run: deno test --allow-env --frozen-lockfile --config supabase/functions/gmail-mailbox/deno.json supabase/functions/_shared/gmail/runtime_test.ts
+        run: deno test --allow-env --frozen-lockfile --config supabase/functions/gmail-mailbox/deno.json supabase/functions/_shared/gmail/runtime_test.ts supabase/functions/_shared/gmail/providers_test.ts

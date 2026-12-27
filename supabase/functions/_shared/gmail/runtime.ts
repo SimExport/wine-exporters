@@ -1,3 +1,4 @@
+import { type Credentials, graphSend, hosts, msIdentity, msReady, msToken, msUrl, smtp } from './providers.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
 import { createRemoteJWKSet, jwtVerify } from 'npm:jose@6.3.1';
 import { authorizationUrl, callbackUrl, Fault, hash, open, randomToken, requireThat, seal, sendMessage, validateConfig, verifyIdentity, verifyScopes, emails, address, documentPath, uuid, type Config, type SendDeps, type Message } from './core.ts';
@@ -46,15 +47,30 @@ export async function mailboxHandler(req: Request): Promise<Response> {
     let input: any; try { input = JSON.parse(text); } catch { throw new Fault('invalid_json'); }
     const db = admin(c);
     const respond = (body: unknown, extra: Record<string, string> = {}) => new Response(JSON.stringify(body), { headers: { ...headers, ...extra } });
+    const smtpHosts = env('WE_SMTP_ENABLED') === 'true' ? hosts : [];
     const connection = async () => { const r = await db.from('gmail_connections').select('generation,email,token_cipher,connected_at').eq('user_id', uid).maybeSingle(); dbError(r.error); return r.data; };
     if (input.action === 'status') {
       const row = await connection();
-      return respond({ connected: !!row?.token_cipher, email: row?.token_cipher ? row.email : null, mode: c.mode, testRecipient: c.testRecipient ?? null });
+      const provider = row?.token_cipher ? (await open<Credentials>(row.token_cipher,c.encryptionKey,`mailbox:${uid}`)).provider || 'gmail' : null;
+      return respond({ provider, microsoftAvailable:msReady(), smtpHosts, connected: !!row?.token_cipher, email: row?.token_cipher ? row.email : null, mode: c.mode, testRecipient: c.testRecipient ?? null });
+    }
+    if (input.action === 'smtp_connect') {
+      const email=address(input.email);
+      requireThat(smtpHosts.includes(input.host) && typeof input.password==='string','smtp_disabled',403);
+      requireThat(!(await connection())?.token_cipher,'disconnect_first',409);
+      const limit=await db.rpc('mail_smtp_attempt',{_uid:uid});dbError(limit.error);
+      requireThat(limit.data===true,'smtp_limit',429);
+      await smtp(input.host,email,input.password);
+      const cipher=await seal({provider:'smtp',host:input.host,refresh_token:input.password},c.encryptionKey,`mailbox:${uid}`);
+      const result=await db.rpc('mail_smtp_connect',{_uid:uid,_email:email,_cipher:cipher});dbError(result.error);
+      return respond({connected:true,email,provider:'smtp'});
     }
     if (input.action === 'connect') {
+      const microsoft=input.provider==='microsoft';
+      requireThat(!microsoft || msReady(),'microsoft_disabled',503);
       const state = randomToken(), verifier = randomToken(), nonce = randomToken(), binder = randomToken();
       const stateHash = await hash(state);
-      const cipher = await seal({ verifier, nonce }, c.encryptionKey, `flow:${stateHash}`);
+      const cipher = await seal({ verifier, nonce, microsoft }, c.encryptionKey, `flow:${stateHash}`);
       const r = await db.rpc('gmail_begin_flow', { _user_id: uid, _state_hash: stateHash, _binder_hash: await hash(binder), _flow_cipher: cipher }); dbError(r.error);
       // First-party navigation sets the callback cookie, independent of third-party cookie/CORS policies.
       return respond({ url: callbackUrl(c), state, binder });
@@ -62,7 +78,7 @@ export async function mailboxHandler(req: Request): Promise<Response> {
     if (input.action === 'disconnect') {
       const r = await db.rpc('gmail_disconnect', { _user_id: uid }); dbError(r.error);
       let revoked = true;
-      if (r.data) { const data = await open<{ refresh_token: string }>(r.data, c.encryptionKey, `mailbox:${uid}`); revoked = await revoke(data.refresh_token); }
+      if (r.data) { const data = await open<Credentials>(r.data, c.encryptionKey, `mailbox:${uid}`); if(!data.provider || data.provider==='gmail') revoked = await revoke(data.refresh_token); }
       return respond({ connected: false, revoked });
     }
     if (input.action === 'receipt') {
@@ -83,8 +99,11 @@ export async function mailboxHandler(req: Request): Promise<Response> {
       const r = await db.rpc('gmail_finalize_message', { _user_id: uid, _id: input.id }); dbError(r.error); return respond(r.data);
     }
     requireThat(input.action === 'send', 'invalid_action');
+    let account: Credentials | undefined;
+    let sender='', recipient='', generation='';
     const deps: SendDeps = {
-      async authorize(source, recipient) {
+      async authorize(source, target) {
+        recipient=target;
         if (source.kind === 'lead') {
           const r = await db.from('leads').select('id,email,archived_at,campaigns!inner(user_id)').eq('id', source.id).eq('campaigns.user_id', uid).maybeSingle(); dbError(r.error);
           requireThat(r.data && !r.data.archived_at && emails(r.data.email ?? '').includes(recipient), 'recipient_not_authorized', 403);
@@ -115,14 +134,39 @@ export async function mailboxHandler(req: Request): Promise<Response> {
         }
         return out;
       },
-      async connection() { const row = await connection(); return row?.token_cipher ? row : null; },
+      async connection() {
+        const row=await connection();
+        if(!row?.token_cipher) return null;
+        sender=row.email; generation=row.generation;
+        account=await open<Credentials>(row.token_cipher,c.encryptionKey,`mailbox:${uid}`);
+        const provider=account.provider||'gmail';
+        if(provider!=='gmail'||input.expectedProvider || input.expectedEmail)
+          requireThat(input.expectedProvider===provider && input.expectedEmail===sender,'sender_changed',409);
+        return row;
+      },
       async claim(m: Message, fingerprint, generation) {
         const r = await db.rpc('gmail_claim_message', { _user_id: uid, _generation: generation, _key: m.key, _fingerprint: fingerprint, _source_kind: m.source.kind, _source_id: m.source.id, _recipient: m.recipient, _subject: m.subject, _body: m.body, _documents: m.documentIds, _reminder: m.reminder });
         if (r.error?.message?.includes('idempotency_conflict')) throw new Fault('idempotency_conflict', 409);
         dbError(r.error); return r.data;
       },
-      async refresh(refreshToken) { const data = await googleToken(c, { grant_type: 'refresh_token', refresh_token: refreshToken }); requireThat(typeof data.access_token === 'string', 'google_reconnect_required', 409); return data.access_token; },
+      async refresh(refreshToken) {
+        if(account?.provider==='smtp') return '';
+        if(account?.provider==='microsoft'){
+          const token=await msToken({grant_type:'refresh_token',refresh_token:refreshToken});
+          if(token.refresh_token){
+            const cipher=await seal({provider:'microsoft',refresh_token:token.refresh_token},c.encryptionKey,`mailbox:${uid}`);
+            const result=await db.from('gmail_connections').update({token_cipher:cipher}).eq('user_id',uid).eq('generation',generation).select('user_id');
+            dbError(result.error);requireThat(result.data?.length===1,'sender_changed');
+          }
+          return token.access_token;
+        }
+        const data = await googleToken(c, { grant_type: 'refresh_token', refresh_token: refreshToken }); requireThat(typeof data.access_token === 'string', 'google_reconnect_required', 409); return data.access_token; },
       async deliver(accessToken, raw) {
+        if(account?.provider==='smtp'){
+          requireThat(account.host && smtpHosts.includes(account.host),'smtp_disabled');
+          return smtp(account.host,sender,account.refresh_token,{to:recipient,raw});
+        }
+        if(account?.provider==='microsoft') return graphSend(accessToken,raw);
         const r = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', { method: 'POST', signal: AbortSignal.timeout(20000), headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ raw }) });
         if (!r.ok) { await r.body?.cancel(); throw new Fault('google_send_unconfirmed'); }
         const data = await r.json(); requireThat(typeof data.id === 'string' && data.id.length > 0, 'google_send_unconfirmed'); return data.id;
@@ -141,7 +185,7 @@ export async function mailboxHandler(req: Request): Promise<Response> {
 }
 
 export async function callbackHandler(req: Request): Promise<Response> {
-  let c: Config | undefined; let state = ''; let receivedRefresh: string | null = null; let saved = false;
+  let c: Config | undefined; let state = ''; let receivedRefresh: string | null = null; let saved = false, microsoft = false;
   try {
     c = configuration();
     if (req.method === 'POST') {
@@ -154,8 +198,8 @@ export async function callbackHandler(req: Request): Promise<Response> {
       const stateHash = await hash(state);
       const r = await admin(c).from('gmail_oauth_states').select('flow_cipher').eq('state_hash', stateHash).eq('binder_hash', await hash(binder)).gt('expires_at', new Date().toISOString()).maybeSingle();
       dbError(r.error); requireThat(r.data, 'expired_or_used_state');
-      const flow = await open<{verifier: string; nonce: string}>(r.data.flow_cipher, c.encryptionKey, `flow:${stateHash}`);
-      return new Response(null, {status: 303, headers: { Location: authorizationUrl(c, state, await hash(flow.verifier), flow.nonce), 'Set-Cookie': cookie(c, state, binder, 600), 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' }});
+      const flow = await open<{microsoft?:boolean;verifier: string; nonce: string}>(r.data.flow_cipher, c.encryptionKey, `flow:${stateHash}`);
+      return new Response(null, {status: 303, headers: { Location: (flow.microsoft ? msUrl : authorizationUrl)(c, state, await hash(flow.verifier), flow.nonce), 'Set-Cookie': cookie(c, state, binder, 600), 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' }});
     }
     requireThat(req.method === 'GET', 'method_not_allowed', 405);
     const u = new URL(req.url); state = u.searchParams.get('state') ?? '';
@@ -167,22 +211,28 @@ export async function callbackHandler(req: Request): Promise<Response> {
     const flow = consumed.data?.[0]; requireThat(flow, 'expired_or_used_state');
     requireThat(!u.searchParams.has('error') && u.searchParams.getAll('code').length === 1, 'google_consent_declined');
     const code = u.searchParams.get('code')!; requireThat(code.length > 0 && code.length < 4096, 'invalid_code');
-    const auth = await open<{ verifier: string; nonce: string }>(flow.flow_cipher, c.encryptionKey, `flow:${stateHash}`);
-    const data = await googleToken(c, { grant_type: 'authorization_code', code, redirect_uri: callbackUrl(c), code_verifier: auth.verifier });
+    const auth = await open<{ microsoft?:boolean; verifier: string; nonce: string }>(flow.flow_cipher, c.encryptionKey, `flow:${stateHash}`);
+    microsoft=auth.microsoft===true;
+    const params={ grant_type: 'authorization_code', code, redirect_uri: callbackUrl(c), code_verifier: auth.verifier };
+    const data=microsoft ? await msToken(params) : await googleToken(c,params);
     receivedRefresh = typeof data.refresh_token === 'string' ? data.refresh_token : null;
+    let identity:{email:string;sub:string};
+    if(microsoft) identity=await msIdentity(data,auth.nonce);
+    else {
     verifyScopes(data.scope);
     const verified = await jwtVerify(data.id_token, jwks, { issuer: ['https://accounts.google.com', 'accounts.google.com'], audience: c.clientId, algorithms: ['RS256'], requiredClaims: ['sub', 'exp', 'iat', 'nonce', 'email', 'email_verified'], maxTokenAge: '10m' });
     requireThat(verified.payload.aud === c.clientId && (!verified.payload.azp || verified.payload.azp === c.clientId), 'invalid_google_audience');
-    const identity = verifyIdentity(verified.payload, auth.nonce);
+    identity = verifyIdentity(verified.payload, auth.nonce);
+    }
     requireThat(receivedRefresh, 'missing_refresh_token');
     const { data: currentAuth, error: currentError } = await db.auth.admin.getUserById(flow.user_id); dbError(currentError);
     requireThat(currentAuth.user, 'user_not_available', 403);
     const paid = await db.rpc('has_paid_access', { _user_id: flow.user_id }); dbError(paid.error); requireThat(paid.data === true, 'paid_access_required', 403);
-    const cipher = await seal({ refresh_token: receivedRefresh }, c.encryptionKey, `mailbox:${flow.user_id}`);
-    const r = await db.from('gmail_connections').update({ email: identity.email, google_subject: identity.sub, token_cipher: cipher, connected_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq('user_id', flow.user_id).eq('generation', flow.generation).select('user_id'); dbError(r.error); requireThat(r.data?.length === 1, 'connection_cancelled'); saved = true;
+    const cipher = await seal({ ...(microsoft?{provider:'microsoft'}:{}),refresh_token: receivedRefresh }, c.encryptionKey, `mailbox:${flow.user_id}`);
+    const r = await db.from('gmail_connections').update({ email: identity.email, google_subject: microsoft ? null : identity.sub, token_cipher: cipher, connected_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq('user_id', flow.user_id).eq('generation', flow.generation).is('token_cipher',null).select('user_id'); dbError(r.error); requireThat(r.data?.length === 1, 'connection_cancelled'); saved = true;
     return callbackReturn(c, state, 'connected');
   } catch {
-    if (receivedRefresh && !saved) await revoke(receivedRefresh);
+    if (!microsoft && receivedRefresh && !saved) await revoke(receivedRefresh);
     // Fixed destination and fixed status only: no code, state, token or provider error in Location.
     if (c) return callbackReturn(c, state, 'error');
     return new Response('Gmail is not configured.', {status: 503, headers: {'Cache-Control': 'no-store'}});
