@@ -7,6 +7,7 @@ const env = (key: string) => Deno.env.get(key) ?? '';
 export function configuration(): Config {
   requireThat(env('GMAIL_ENABLED') === 'true', 'gmail_disabled', 503);
   const c: Config = { supabaseUrl: env('SUPABASE_URL'), clientId: env('GMAIL_CLIENT_ID'), clientSecret: env('GMAIL_CLIENT_SECRET'), encryptionKey: env('GMAIL_ENCRYPTION_KEY'), origin: env('GMAIL_FRONTEND_ORIGIN'), mode: (env('GMAIL_SEND_MODE') || 'send') as Config['mode'], testRecipient: env('GMAIL_TEST_RECIPIENT') || undefined };
+  if (c.mode === 'send' || c.testRecipient) c.testRecipient = 'simon@exportvins.fr';
   validateConfig(c); return c;
 }
 function dbError(error: unknown): void { if (error) throw new Fault('database_unavailable', 503); }
@@ -40,6 +41,7 @@ export async function mailboxHandler(req: Request): Promise<Response> {
     const { data: auth, error: authError } = await client.auth.getUser(token);
     requireThat(!authError && auth.user, 'not_authenticated', 403);
     const uid = auth.user.id;
+    if (c.mode === 'send' || c.testRecipient) requireThat(uid === '3923eecf-04b6-4737-8bd4-58d91fc28722', 'gmail_disabled', 403);
     const { data: paid, error: paidError } = await client.rpc('has_paid_access', { _user_id: uid });
     requireThat(!paidError && paid === true, 'paid_access_required', 403);
     const text = await req.text(); requireThat(text.length < 80000, 'request_too_large', 413);
@@ -174,6 +176,7 @@ export async function callbackHandler(req: Request): Promise<Response> {
     const verified = await jwtVerify(data.id_token, jwks, { issuer: ['https://accounts.google.com', 'accounts.google.com'], audience: c.clientId, algorithms: ['RS256'], requiredClaims: ['sub', 'exp', 'iat', 'nonce', 'email', 'email_verified'], maxTokenAge: '10m' });
     requireThat(verified.payload.aud === c.clientId && (!verified.payload.azp || verified.payload.azp === c.clientId), 'invalid_google_audience');
     const identity = verifyIdentity(verified.payload, auth.nonce);
+    if (c.mode === 'send' || c.testRecipient) requireThat(flow.user_id === '3923eecf-04b6-4737-8bd4-58d91fc28722' && identity.email === 'simon@exportvins.fr', 'gmail_disabled', 403);
     requireThat(receivedRefresh, 'missing_refresh_token');
     const { data: currentAuth, error: currentError } = await db.auth.admin.getUserById(flow.user_id); dbError(currentError);
     requireThat(currentAuth.user, 'user_not_available', 403);
