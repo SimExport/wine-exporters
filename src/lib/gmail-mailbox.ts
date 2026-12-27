@@ -1,6 +1,10 @@
 import { supabase } from '@/integrations/supabase/client';
 export type MailSource = { kind: 'lead' | 'weekly'; id: string };
-export type MailStatus = { connected: boolean; email: string | null; mode: 'simulate' | 'send'; testRecipient?: string | null };
+export type MailProvider = 'gmail' | 'microsoft' | 'smtp';
+export type MailStatus = { connected: boolean; email: string | null; mode: 'simulate' | 'send'; testRecipient?: string | null; provider: MailProvider | null; microsoftAvailable: boolean; smtpHosts: string[] };
+/** Raw `status` answer: an older endpoint omits the provider fields. */
+export type MailStatusResponse = Pick<MailStatus, 'connected' | 'email' | 'mode' | 'testRecipient'> & { provider?: unknown; microsoftAvailable?: unknown; smtpHosts?: unknown };
+export type MailApi = <T>(body: unknown) => Promise<T>;
 export type MailResult = { id: string; status: 'delivering' | 'needs_review' | 'accepted' | 'sent' | 'simulated'; lead_id?: string };
 export type GmailHistoryItem = MailResult & { subject: string; created_at: string; sent_at?: string | null };
 export type SentGmailHistoryItem = GmailHistoryItem & { status: 'sent'; sent_at: string };
@@ -32,6 +36,52 @@ export async function gmailApi<T>(body: unknown): Promise<T> {
   if (error || data?.error) throw new Error(data?.error ?? 'gmail_unavailable');
   return data as T;
 }
+const PROVIDERS: MailProvider[] = ['gmail', 'microsoft', 'smtp'];
+const SMTP_HOST_NAMES: Record<string, string> = {
+  'ssl0.ovh.net': 'OVH MX Plan',
+  'smtp.ionos.fr': 'IONOS',
+  'mail.infomaniak.com': 'Infomaniak',
+  'smtp.orange.fr': 'Orange',
+};
+export const SMTP_PORT = 465;
+export const smtpHostLabel = (host: string) => (SMTP_HOST_NAMES[host] ? `${SMTP_HOST_NAMES[host]} — ${host}` : host);
+
+/** Missing fields mean Gmail only; an unrecognised provider can be disconnected but never sends. */
+export function normalizeMailStatus(raw: MailStatusResponse): MailStatus {
+  const provider = raw.provider === undefined ? 'gmail' : PROVIDERS.find((p) => p === raw.provider) ?? null;
+  return {
+    ...raw,
+    provider: raw.connected ? provider : null,
+    microsoftAvailable: raw.microsoftAvailable === true,
+    smtpHosts: Array.isArray(raw.smtpHosts) ? raw.smtpHosts.filter((host): host is string => typeof host === 'string' && host.length > 0) : [],
+  };
+}
+
+/** True when nothing but Gmail is on offer, so the screens keep their Gmail wording. */
+export function isGmailOnly(status: MailStatus | null): boolean {
+  return !!status && !status.microsoftAvailable && status.smtpHosts.length === 0 && (!status.connected || status.provider === 'gmail');
+}
+
+export function canSendFrom(status: MailStatus | null): boolean {
+  return !!status && status.connected && !!status.provider && !!status.email;
+}
+
+export async function getMailStatus(api: MailApi = gmailApi): Promise<MailStatus> {
+  return normalizeMailStatus(await api<MailStatusResponse>({ action: 'status' }));
+}
+
+/**
+ * One send per explicit click, never retried. The mailbox is read again first:
+ * if anything the user saw has changed, nothing is sent.
+ */
+export async function sendFromMailbox(shown: MailStatus, buildMessage: () => unknown, api: MailApi = gmailApi): Promise<{ changed: MailStatus } | { result: MailResult }> {
+  const fresh = await getMailStatus(api);
+  const unchanged = canSendFrom(fresh) && fresh.provider === shown.provider && fresh.email === shown.email
+    && fresh.mode === shown.mode && (fresh.testRecipient ?? null) === (shown.testRecipient ?? null);
+  if (!unchanged) return { changed: fresh };
+  return { result: await api<MailResult>({ action: 'send', expectedProvider: fresh.provider, expectedEmail: fresh.email, message: buildMessage() }) };
+}
+
 export function beginGmailConsent(start: {url: string; state: string; binder: string}): void {
   const url = new URL(start.url);
   if (url.origin !== 'https://dmgafmigqfycyaopdviw.supabase.co' || url.pathname !== '/functions/v1/gmail-oauth-callback' || url.search || url.hash) throw new Error('invalid_callback');

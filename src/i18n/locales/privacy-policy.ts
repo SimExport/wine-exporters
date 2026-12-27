@@ -1,6 +1,6 @@
 export const privacyPolicyFr = {
   title: 'Politique de confidentialité de WineExporters',
-  description: 'Données de compte, connexion Gmail facultative et historique CRM de WineExporters.',
+  description: 'Données de compte, connexion facultative d’une messagerie et historique CRM de WineExporters.',
   date: '27 décembre 2026',
   sections: [
     {
@@ -17,17 +17,34 @@ export const privacyPolicyFr = {
       ],
     },
     {
-      title: 'Envoi et historique CRM',
-      paragraphs: ['Le backend Supabase traite et stocke les informations de connexion, y compris le jeton de rafraîchissement chiffré tant que la connexion est active, et utilise côté serveur un jeton d’accès de courte durée.'],
+      title: 'Connexion Microsoft facultative',
+      paragraphs: ['Lorsqu’elle est proposée, vous pouvez connecter un compte Outlook.com ou Microsoft 365. L’autorisation peut être révoquée depuis votre compte Microsoft.'],
       bullets: [
-        'Le message, l’expéditeur, le destinataire et les fichiers sélectionnés sont transmis à Google pour la livraison au destinataire.',
-        'Le statut d’envoi, l’objet, le corps, le destinataire, les références des documents, l’identifiant du message Gmail et les horodatages sont conservés pour l’historique CRM.',
-        'Aucune importation de la boîte de réception Gmail.',
+        'La connexion OpenID et l’autorisation User.Read servent à identifier la boîte d’envoi.',
+        'L’autorisation offline_access maintient la connexion.',
+        'L’autorisation déléguée Mail.Send sert à envoyer vos emails individuels. Aucune autre autorisation d’accès à vos messages n’est demandée.',
       ],
     },
     {
-      title: 'Déconnexion de Gmail',
-      paragraphs: ['La déconnexion dans les paramètres supprime le jeton de rafraîchissement stocké et demande la révocation à Google. Elle ne supprime pas les notes ou l’historique CRM existants ni les emails envoyés.'],
+      title: 'Connexion SMTP facultative',
+      paragraphs: ['Lorsqu’elle est proposée, vous pouvez connecter votre messagerie avec une adresse e-mail et un mot de passe d’application. Ce mot de passe est stocké chiffré côté serveur jusqu’à la déconnexion et utilisé, via une connexion TLS, avec le fournisseur que vous avez choisi.'],
+    },
+    {
+      title: 'Envoi et historique CRM',
+      paragraphs: ['Une seule messagerie est active à la fois. Le backend Supabase traite et stocke les informations de connexion, y compris, pour Google et Microsoft, le jeton de rafraîchissement chiffré tant que la connexion est active, et utilise côté serveur un jeton d’accès de courte durée.'],
+      bullets: [
+        'Le message, l’expéditeur, le destinataire et les documents sélectionnés sont transmis au fournisseur choisi (Google, Microsoft ou votre fournisseur SMTP) pour la livraison au destinataire.',
+        'Le statut d’envoi, l’objet, le corps, le destinataire, les références des documents, l’identifiant du message et les horodatages sont conservés pour l’historique CRM.',
+        'L’acceptation d’un message par le serveur d’envoi ne confirme pas sa réception.',
+        'Aucune synchronisation ni importation de votre boîte de réception à ce jour.',
+      ],
+    },
+    {
+      title: 'Déconnexion de la messagerie',
+      paragraphs: [
+        'La déconnexion dans les paramètres supprime le jeton de rafraîchissement ou le mot de passe SMTP stocké. Elle ne supprime pas les notes ou l’historique CRM existants ni les emails envoyés.',
+        'Pour Google, la déconnexion demande aussi la révocation à Google. L’autorisation Microsoft est révocable depuis votre compte Microsoft.',
+      ],
     },
   ],
   analyticsTitle: 'Statistiques de Lovable',
@@ -51,7 +68,7 @@ export const privacyPolicyFr = {
 
 export const privacyPolicyEn = {
   title: 'WineExporters Privacy Policy',
-  description: 'WineExporters account data, optional Gmail connection and CRM history.',
+  description: 'WineExporters account data, optional mailbox connection and CRM history.',
   date: 'December 27, 2026',
   sections: [
     {
@@ -68,17 +85,34 @@ export const privacyPolicyEn = {
       ],
     },
     {
-      title: 'Sending and CRM history',
-      paragraphs: ['The Supabase backend processes and stores connection information, including the encrypted refresh token while connected, and uses a short-lived access token server side.'],
+      title: 'Optional Microsoft connection',
+      paragraphs: ['When offered, you can connect an Outlook.com or Microsoft 365 account. The permission can be revoked from your Microsoft account.'],
       bullets: [
-        'The message, sender, recipient and selected files are transmitted to Google for delivery to the recipient.',
-        'Sending status, subject, body, recipient, document references, Gmail message identifier and timestamps are stored for CRM history.',
-        'No Gmail inbox import.',
+        'OpenID sign-in and the User.Read permission identify the sending mailbox.',
+        'The offline_access permission keeps the connection active.',
+        'The delegated Mail.Send permission is used to send your individual emails. No other permission to access your messages is requested.',
       ],
     },
     {
-      title: 'Disconnecting Gmail',
-      paragraphs: ['Disconnecting in Settings removes the stored refresh token and requests Google revocation. It does not remove existing CRM notes or history, or sent mail.'],
+      title: 'Optional SMTP connection',
+      paragraphs: ['When offered, you can connect your mailbox with an email address and an application password. This password is stored encrypted server side until you disconnect and is used, over a TLS connection, with the provider you selected.'],
+    },
+    {
+      title: 'Sending and CRM history',
+      paragraphs: ['Only one mailbox is active at a time. The Supabase backend processes and stores connection information, including, for Google and Microsoft, the encrypted refresh token while connected, and uses a short-lived access token server side.'],
+      bullets: [
+        'The message, sender, recipient and selected documents are transmitted to the chosen provider (Google, Microsoft or your SMTP provider) for delivery to the recipient.',
+        'Sending status, subject, body, recipient, document references, message identifier and timestamps are stored for CRM history.',
+        'A sending server accepting a message does not confirm delivery.',
+        'No inbox synchronization or import at this time.',
+      ],
+    },
+    {
+      title: 'Disconnecting your mailbox',
+      paragraphs: [
+        'Disconnecting in Settings removes the stored refresh token or SMTP password. It does not remove existing CRM notes or history, or sent mail.',
+        'For Google, disconnecting also requests Google revocation. The Microsoft permission can be revoked from your Microsoft account.',
+      ],
     },
   ],
   analyticsTitle: 'Lovable analytics',
