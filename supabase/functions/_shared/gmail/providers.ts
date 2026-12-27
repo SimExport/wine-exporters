@@ -91,7 +91,7 @@ export async function smtpSession(socket:Socket,email:string,password:string,mai
 export async function smtp(host:string,email:string,password:string,mail?:{to:string;raw:string}){
   requireThat(hosts.includes(host),'invalid_host');
   let socket:Socket|undefined, done=false;
-  let timer:number|undefined;
+  let timer:ReturnType<typeof setTimeout>|undefined;
   const run=async()=>{
     const stream=await Deno.connectTls({hostname:host,port:465});
     if(done){stream.close();throw Error('timeout');}
