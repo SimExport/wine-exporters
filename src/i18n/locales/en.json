@@ -2690,6 +2690,7 @@
       "copyright": "WineExporters by ExportVins © 2026",
       "contact": "Contact",
       "legal": "Legal notice",
+      "privacy": "Privacy",
       "demo": "Request a demo"
     },
     "punchline": {
@@ -2889,7 +2890,8 @@
       },
       "crm": {
         "title": "The export CRM",
-        "text": "Samples, tastings, negotiations, orders: each importer moves from one stage to the next, and today's follow-ups come first."
+        "text": "Samples, tastings, negotiations, orders: each importer moves from one stage to the next, and today's follow-ups come first.",
+        "gmail": "Optional: connect Gmail to send individual emails from your CRM, with no inbox reading."
       }
     },
     "split": {

@@ -477,6 +477,7 @@ const LandingPage = () => {
               <article className="rounded-[24px] border border-border bg-card p-5 sm:p-7">
                 <h4 className="font-display text-[22px] font-bold leading-tight text-primary">{t("landing.blocks.crm.title")}</h4>
                 <p className="mb-6 mt-2 max-w-3xl text-base leading-relaxed text-muted-foreground">{t("landing.blocks.crm.text")}</p>
+                <p className="mb-6 mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">{t("landing.blocks.crm.gmail")}</p>
                 <PipelineMock />
               </article>
             </FadeIn>
@@ -677,6 +678,9 @@ const LandingPage = () => {
             <a href="mailto:contact@exportvins.com" className="hover:text-white hover:underline transition-colors">
               {t("landing.footer.contact")}
             </a>
+            <Link to="/confidentialite" className="hover:text-white hover:underline transition-colors">
+              {t("landing.footer.privacy")}
+            </Link>
             <a href="#" className="hover:text-white hover:underline transition-colors">
               {t("landing.footer.legal")}
             </a>

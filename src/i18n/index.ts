@@ -9,6 +9,7 @@ import { publicDirectoryFr, publicDirectoryEn } from "./locales/public-directory
 import { opportunitiesUiFr, opportunitiesUiEn } from "./locales/opportunities-ui";
 import { submitOpportunityFr, submitOpportunityEn } from "./locales/submit-opportunity";
 import { gmailMailboxFr, gmailMailboxEn } from './locales/gmail-mailbox';
+import { privacyPolicyFr, privacyPolicyEn } from './locales/privacy-policy';
 
 // The public importer form targets international buyers: default to EN there
 // only when the visitor never chose a language. Not cached, so the rest of the
@@ -27,8 +28,8 @@ i18n
   .init({
     ...(forceEnOnRoute ? { lng: "en" } : {}),
     resources: {
-      fr: { common: { ...fr, gmailMailbox: gmailMailboxFr, importerProfile: importerProfileFr, emailEditor: campaignEmailEditorFr, publicDirectory: publicDirectoryFr, opportunitiesUi: opportunitiesUiFr, submitOpportunity: submitOpportunityFr } },
-      en: { common: { ...en, gmailMailbox: gmailMailboxEn, importerProfile: importerProfileEn, emailEditor: campaignEmailEditorEn, publicDirectory: publicDirectoryEn, opportunitiesUi: opportunitiesUiEn, submitOpportunity: submitOpportunityEn } },
+      fr: { common: { ...fr, gmailMailbox: gmailMailboxFr, privacyPolicy: privacyPolicyFr, importerProfile: importerProfileFr, emailEditor: campaignEmailEditorFr, publicDirectory: publicDirectoryFr, opportunitiesUi: opportunitiesUiFr, submitOpportunity: submitOpportunityFr } },
+      en: { common: { ...en, gmailMailbox: gmailMailboxEn, privacyPolicy: privacyPolicyEn, importerProfile: importerProfileEn, emailEditor: campaignEmailEditorEn, publicDirectory: publicDirectoryEn, opportunitiesUi: opportunitiesUiEn, submitOpportunity: submitOpportunityEn } },
     },
     fallbackLng: "fr",
     supportedLngs: ["fr", "en"],
