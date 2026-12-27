@@ -5,7 +5,9 @@ import { getLeadOriginLabel } from '@/lib/lead-origin'
 import ImporterInsights from '@/components/prospect/ImporterInsights'
 import ImporterRequestNeeds from '@/components/prospect/ImporterRequestNeeds'
 import { GmailComposer } from '@/components/mailbox/GmailComposer';
-import { GmailHistory } from '@/components/mailbox/GmailHistory';
+import { GmailHistory, useGmailHistory } from '@/components/mailbox/GmailHistory';
+import { useGmailAccess } from '@/hooks/useGmailAccess';
+import { sentGmailHistory } from '@/lib/gmail-mailbox';
 import { ReminderPopover } from '@/components/ReminderPopover'
 import { useCrmAccess } from '@/hooks/useCrmAccess'
 import { useParams, useNavigate, Link } from 'react-router-dom'
@@ -134,6 +136,8 @@ export default function ProspectDetail() {
   const { user } = useAuth()
   const crmAccess = useCrmAccess()
   const crmWriteLocked = crmAccess.isReadonly || crmAccess.isClosed
+  const { hasPaidAccess: hasGmailPaidAccess, loading: gmailAccessLoading } = useGmailAccess()
+  const canUseGmail = hasGmailPaidAccess && !gmailAccessLoading
   const { toast } = useToast()
   const navigate = useNavigate()
 
@@ -162,6 +166,7 @@ export default function ProspectDetail() {
     quantity: 1,
     comment: ''
   })
+  const { items: gmailHistoryItems, error: gmailHistoryError, refresh: refreshGmailHistory } = useGmailHistory(prospect?.id, canUseGmail)
 
   useEffect(() => {
     if (user && id) {
@@ -720,6 +725,19 @@ export default function ProspectDetail() {
     )
   }
 
+  const timelineEvents = [
+    { id: 'created', at: prospect.created_at, kind: 'created' as const, subject: '' },
+    ...sentGmailHistory(gmailHistoryItems).map((message) => ({
+      id: `gmail-${message.id}`,
+      at: message.sent_at,
+      kind: 'email' as const,
+      subject: message.subject,
+    })),
+    ...(prospect.last_activity_at && prospect.last_activity_at !== prospect.created_at
+      ? [{ id: 'last-update', at: prospect.last_activity_at, kind: 'lastUpdate' as const, subject: '' }]
+      : []),
+  ].sort((a, b) => Date.parse(a.at) - Date.parse(b.at) || a.id.localeCompare(b.id))
+
   const contactName = [prospect.first_name, prospect.last_name].filter(Boolean).join(' ').trim()
   const companyName = prospect.company_name?.trim() || contactName || t('prospectDetail.contact.company')
   const currentStageId = prospect.stage_id || stages[0]?.id
@@ -807,7 +825,7 @@ export default function ProspectDetail() {
           <Button disabled={!prospect.email} onClick={() => {
             if (prospect.email) window.location.href = `mailto:${prospect.email}?subject=${encodeURIComponent(t('prospectDetail.contact.emailSubject', { company: prospect.company_name || '' }))}`
           }}><Mail className="h-4 w-4" />{t('prospectDetail.contact.sendEmail')}</Button>
-                {user?.email === 'simon@exportvins.fr' && prospect.email && <GmailComposer key={prospect.id} source={{ kind: 'lead', id: prospect.id }} email={prospect.email} initialSubject={t('prospectDetail.contact.emailSubject', { company: prospect.company_name || '' })} onSent={() => { void loadData(); }} />}
+                {canUseGmail && prospect.email && <GmailComposer key={prospect.id} source={{ kind: 'lead', id: prospect.id }} email={prospect.email} initialSubject={t('prospectDetail.contact.emailSubject', { company: prospect.company_name || '' })} onSent={() => { refreshGmailHistory(); void loadData(); }} />}
           <Select value={prospect.prospect_status} onValueChange={handleUpdateStatus} disabled={crmWriteLocked}>
             <SelectTrigger className="w-48 max-w-full bg-white text-[#2A0D10]">
               <SelectValue />
@@ -1587,7 +1605,7 @@ export default function ProspectDetail() {
             </Card>
           )}
 
-          {user?.email === 'simon@exportvins.fr' && <GmailHistory leadId={prospect.id} refreshAt={prospect.last_activity_at} />}
+          {canUseGmail && <GmailHistory items={gmailHistoryItems} error={gmailHistoryError} onRefresh={refreshGmailHistory} />}
 
           {/* Timeline/History */}
           <Card>
@@ -1596,26 +1614,16 @@ export default function ProspectDetail() {
             </CardHeader>
             <CardContent>
               <div className="we-prospect-timeline space-y-4 border-l-2 border-border ml-2 pl-4 text-[14px]">
-                <div className="relative flex items-start gap-2">
-                  <div className="absolute -left-[23px] top-1.5 h-3 w-3 bg-[#59191F] rounded-full border-2 border-white"></div>
-                  <div>
-                    <div>{t('prospectDetail.history.created')}</div>
-                    <div className="text-xs text-muted-foreground">
-                      {formatDateTime(prospect.created_at)}
-                    </div>
-                  </div>
-                </div>
-                {prospect.last_activity_at && prospect.last_activity_at !== prospect.created_at && (
-                  <div className="relative flex items-start gap-2">
-                    <div className="absolute -left-[23px] top-1.5 h-3 w-3 bg-[#4F6B0A] rounded-full border-2 border-white"></div>
+                {timelineEvents.map((event) => (
+                  <div key={event.id} className="relative flex items-start gap-2">
+                    <div className={`absolute -left-[23px] top-1.5 h-3 w-3 rounded-full border-2 border-white ${event.kind === 'lastUpdate' ? 'bg-[#4F6B0A]' : event.kind === 'email' ? 'bg-[#C8F031]' : 'bg-[#59191F]'}`}></div>
                     <div>
-                      <div>{t('prospectDetail.history.lastUpdate')}</div>
-                      <div className="text-xs text-muted-foreground">
-                        {formatDateTime(prospect.last_activity_at)}
-                      </div>
+                      <div>{event.kind === 'created' ? t('prospectDetail.history.created') : event.kind === 'lastUpdate' ? t('prospectDetail.history.lastUpdate') : t('gmailMailbox.emailSent')}</div>
+                      {event.kind === 'email' && <div className="font-medium break-words">{event.subject}</div>}
+                      <div className="text-xs text-muted-foreground"><time dateTime={event.at}>{formatDateTime(event.at)}</time></div>
                     </div>
                   </div>
-                )}
+                ))}
               </div>
             </CardContent>
           </Card>

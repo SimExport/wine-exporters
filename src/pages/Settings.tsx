@@ -2,6 +2,7 @@ import { BrandLoading } from '@/components/BrandLoading';
 import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
+import { useGmailAccess } from '@/hooks/useGmailAccess';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -33,6 +34,8 @@ const Settings = () => {
   const {
     user
   } = useAuth();
+  const { hasPaidAccess: hasGmailPaidAccess, loading: gmailAccessLoading } = useGmailAccess();
+  const canUseGmail = hasGmailPaidAccess && !gmailAccessLoading;
   const {
     toast
   } = useToast();
@@ -332,7 +335,7 @@ const Settings = () => {
         </CardContent>
       </Card>
 
-      {user?.email === 'simon@exportvins.fr' && <GmailConnection />}
+      {canUseGmail && <GmailConnection />}
 
       {/* Notifications */}
       <Card>

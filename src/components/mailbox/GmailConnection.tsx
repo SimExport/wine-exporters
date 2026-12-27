@@ -28,7 +28,7 @@ export function GmailConnection() {
   } catch { setNotice('error'); } finally { setBusy(false); }
  };
  return <Card><CardHeader><CardTitle>{t('gmailMailbox.title')}</CardTitle><p>{t('gmailMailbox.description')}</p></CardHeader><CardContent className="space-y-3">
-  <p>{status?.email ?? t('gmailMailbox.disconnected')}</p>
+  <p>{status?.email ? t('gmailMailbox.sender', { email: status.email }) : t('gmailMailbox.disconnected')}</p>
   {status?.mode === 'simulate' && <p className="text-sm text-muted-foreground">{t('gmailMailbox.simulation')}</p>}
   {status?.testRecipient && <p>{t('gmailMailbox.testRecipient', {email: status.testRecipient})}</p>}
   {notice && <p role="status">{t(`gmailMailbox.${notice}`)}</p>}

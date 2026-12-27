@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Sparkles, Mail, Copy, CheckCircle2, Loader2, X, ChevronDown, History } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
+import { useGmailAccess } from '@/hooks/useGmailAccess';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -36,6 +37,8 @@ export function WeeklyImporterRecommendations({ profileIncomplete }: { profileIn
     return c ? (i18n.language?.startsWith('en') ? c.englishName : c.name) : name;
   };
   const { user } = useAuth();
+  const { hasPaidAccess: hasGmailPaidAccess, loading: gmailAccessLoading } = useGmailAccess();
+  const canUseGmail = hasGmailPaidAccess && !gmailAccessLoading;
   const { toast } = useToast();
   const [items, setItems] = useState<Recommendation[] | null>(null);
   const [loading, setLoading] = useState(true);
@@ -302,7 +305,7 @@ export function WeeklyImporterRecommendations({ profileIncomplete }: { profileIn
                 <Button asChild variant="outline" size="sm" disabled={!email}>
                   <a href={email ? mailto : undefined}><Mail className="mr-1 h-3.5 w-3.5" />{t('dashboardPage.weekly.openMail')}</a>
                 </Button>
-                {user?.email === 'simon@exportvins.fr' && open && <GmailComposer key={open.id} source={{ kind: 'weekly', id: open.id }} email={email} initialSubject={subject} initialBody={body} onSent={() => { patch(open.id, { status: 'contacted' }); setOpen(null); }} />}
+                {canUseGmail && open && <GmailComposer key={open.id} source={{ kind: 'weekly', id: open.id }} email={email} initialSubject={subject} initialBody={body} onSent={() => { patch(open.id, { status: 'contacted' }); setOpen(null); }} />}
                 <Button variant="outline" size="sm" onClick={copy}><Copy className="mr-1 h-3.5 w-3.5" />{t('dashboardPage.weekly.copy')}</Button>
               </div>
             </div>
