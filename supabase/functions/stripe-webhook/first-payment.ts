@@ -84,6 +84,13 @@ export async function processFirstPayment(stripe: any, admin: any, eventInvoice:
   const email = customer.deleted ? null : customer.email?.trim().toLowerCase();
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("customer_email_missing");
 
+  // A customer already linked to an account may pay with another email: never invite a second account.
+  const linked = check(await admin.from("billing_accounts").select("user_id").eq("stripe_customer_id", customerId).maybeSingle(), "link_lookup_failed");
+  if (linked) {
+    await activatePaidAccess(admin, linked.user_id, customerId);
+    return "completed";
+  }
+
   let job: any;
   const now = new Date().toISOString();
   const inserted = await admin.from("stripe_invitation_jobs").insert({

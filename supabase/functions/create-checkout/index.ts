@@ -39,9 +39,19 @@ serve(async (req) => {
       apiVersion: "2025-08-27.basil",
     });
 
-    // Check if Stripe customer already exists
-    const customers = await stripe.customers.list({ email: user.email, limit: 1 });
-    let customerId;
+    // Linked Stripe customer first (its billing email can differ from the login email)
+    const admin = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+      { auth: { persistSession: false } });
+    const { data: account, error: accountError } = await admin.from("billing_accounts")
+      .select("stripe_customer_id, status").eq("user_id", user.id).maybeSingle();
+    if (accountError) throw new Error("Billing account lookup failed");
+    if (account && ["active", "trialing", "past_due", "unpaid"].includes(account.status)) {
+      return new Response(JSON.stringify({ error: "already_subscribed" }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 409,
+      });
+    }
+    let customerId: string | undefined = account?.stripe_customer_id;
+    const customers = customerId ? { data: [] } : await stripe.customers.list({ email: user.email, limit: 1 });
     if (customers.data.length > 0) {
       customerId = customers.data[0].id;
       logStep("Found existing customer", { customerId });

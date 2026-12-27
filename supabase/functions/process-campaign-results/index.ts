@@ -36,7 +36,7 @@ export async function handler(req: Request): Promise<Response> {
       if (insert.error) throw insert.error;
     } else if (body.resume === true && access === 'admin') {
       if (existing.data.notification_state !== 'pending' && existing.data.notification_state !== 'sent') return resultJson(409, { error: 'Notification requires reconciliation' });
-      const resume = await admin.from('campaign_result_jobs').update({ status: 'pending', hops: 0, lease_until: null, next_attempt_at: new Date().toISOString() }).eq('campaign_id', id).eq('status', 'paused');
+      const resume = await admin.from('campaign_result_jobs').update({ hold_notification:false, status: 'pending', hops: 0, lease_until: null, next_attempt_at: new Date().toISOString() }).eq('campaign_id', id).eq('status', 'paused');
       if (resume.error) throw resume.error;
     }
     const claim = await admin.rpc('claim_campaign_result_job', { _id: id });
@@ -55,6 +55,13 @@ export async function handler(req: Request): Promise<Response> {
         const transitioned = await admin.from('campaigns').update({ status: 'results' }).eq('id', id).eq('status', 'active').select('id');
         if (transitioned.error || !transitioned.data?.length) throw transitioned.error ?? new Error('Campaign status changed');
       }
+    }
+    if (job.stage === 'notify' && job.hold_notification) {
+      const held = await admin.from('campaign_result_jobs').update({
+        status:'paused', lease_token:null, lease_until:null, last_error:'Results ready. Notification held for admin review.'
+      }).eq('campaign_id',id).eq('lease_token',token).select('campaign_id').single();
+      if (held.error) throw held.error;
+      return resultJson(200, {ok:true, stage:'notify', held:true});
     }
     const name = job.stage === 'sync' ? 'sync-brevo-campaign' : job.stage === 'enrich' ? 'enrich-campaign-prospects' : 'notify-campaign-completed';
     const payload = job.stage === 'notify' ? { campaignId: id } : { campaign_id: id, ...(job.stage === 'sync' ? { mode: 'both', defer_enrichment: true } : { force: false, limit: 1 }) };

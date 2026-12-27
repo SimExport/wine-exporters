@@ -9,6 +9,9 @@ verify_jwt = false
 [functions.customer-portal]
 verify_jwt = false
 
+[functions.billing-lifecycle]
+verify_jwt = false
+
 [functions.stripe-webhook]
 verify_jwt = false
 

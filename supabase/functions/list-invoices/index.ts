@@ -29,24 +29,34 @@ serve(async (req) => {
     const user = userData.user;
 
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
-    const customers = await stripe.customers.list({ email: user.email, limit: 1 });
-    if (customers.data.length === 0) {
+    const { data: account } = await supabaseClient.from("billing_accounts")
+      .select("stripe_customer_id").eq("user_id", user.id).maybeSingle();
+    let customerId: string | null = account?.stripe_customer_id ?? null;
+    if (!customerId) {
+      // A customer reserved by another account must never expose its invoices here.
+      const found = (await stripe.customers.list({ email: user.email, limit: 1 })).data[0]?.id ?? null;
+      const { data: other } = found
+        ? await supabaseClient.from("billing_accounts").select("user_id").eq("stripe_customer_id", found).maybeSingle()
+        : { data: null };
+      customerId = other ? null : found;
+    }
+    if (!customerId) {
       return new Response(JSON.stringify({ invoices: [] }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
         status: 200,
       });
     }
 
-    const customerId = customers.data[0].id;
     const invoices = await stripe.invoices.list({ customer: customerId, limit: 24 });
 
-    const items = invoices.data.map((inv) => ({
+    const items = invoices.data.map((inv: Stripe.Invoice) => ({
       id: inv.id,
       number: inv.number,
       created: inv.created,
       period_start: inv.period_start,
       period_end: inv.period_end,
       amount_paid: inv.amount_paid,
+      amount_due: inv.amount_due,
       currency: inv.currency,
       status: inv.status,
       hosted_invoice_url: inv.hosted_invoice_url,

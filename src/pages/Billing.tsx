@@ -6,17 +6,20 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Separator } from '@/components/ui/separator';
-import { Calendar, Settings2, Crown, Loader2, RefreshCw } from 'lucide-react';
+import { AlertTriangle, Settings2, Crown, Loader2, RefreshCw } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useSubscription } from '@/hooks/useSubscription';
+import { useCredits } from '@/hooks/useCredits';
+import { InvoiceHistory } from '@/components/billing/InvoiceHistory';
 import { toast } from 'sonner';
 
 const Billing = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user } = useAuth();
-  const { hasPaidAccess, campaignsRemaining, sourcingRequestsRemaining, loading: subscriptionLoading } = useSubscription();
+  const { hasPaidAccess, loading: subscriptionLoading } = useSubscription();
+  const { credits, loading: creditsLoading, campaignCredits, searchCredits, exportCredits, resetDateLabel } = useCredits();
   const [searchParams] = useSearchParams();
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [portalLoading, setPortalLoading] = useState(false);
@@ -24,6 +27,12 @@ const Billing = () => {
     subscribed: boolean;
     subscription_plan: string | null;
     subscription_end: string | null;
+    status: string | null;
+    unit_amount: number | null;
+    currency: string | null;
+    cancel_at_period_end: boolean;
+    access_until: string | null;
+    unpaid: { amount: number; since: string; url: string | null } | null;
   } | null>(null);
 
   // Check for success/cancel params
@@ -82,7 +91,7 @@ const Billing = () => {
 
       if (error) {
         console.error('Checkout error:', error);
-        toast.error(t('billing.checkoutError'));
+        toast.error(t((error as any)?.context?.status === 409 ? 'billing.alreadySubscribed' : 'billing.checkoutError'));
         return;
       }
 
@@ -135,19 +144,44 @@ const Billing = () => {
   };
 
   const isSubscribed = subscriptionData?.subscribed || hasPaidAccess;
+  const locale = i18n.language?.startsWith('en') ? 'en-GB' : 'fr-FR';
+  const formatAmount = (cents: number, currency: string | null) => new Intl.NumberFormat(locale, {
+    style: 'currency', currency: (currency ?? 'eur').toUpperCase(), minimumFractionDigits: cents % 100 ? 2 : 0,
+  }).format(cents / 100);
+  const formatDay = (value: string) => new Date(value).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
+  // access_until is the first day without access: show the last included day.
+  const lastAccessDay = (value: string) => {
+    const d = new Date(`${value}T12:00:00`);
+    d.setDate(d.getDate() - 1);
+    return formatDay(d.toISOString());
+  };
+  const hasStripe = Boolean(subscriptionData?.status);
+  const isPaused = subscriptionData?.status === 'paused';
+  const unpaid = subscriptionData?.unpaid ?? null;
+  const badgeStatus = unpaid ? 'past_due' : isPaused ? 'paused' : 'active';
+  const renewalText = !subscriptionData ? ''
+    : !hasStripe ? t('billing.subscription.direct')
+    : isPaused ? (subscriptionData.access_until
+      ? t('billing.subscription.pausedUntil', { date: lastAccessDay(subscriptionData.access_until) })
+      : t('billing.subscription.paused'))
+    : !subscriptionData.subscription_end ? t('billing.subscription.renewal')
+    : t(subscriptionData.cancel_at_period_end ? 'billing.subscription.endsOn' : 'billing.subscription.renewsOn',
+      { date: formatDay(subscriptionData.subscription_end) });
 
-  const getStatusBadge = (status: 'active' | 'inactive' | 'past_due') => {
+  const getStatusBadge = (status: 'active' | 'inactive' | 'past_due' | 'paused') => {
     switch (status) {
       case 'active':
         return <Badge className="bg-[#EEF9C8] text-[#3E5406] border-transparent hover:bg-[#EEF9C8]">{t('billing.status.active')}</Badge>;
       case 'past_due':
         return <Badge className="bg-[#FBE3D4] text-[#9A2A08] border-transparent hover:bg-[#FBE3D4]">{t('billing.status.pastDue')}</Badge>;
+      case 'paused':
+        return <Badge variant="outline">{t('billing.status.paused')}</Badge>;
       default:
         return <Badge variant="outline">{t('billing.status.inactive')}</Badge>;
     }
   };
 
-  if (subscriptionLoading) {
+  if (subscriptionLoading || (creditsLoading && !credits)) {
     return (
       <BrandLoading compact />
     );
@@ -164,6 +198,23 @@ const Billing = () => {
       </div>
 
       <Separator />
+
+      {unpaid && (
+        <Card className="border-orange-300 bg-orange-50">
+          <CardContent className="p-6 flex flex-col sm:flex-row sm:items-center gap-4">
+            <AlertTriangle className="h-6 w-6 text-orange-700 shrink-0" />
+            <div className="flex-1">
+              <p className="font-semibold text-orange-900">{t('billing.unpaid.title')}</p>
+              <p className="text-sm text-orange-900">
+                {t('billing.unpaid.text', { date: formatDay(unpaid.since), amount: formatAmount(unpaid.amount, subscriptionData?.currency ?? null) })}
+              </p>
+            </div>
+            {unpaid.url && (
+              <Button asChild><a href={unpaid.url} target="_blank" rel="noopener noreferrer">{t('billing.unpaid.pay')}</a></Button>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {/* Plan Selection for non-subscribers */}
       {!isSubscribed && (
@@ -219,45 +270,49 @@ const Billing = () => {
             <CardHeader>
               <div className="flex items-center justify-between">
                 <CardTitle className="text-lg">{t('billing.subscription.title')}</CardTitle>
-                {getStatusBadge('active')}
+                {getStatusBadge(badgeStatus)}
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
                 <p className="text-2xl font-bold text-foreground">{t('billing.subscription.planName')}</p>
-                <p className="we-stat-number mt-1 text-primary">
-                  {t('billing.premium.price')} <span className="text-base font-normal text-muted-foreground">{t('billing.premium.priceUnit')}</span>
-                </p>
+                {subscriptionData?.unit_amount != null && (
+                  <p className="we-stat-number mt-1 text-primary">
+                    {formatAmount(subscriptionData.unit_amount, subscriptionData.currency)} <span className="text-base font-normal text-muted-foreground">{t('billing.premium.priceUnit')}</span>
+                  </p>
+                )}
               </div>
               
               <div className="flex items-center text-sm text-muted-foreground">
                 <RefreshCw className="h-4 w-4 mr-2" />
-                <span>{t('billing.subscription.renewal')}</span>
+                <span>{renewalText}</span>
               </div>
 
-              <div className="space-y-2">
-                <Button 
-                  variant="outline" 
-                  className="w-full"
-                  onClick={handleManageSubscription}
-                  disabled={portalLoading}
-                >
-                  {portalLoading ? (
-                    <>
-                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                      {t('billing.loading')}
-                    </>
-                  ) : (
-                    <>
-                      <Settings2 className="h-4 w-4 mr-2" />
-                      {t('billing.subscription.manage')}
-                    </>
-                  )}
-                </Button>
-                <p className="text-xs text-muted-foreground text-center">
-                  {t('billing.subscription.manageHelp')}
-                </p>
-              </div>
+              {hasStripe && (
+                <div className="space-y-2">
+                  <Button 
+                    variant="outline" 
+                    className="w-full"
+                    onClick={handleManageSubscription}
+                    disabled={portalLoading}
+                  >
+                    {portalLoading ? (
+                      <>
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        {t('billing.loading')}
+                      </>
+                    ) : (
+                      <>
+                        <Settings2 className="h-4 w-4 mr-2" />
+                        {t('billing.subscription.manage')}
+                      </>
+                    )}
+                  </Button>
+                  <p className="text-xs text-muted-foreground text-center">
+                    {t('billing.subscription.manageHelp')}
+                  </p>
+                </div>
+              )}
             </CardContent>
           </Card>
 
@@ -268,45 +323,34 @@ const Billing = () => {
               <CardDescription>{t('billing.usage.subtitle')}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="font-medium">{t('billing.usage.campaignsLabel')}</span>
-                  <span className="text-muted-foreground">{campaignsRemaining ?? 0}/1</span>
+              {([
+                ['campaigns', campaignCredits, 1],
+                ['sourcing', searchCredits, 1],
+                ['exports', exportCredits, 500],
+              ] as const).map(([key, value, quota]) => (
+                <div key={key} className="space-y-2">
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="font-medium">{t(`billing.usage.${key}Label`)}</span>
+                    <span className="text-muted-foreground">{value}/{Math.max(quota, value)}</span>
+                  </div>
+                  <Progress value={(value / Math.max(quota, value)) * 100} className="h-2" />
+                  <p className="text-sm text-muted-foreground">
+                    {t(`billing.usage.${key}${value > 0 ? 'Available' : 'Used'}`, { count: value })}
+                  </p>
                 </div>
-                <Progress value={((campaignsRemaining ?? 0) / 1) * 100} className="h-2" />
-                <p className="text-sm text-muted-foreground">
-                  {campaignsRemaining === 0 
-                    ? t('billing.usage.campaignsUsed')
-                    : t('billing.usage.campaignsAvailable', { count: campaignsRemaining ?? 0 })
-                  }
-                </p>
-              </div>
-
-              <Separator />
-
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="font-medium">{t('billing.usage.sourcingLabel')}</span>
-                  <span className="text-muted-foreground">{sourcingRequestsRemaining ?? 0}/1</span>
-                </div>
-                <Progress value={((sourcingRequestsRemaining ?? 0) / 1) * 100} className="h-2" />
-                <p className="text-sm text-muted-foreground">
-                  {sourcingRequestsRemaining === 0
-                    ? t('billing.usage.sourcingUsed')
-                    : t('billing.usage.sourcingAvailable', { count: sourcingRequestsRemaining ?? 0 })
-                  }
-                </p>
-              </div>
+              ))}
 
               <div className="bg-muted/50 rounded-lg p-3">
                 <p className="text-xs text-muted-foreground">
-                  {t('billing.usage.renewInfo')}
+                  {isPaused ? t('billing.usage.pausedInfo') : t('billing.usage.renewOn', { date: resetDateLabel })}
                 </p>
               </div>
             </CardContent>
           </Card>
         </div>
       )}
+
+      {hasStripe && <InvoiceHistory />}
     </div>
   );
 };

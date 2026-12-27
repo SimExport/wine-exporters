@@ -48,7 +48,6 @@ export function AppSidebar() {
   const openBlocking = useOpenBlockingIncidents(isAdmin);
   const {
     hasPaidAccess,
-    campaignsRemaining,
     loading: subscriptionLoading
   } = useSubscription();
   const {

@@ -166,6 +166,22 @@ export default function SourcingRequests() {
   const needsStates = !!selectedOption && STATES_REQUIRED_NAMES.has(selectedOption.canonical.toLowerCase());
   const countryDbNames = selectedOption ? selectedOption.variants : [];
 
+  const en = i18n.language.startsWith('en');
+  const retryMessage = en ? 'Processing failed. Check your credits before retrying.' : 'Traitement interrompu. Vérifiez vos crédits avant de réessayer.';
+  const processRequest = async (id: string) => {
+    try {
+      const { error, data } = await supabase.functions.invoke('process-sourcing-request', {
+        body: { sourcing_request_id: id },
+      });
+      if (error || !data?.ok) throw error || new Error('Processing failed');
+      toast({ title: en ? 'Search ready' : 'Recherche disponible' });
+    } catch {
+      toast({ title: t('common.error'), description: retryMessage, variant: 'destructive' });
+    } finally {
+      await fetchRequests();
+    }
+  };
+
   const handleSubmit = async () => {
     if (!user || !market) return;
     if (needsStates && states.length === 0) {
@@ -193,17 +209,11 @@ export default function SourcingRequests() {
           body: { requestId: inserted?.id, userEmail: user.email, targetMarket: market },
         });
       } catch (e) { console.error(e); }
-      // Trigger AI processing (fire and forget — function decrements credit itself)
-      try {
-        supabase.functions.invoke('process-sourcing-request', {
-          body: { sourcing_request_id: inserted?.id },
-        });
-      } catch (e) { console.error(e); }
       setOpen(false);
       setMarket('');
       setStates([]);
-      toast({ title: t('sourcing.toast.submittedTitle'), description: t('sourcing.toast.submittedDesc') });
-      fetchRequests();
+      toast({ title: t('sourcing.processing.label') });
+      await processRequest(inserted.id);
     } catch (e) {
       console.error(e);
       toast({ title: t('common.error'), description: t('sourcing.toast.error'), variant: 'destructive' });
@@ -372,24 +382,37 @@ export default function SourcingRequests() {
                         </span>
                       )}
                       <Badge variant={STATUS_VARIANTS[req.status]}>
-                        {req.status === 'pending' && <Clock className="h-3 w-3 mr-1" />}
+                        {req.status === 'pending' && !req.error_message && <Clock className="h-3 w-3 mr-1" />}
                         {req.status === 'in_progress' && <Loader2 className="h-3 w-3 mr-1 animate-spin" />}
                         {req.status === 'validated' && <CheckCircle2 className="h-3 w-3 mr-1" />}
                         {req.status === 'archived' && <Archive className="h-3 w-3 mr-1" />}
-                        {t(`sourcing.status.${req.status}`)}
+                        {req.status === 'pending' && req.error_message
+                          ? (en ? 'Stopped' : 'Interrompue')
+                          : t(`sourcing.status.${req.status}`)}
                       </Badge>
                     </div>
                     <p className="text-xs text-muted-foreground mt-1">
                       {t('sourcing.requestedOn', { date: formatDateLong(req.created_at) })}
                     </p>
-                    {req.status === 'pending' && (
+                    {req.status === 'pending' && !req.error_message && (
                       <p className="text-xs text-muted-foreground mt-1 italic">{t('sourcing.waitingMessage')}</p>
                     )}
                     {req.status === 'in_progress' && (
                       <p className="text-xs text-muted-foreground mt-1 italic">{t('sourcing.processing.label')}</p>
                     )}
-                    {req.error_message && (
-                      <p className="text-xs text-destructive mt-1">{req.error_message}</p>
+                    {req.status === 'pending' && req.error_message && (
+                      <div className="mt-2">
+                        <p className="text-xs text-destructive">
+                          {req.error_message.includes('Crédit') ? noCreditsMessage('search') : retryMessage}
+                        </p>
+                        {searchCredits > 0 && <Button variant="outline" size="sm" className="mt-2" disabled={submitting}
+                          onClick={async () => {
+                            setSubmitting(true);
+                            try { await processRequest(req.id); } finally { setSubmitting(false); }
+                          }}>
+                          {en ? 'Retry (1 credit)' : 'Réessayer (1 crédit)'}
+                        </Button>}
+                      </div>
                     )}
                     {req.admin_note && (
                       <p className="text-xs mt-2 p-2 bg-muted rounded">{req.admin_note}</p>
