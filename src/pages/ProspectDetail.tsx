@@ -1,5 +1,7 @@
 import { GmailComposer } from '@/components/mailbox/GmailComposer';
-import { GmailHistory } from '@/components/mailbox/GmailHistory';
+import { useGmailAccess } from '@/hooks/useGmailAccess';
+import { sentGmailHistory } from '@/lib/gmail-mailbox';
+import { GmailHistory, useGmailHistory } from '@/components/mailbox/GmailHistory';
 import { BrandLoading } from '@/components/BrandLoading';
 import { safeWebsiteUrl } from '@/lib/website-url';
 import { useState, useEffect } from 'react'
@@ -129,6 +131,9 @@ export default function ProspectDetail() {
   const navigate = useNavigate()
 
   const [prospect, setProspect] = useState<Prospect | null>(null)
+  const { hasPaidAccess: hasGmailPaidAccess, loading: gmailAccessLoading } = useGmailAccess()
+  const canUseGmail = hasGmailPaidAccess && !gmailAccessLoading
+  const { items: gmailHistoryItems, error: gmailHistoryError, refresh: refreshGmailHistory } = useGmailHistory(prospect?.id, canUseGmail)
   const [sampleItems, setSampleItems] = useState<SampleItem[]>([])
   const [notes, setNotes] = useState<Note[]>([])
   const [wines, setWines] = useState<Wine[]>([])
@@ -1046,7 +1051,7 @@ export default function ProspectDetail() {
               )}
 
               <div className="pt-4 space-y-2">
-                {user?.email === 'simon@exportvins.fr' && prospect.email && <GmailComposer key={prospect.id} source={{ kind: 'lead', id: prospect.id }} email={prospect.email} initialSubject={t('prospectDetail.contact.emailSubject', { company: prospect.company_name || '' })} onSent={() => { void loadData(); }} />}
+                {canUseGmail && prospect.email && <GmailComposer key={prospect.id} source={{ kind: 'lead', id: prospect.id }} email={prospect.email} initialSubject={t('prospectDetail.contact.emailSubject', { company: prospect.company_name || '' })} onSent={() => { refreshGmailHistory(); void loadData(); }} />}
                 <Button 
                   className="w-full"
                   onClick={() => {
@@ -1063,7 +1068,7 @@ export default function ProspectDetail() {
             </CardContent>
           </Card>
 
-          {user?.email === 'simon@exportvins.fr' && <GmailHistory leadId={prospect.id} refreshAt={prospect.last_activity_at} />}
+          {canUseGmail && <GmailHistory items={gmailHistoryItems} error={gmailHistoryError} onRefresh={refreshGmailHistory} />}
           {/* Provenance (Recherche sur-mesure) */}
           {prospect.source === 'sourcing' && (
             <Card>
@@ -1537,6 +1542,13 @@ export default function ProspectDetail() {
                     </div>
                   </div>
                 </div>
+                {sentGmailHistory(gmailHistoryItems).sort((a,b) => Date.parse(a.sent_at) - Date.parse(b.sent_at)).map(m => (
+                  <div className="flex items-center gap-2" key={m.id}>
+                    <div className="w-2 h-2 bg-primary rounded-full" />
+                    <div><div>{t('gmailMailbox.emailSent')}</div><div className="break-words">{m.subject}</div>
+                    <time dateTime={m.sent_at} className="text-xs text-muted-foreground">{formatDateTime(m.sent_at)}</time></div>
+                  </div>
+                ))}
                 {prospect.last_activity_at && prospect.last_activity_at !== prospect.created_at && (
                   <div className="flex items-center gap-2">
                     <div className="w-2 h-2 bg-secondary rounded-full"></div>

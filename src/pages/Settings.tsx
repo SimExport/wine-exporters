@@ -1,14 +1,15 @@
-import { GmailConnection } from '@/components/mailbox/GmailConnection';
 import { BrandLoading } from '@/components/BrandLoading';
 import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
+import { useGmailAccess } from '@/hooks/useGmailAccess';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { GmailConnection } from '@/components/mailbox/GmailConnection';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -33,6 +34,8 @@ const Settings = () => {
   const {
     user
   } = useAuth();
+  const { hasPaidAccess: hasGmailPaidAccess, loading: gmailAccessLoading } = useGmailAccess();
+  const canUseGmail = hasGmailPaidAccess && !gmailAccessLoading;
   const {
     toast
   } = useToast();
@@ -242,7 +245,6 @@ const Settings = () => {
   return <div className="we-page-shell space-y-5">
       <h1 className="we-page-title">{t('settings.title')}</h1>
 
-      {user?.email === 'simon@exportvins.fr' && <GmailConnection />}
       {/* Account Settings */}
       <Card>
         <CardHeader>
@@ -332,6 +334,8 @@ const Settings = () => {
           </div>
         </CardContent>
       </Card>
+
+      {canUseGmail && <GmailConnection />}
 
       {/* Notifications */}
       <Card>

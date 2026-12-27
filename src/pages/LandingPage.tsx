@@ -726,6 +726,7 @@ const LandingPage = () => {
             <a href="mailto:contact@exportvins.com" className="hover:text-white hover:underline transition-colors">
               {t("landing.footer.contact")}
             </a>
+            <Link to="/confidentialite" className="hover:text-white hover:underline transition-colors">{t("privacyPolicy.title")}</Link>
             <a href="#" className="hover:text-white hover:underline transition-colors">
               {t("landing.footer.legal")}
             </a>

@@ -61,6 +61,7 @@ import OAuthConsent from "./pages/OAuthConsent";
 import McpConsent, { McpConnections } from "./pages/McpConsent";
 import NotFound from "./pages/NotFound";
 import PublicDirectory from "./pages/PublicDirectory";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
 import { PremiumGate, TrialHomeRedirect, TrialReadonly } from "@/components/trial/TrialGate";
 
 const queryClient = new QueryClient();
@@ -108,6 +109,7 @@ const App = ({ Router = BrowserRouter as RouterComponent }: { Router?: RouterCom
             <Route path="/annuaire.html" element={<PublicDirectory />} />
             <Route path="/annuaire/:country" element={<PublicDirectory />} />
             <Route path="/annuaire/:country/:slug" element={<PublicDirectory />} />
+            <Route path="/confidentialite" element={<PrivacyPolicy />} />
             <Route path="/decouvrir" element={<Discover />} />
             <Route path="/market-analysis" element={<MarketAnalysis />} />
             <Route path="/market-analysis/result/:id" element={<MarketAnalysisResult />} />

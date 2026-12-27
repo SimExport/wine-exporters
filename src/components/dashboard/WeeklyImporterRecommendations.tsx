@@ -1,3 +1,4 @@
+import { useGmailAccess } from '@/hooks/useGmailAccess';
 import { GmailComposer } from '@/components/mailbox/GmailComposer';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -41,6 +42,7 @@ export function WeeklyImporterRecommendations({ profileIncomplete }: { profileIn
     return c ? (i18n.language?.startsWith('en') ? c.englishName : c.name) : name;
   };
   const { user } = useAuth();
+  const { hasPaidAccess, loading: gmailAccessLoading } = useGmailAccess();
   const { toast } = useToast();
   const [items, setItems] = useState<Recommendation[] | null>(null);
   const [loading, setLoading] = useState(true);
@@ -194,7 +196,7 @@ export function WeeklyImporterRecommendations({ profileIncomplete }: { profileIn
                 <Textarea rows={8} value={body} onChange={(e) => setBody(e.target.value)} />
               </div>
               <div className="flex flex-wrap gap-2">
-                {user?.email === 'simon@exportvins.fr' && open && <GmailComposer key={open.id} source={{ kind: 'weekly', id: open.id }} email={email} initialSubject={subject} initialBody={body} onSent={() => { patch(open.id, { status: 'contacted' }); setOpen(null); }} />}
+                {hasPaidAccess && !gmailAccessLoading && open && <GmailComposer key={open.id} source={{ kind: 'weekly', id: open.id }} email={email} initialSubject={subject} initialBody={body} onSent={() => { patch(open.id, { status: 'contacted' }); setOpen(null); }} />}
                 <Button asChild variant="outline" size="sm" disabled={!email}>
                   <a href={email ? mailto : undefined}><Mail className="mr-1 h-3.5 w-3.5" />{t('dashboardPage.weekly.openMail')}</a>
                 </Button>
