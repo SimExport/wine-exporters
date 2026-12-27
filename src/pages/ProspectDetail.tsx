@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react'
 import { getLeadOriginLabel } from '@/lib/lead-origin'
 import ImporterInsights from '@/components/prospect/ImporterInsights'
 import ImporterRequestNeeds from '@/components/prospect/ImporterRequestNeeds'
+import { GmailComposer } from '@/components/mailbox/GmailComposer';
+import { GmailHistory } from '@/components/mailbox/GmailHistory';
 import { ReminderPopover } from '@/components/ReminderPopover'
 import { useCrmAccess } from '@/hooks/useCrmAccess'
 import { useParams, useNavigate, Link } from 'react-router-dom'
@@ -805,6 +807,7 @@ export default function ProspectDetail() {
           <Button disabled={!prospect.email} onClick={() => {
             if (prospect.email) window.location.href = `mailto:${prospect.email}?subject=${encodeURIComponent(t('prospectDetail.contact.emailSubject', { company: prospect.company_name || '' }))}`
           }}><Mail className="h-4 w-4" />{t('prospectDetail.contact.sendEmail')}</Button>
+                {user?.email === 'simon@exportvins.fr' && prospect.email && <GmailComposer key={prospect.id} source={{ kind: 'lead', id: prospect.id }} email={prospect.email} initialSubject={t('prospectDetail.contact.emailSubject', { company: prospect.company_name || '' })} onSent={() => { void loadData(); }} />}
           <Select value={prospect.prospect_status} onValueChange={handleUpdateStatus} disabled={crmWriteLocked}>
             <SelectTrigger className="w-48 max-w-full bg-white text-[#2A0D10]">
               <SelectValue />
@@ -1583,6 +1586,8 @@ export default function ProspectDetail() {
               </CardContent>
             </Card>
           )}
+
+          {user?.email === 'simon@exportvins.fr' && <GmailHistory leadId={prospect.id} refreshAt={prospect.last_activity_at} />}
 
           {/* Timeline/History */}
           <Card>

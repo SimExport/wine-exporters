@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { GmailConnection } from '@/components/mailbox/GmailConnection';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -330,6 +331,8 @@ const Settings = () => {
           </div>
         </CardContent>
       </Card>
+
+      {user?.email === 'simon@exportvins.fr' && <GmailConnection />}
 
       {/* Notifications */}
       <Card>

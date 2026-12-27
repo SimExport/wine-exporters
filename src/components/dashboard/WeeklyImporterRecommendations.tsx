@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { GmailComposer } from '@/components/mailbox/GmailComposer';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
 import { addImporterToCrm } from '@/components/importers/importer-crm';
@@ -301,6 +302,7 @@ export function WeeklyImporterRecommendations({ profileIncomplete }: { profileIn
                 <Button asChild variant="outline" size="sm" disabled={!email}>
                   <a href={email ? mailto : undefined}><Mail className="mr-1 h-3.5 w-3.5" />{t('dashboardPage.weekly.openMail')}</a>
                 </Button>
+                {user?.email === 'simon@exportvins.fr' && open && <GmailComposer key={open.id} source={{ kind: 'weekly', id: open.id }} email={email} initialSubject={subject} initialBody={body} onSent={() => { patch(open.id, { status: 'contacted' }); setOpen(null); }} />}
                 <Button variant="outline" size="sm" onClick={copy}><Copy className="mr-1 h-3.5 w-3.5" />{t('dashboardPage.weekly.copy')}</Button>
               </div>
             </div>
