@@ -121,6 +121,126 @@ export type Database = {
         }
         Relationships: []
       }
+      billing_accounts: {
+        Row: {
+          access_closed_at: string | null
+          access_closed_reason: string | null
+          access_until: string | null
+          cancel_at_period_end: boolean
+          closed_credits: Json | null
+          created_at: string
+          currency: string | null
+          current_period_end: string | null
+          paid_through: string | null
+          price_id: string | null
+          status: string
+          stripe_customer_id: string
+          stripe_subscription_id: string | null
+          synced_at: string | null
+          unit_amount: number | null
+          unpaid_amount: number | null
+          unpaid_invoice_id: string | null
+          unpaid_invoice_url: string | null
+          unpaid_since: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          access_closed_at?: string | null
+          access_closed_reason?: string | null
+          access_until?: string | null
+          cancel_at_period_end?: boolean
+          closed_credits?: Json | null
+          created_at?: string
+          currency?: string | null
+          current_period_end?: string | null
+          paid_through?: string | null
+          price_id?: string | null
+          status?: string
+          stripe_customer_id: string
+          stripe_subscription_id?: string | null
+          synced_at?: string | null
+          unit_amount?: number | null
+          unpaid_amount?: number | null
+          unpaid_invoice_id?: string | null
+          unpaid_invoice_url?: string | null
+          unpaid_since?: string | null
+          user_id: string
+        }
+        Update: {
+          access_closed_at?: string | null
+          access_closed_reason?: string | null
+          access_until?: string | null
+          cancel_at_period_end?: boolean
+          closed_credits?: Json | null
+          created_at?: string
+          currency?: string | null
+          current_period_end?: string | null
+          paid_through?: string | null
+          price_id?: string | null
+          status?: string
+          stripe_customer_id?: string
+          stripe_subscription_id?: string | null
+          synced_at?: string | null
+          unit_amount?: number | null
+          unpaid_amount?: number | null
+          unpaid_invoice_id?: string | null
+          unpaid_invoice_url?: string | null
+          unpaid_since?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      billing_credit_grants: {
+        Row: {
+          granted_at: string
+          invoice_id: string
+          kind: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          granted_at?: string
+          invoice_id: string
+          kind: string
+          user_id: string
+        }
+        Update: {
+          granted_at?: string
+          invoice_id?: string
+          kind?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      billing_reminders: {
+        Row: {
+          created_at: string
+          invoice_id: string
+          resend_id: string | null
+          state: string
+          step: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          invoice_id: string
+          resend_id?: string | null
+          state?: string
+          step: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          invoice_id?: string
+          resend_id?: string | null
+          state?: string
+          step?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       brochure_leads: {
         Row: {
           created_at: string
@@ -1343,6 +1463,131 @@ export type Database = {
           updated_at?: string
           user_id?: string
           vintage?: number | null
+        }
+        Relationships: []
+      }
+      gmail_connections: {
+        Row: {
+          connected_at: string | null
+          email: string | null
+          generation: string
+          google_subject: string | null
+          token_cipher: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          connected_at?: string | null
+          email?: string | null
+          generation?: string
+          google_subject?: string | null
+          token_cipher?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          connected_at?: string | null
+          email?: string | null
+          generation?: string
+          google_subject?: string | null
+          token_cipher?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      gmail_messages: {
+        Row: {
+          body: string
+          created_at: string
+          document_ids: string[]
+          fingerprint: string
+          id: string
+          lead_id: string | null
+          provider_id: string | null
+          recipient: string
+          reminder: boolean
+          request_key: string
+          sent_at: string | null
+          source_id: string
+          source_kind: string
+          status: string
+          subject: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          document_ids: string[]
+          fingerprint: string
+          id?: string
+          lead_id?: string | null
+          provider_id?: string | null
+          recipient: string
+          reminder?: boolean
+          request_key: string
+          sent_at?: string | null
+          source_id: string
+          source_kind: string
+          status: string
+          subject: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          document_ids?: string[]
+          fingerprint?: string
+          id?: string
+          lead_id?: string | null
+          provider_id?: string | null
+          recipient?: string
+          reminder?: boolean
+          request_key?: string
+          sent_at?: string | null
+          source_id?: string
+          source_kind?: string
+          status?: string
+          subject?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gmail_messages_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gmail_oauth_states: {
+        Row: {
+          binder_hash: string
+          expires_at: string
+          flow_cipher: string
+          generation: string
+          state_hash: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          binder_hash: string
+          expires_at: string
+          flow_cipher: string
+          generation: string
+          state_hash: string
+          user_id: string
+        }
+        Update: {
+          binder_hash?: string
+          expires_at?: string
+          flow_cipher?: string
+          generation?: string
+          state_hash?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -3488,6 +3733,49 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      billing_close_access: {
+        Args: { _reason: string; _user_id: string }
+        Returns: boolean
+      }
+      billing_daily: { Args: Record<PropertyKey, never>; Returns: Json }
+      billing_grant_credits: {
+        Args: { _invoice_id: string; _kind: string; _user_id: string }
+        Returns: boolean
+      }
+      billing_open_access: { Args: { _user_id: string }; Returns: undefined }
+      billing_paris_today: { Args: Record<PropertyKey, never>; Returns: string }
+      billing_refill_manual: { Args: { _only?: string }; Returns: number }
+      billing_sync: {
+        Args: { _s: Json; _user_id: string }
+        Returns: {
+          access_closed_at: string | null
+          access_closed_reason: string | null
+          access_until: string | null
+          cancel_at_period_end: boolean
+          closed_credits: Json | null
+          created_at: string
+          currency: string | null
+          current_period_end: string | null
+          paid_through: string | null
+          price_id: string | null
+          status: string
+          stripe_customer_id: string
+          stripe_subscription_id: string | null
+          synced_at: string | null
+          unit_amount: number | null
+          unpaid_amount: number | null
+          unpaid_invoice_id: string | null
+          unpaid_invoice_url: string | null
+          unpaid_since: string | null
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "billing_accounts"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       campaign_html_is_valid: {
         Args: { _campaign_id: string; _html: string }
         Returns: boolean
@@ -3772,6 +4060,53 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      gmail_begin_flow: {
+        Args: {
+          _binder_hash: string
+          _flow_cipher: string
+          _state_hash: string
+          _user_id: string
+        }
+        Returns: string
+      }
+      gmail_claim_message: {
+        Args: {
+          _body: string
+          _documents: string[]
+          _fingerprint: string
+          _generation: string
+          _key: string
+          _recipient: string
+          _reminder: boolean
+          _source_id: string
+          _source_kind: string
+          _subject: string
+          _user_id: string
+        }
+        Returns: Json
+      }
+      gmail_consume_flow: {
+        Args: { _binder_hash: string; _state_hash: string }
+        Returns: {
+          binder_hash: string
+          expires_at: string
+          flow_cipher: string
+          generation: string
+          state_hash: string
+          user_id: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "gmail_oauth_states"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      gmail_disconnect: { Args: { _user_id: string }; Returns: string }
+      gmail_finalize_message: {
+        Args: { _id: string; _user_id: string }
+        Returns: Json
+      }
       has_campaign_editor_access: {
         Args: { _user_id: string }
         Returns: boolean
@@ -4048,6 +4383,10 @@ export type Database = {
       we_campaign_buyer_context_for_contact: {
         Args: { _contact_id: string }
         Returns: Json
+      }
+      we_check_service_health: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
       we_claim_late_form_job: {
         Args: Record<PropertyKey, never>
