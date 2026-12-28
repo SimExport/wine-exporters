@@ -1,3 +1,4 @@
+import { WineParisFilters, type Criteria } from '@/components/importers/WineParisPreferences';
 import { CountryFlag } from '@/components/CountryFlag';
 import { getCountryFlag } from '@/lib/country-flag';
 import { BrandLoading } from '@/components/BrandLoading';
@@ -98,7 +99,8 @@ const Importers = () => {
   const localeCode = i18n.language.startsWith('en') ? 'en-US' : 'fr-FR';
   const [selectedCountry, setSelectedCountry] = useState<string>('');
   const [wineParis, setWineParis] = useState(false);
-  const searchRpc = wineParis ? 'search_wine_paris_2027_contacts' : 'search_buyer_contacts';
+  const [criteria, setCriteria] = useState<Criteria>({});
+  const searchRpc = wineParis ? 'filter_wp27_contacts' : 'search_buyer_contacts';
   const hasMarket = Boolean(selectedCountry) || wineParis;
   const resolveMarket = (code: string) => !code && wineParis
     ? { dbAliases: [] as string[] }
@@ -143,11 +145,11 @@ const Importers = () => {
   const [selecting, setSelecting] = useState(false);
   const operationRef = useRef(false);
   const filterRef = useRef('');
-  filterRef.current = `${wineParis}|${selectedCountry}|${searchQuery}`;
+  filterRef.current = `${wineParis}|${JSON.stringify(criteria)}|${selectedCountry}|${searchQuery}`;
   const capRef = useRef(cap);
   capRef.current = cap;
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-  useEffect(() => { setSelectedIds(new Set()); }, [selectedCountry, searchQuery, wineParis]);
+  useEffect(() => { setSelectedIds(new Set()); }, [selectedCountry, searchQuery, wineParis, criteria]);
   useEffect(() => { setSelectedIds(prev => boundedSelection(prev, cap)); }, [cap]);
   const boundedIds = boundedSelection(selectedIds, cap);
   const effectiveSelectionCount = boundedIds.size;
@@ -174,7 +176,7 @@ const Importers = () => {
       const ids = await firstResultIds(count, async (offset, limit) => {
         if (filterRef.current !== filter) throw new Error('Filters changed');
         const res = await (supabase.rpc as any)(searchRpc, {
-          _countries: country.dbAliases, _q: searchQuery || '', _offset: offset, _limit: limit,
+          ...(wineParis ? { _filters: criteria } : {}), _countries: country.dbAliases, _q: searchQuery || '', _offset: offset, _limit: limit,
         }).select('row_data->>id');
         if (res.error) throw res.error;
         return (res.data ?? []).map((row: {id: string}) => row.id);
@@ -265,7 +267,7 @@ const Importers = () => {
       {
         // Server-side ordering: enriched profiles first, then alphabetical.
         const res = await (supabase.rpc as any)(searchRpc, {
-          _countries: country.dbAliases, _q: searchQuery || '', _offset: from, _limit: limit,
+          ...(wineParis ? { _filters: criteria } : {}), _countries: country.dbAliases, _q: searchQuery || '', _offset: from, _limit: limit,
         });
         error = res.error;
         const rows = (res.data ?? []) as Array<{ row_data: any; total_count: number }>;
@@ -298,7 +300,7 @@ const Importers = () => {
   useEffect(() => {
     setCurrentPage(1);
     fetchContacts(selectedCountry, 1, itemsPerPage);
-  }, [selectedCountry, itemsPerPage, searchQuery, wineParis]);
+  }, [selectedCountry, itemsPerPage, searchQuery, wineParis, criteria]);
   useEffect(() => {
     fetchContacts(selectedCountry, currentPage, itemsPerPage);
   }, [currentPage]);
@@ -361,7 +363,7 @@ const Importers = () => {
           let offset = 0;
           while (collected.length < limit) {
             const res = await (supabase.rpc as any)(searchRpc, {
-              _countries: country.dbAliases, _q: searchQuery || '', _offset: offset, _limit: Math.min(PAGE, limit - collected.length),
+              ...(wineParis ? { _filters: criteria } : {}), _countries: country.dbAliases, _q: searchQuery || '', _offset: offset, _limit: Math.min(PAGE, limit - collected.length),
             });
             if (res.error) { error = res.error; break; }
             const pageRows = (res.data ?? []).map((r: any) => r.row_data);
@@ -556,7 +558,7 @@ const Importers = () => {
           variant={wineParis ? 'default' : 'outline'}
           disabled={exporting || selecting}
           className="shrink-0 h-12 gap-2"
-          onClick={() => { setCurrentPage(1); setSelectedIds(new Set()); setContacts([]); setTotalCount(0); setWineParis(value => !value); }}>
+          onClick={() => { setCurrentPage(1); setSelectedIds(new Set()); setContacts([]); setTotalCount(0); setCriteria({}); setWineParis(value => !value); }}>
           {wineParis && <Check className="h-4 w-4" aria-hidden="true" />} Wine Paris 2027
         </Button>
         <div className="relative flex-1 min-w-0 w-full">
@@ -571,6 +573,9 @@ const Importers = () => {
           />
         </div>
       </div>
+      {wineParis && <WineParisFilters value={criteria} disabled={exporting || selecting} onChange={next => {
+        setCurrentPage(1); setSelectedIds(new Set()); setContacts([]); setTotalCount(0); setCriteria(next);
+      }} />}
       {!hasMarket && (
         <p className="mt-2 text-sm text-muted-foreground">{t('importerProfile.searchDisabledHint')}</p>
       )}
@@ -589,7 +594,7 @@ const Importers = () => {
             <span className="rounded-full bg-[#6E252C] px-3 py-1.5 text-[13px] font-semibold text-white">
               {t('importers.selected.contactsCount', { count: totalCount })}
             </span>
-            <Button variant="ghost" size="sm" onClick={() => { setSelectedCountry(''); setWineParis(false); setSearchInput(''); setSearchQuery(''); }} className="text-[12px] h-8 px-2 text-white hover:bg-[#6E252C] hover:text-white">
+            <Button variant="ghost" size="sm" onClick={() => { setSelectedCountry(''); setCriteria({}); setWineParis(false); setSearchInput(''); setSearchQuery(''); }} className="text-[12px] h-8 px-2 text-white hover:bg-[#6E252C] hover:text-white">
               {t('importers.selected.clearFilter')}
             </Button>
           </div>
