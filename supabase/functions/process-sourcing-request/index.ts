@@ -224,15 +224,16 @@ Deno.serve(async (req) => {
     try {
       const eligible = new Set(contacts.filter(c=>!crmIds.has(c.id)).map(c=>c.id));
       for(let offset=0;offset<30000;offset+=500){
-        const {data: rows,error:wpError}=await supabase.from("wine_paris_2027_buyers")
+        const {data: rows,error:wpError}=await supabase.from("wp27_active_preferences")
           .select("buyer_contact_id,main_activity,fr_regions,products,price_ranges,cultures,packaging")
-          .in("country",variants).not("buyer_contact_id","is",null)
-          .neq("match_method","excluded_test").order("wp_id").range(offset,offset+499);
+          .in("country",variants).order("wp_id").order("buyer_contact_id").range(offset,offset+499);
         if(wpError)throw wpError;
         for(const {buyer_contact_id:id,...prefs} of rows??[]){
           if(!eligible.has(id))continue;
           const list=wpRows.get(id)??[];
-          list.push({prefs,bonus:wp27Priority(prefs,profile,wines??[])});
+          if(!list.some(row=>JSON.stringify(row.prefs)===JSON.stringify(prefs))) {
+            list.push({prefs,bonus:wp27Priority(prefs,profile,wines??[])});
+          }
           wpRows.set(id,list);
         }
         if((rows??[]).length<500)break;
