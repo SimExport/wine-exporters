@@ -1,3 +1,4 @@
+import { WineParisPreferences } from './WineParisPreferences';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useTranslation } from 'react-i18next';
@@ -89,6 +90,7 @@ export function ImporterProfileSheet({ contact, onClose, repository = importerPr
             </div>}
           </header>
           <div aria-live="polite">
+            {contactId && result?.status !== 'restricted' && result?.status !== 'not-connected' && (contact as {trade_shows?:string[]})?.trade_shows?.includes('wine_paris_2027') && <WineParisPreferences key={contactId} id={contactId} />}
             {!result && !error && <div className="space-y-8"><div role="status" className="flex items-center gap-3 border-t border-border py-8 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />{t('importerProfile.loading')}</div><Section title={t('importerProfile.contacts')}><p role="status" className="text-sm text-muted-foreground">{t('importerProfile.peopleLoading')}</p></Section></div>}
             {error && <div role="alert" className="space-y-3 border-t border-border py-8"><p className="flex items-center gap-2 text-sm text-muted-foreground"><AlertCircle className="h-4 w-4 shrink-0" />{t('importerProfile.error')}</p><Button variant="outline" onClick={() => setRetry(v => v + 1)}>{t('importerProfile.retry')}</Button></div>}
             {result?.status === 'not-connected' && <p className="border-t border-border py-7 text-sm leading-6 text-muted-foreground">{t('importerProfile.notConnected')}</p>}
