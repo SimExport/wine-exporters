@@ -22,6 +22,18 @@ export const importerProfileFr = {
   crmAddedToast: 'Prospect ajouté à votre CRM.', crmDuplicateToast: 'Ce prospect est déjà dans votre CRM.',
   crmNoContainerToast: 'Votre CRM doit être initialisé depuis la page CRM avant d’ajouter des prospects.',
   crmErrorToast: 'L’ajout au CRM a été refusé. Veuillez réessayer.',
+  wineParis2027: {
+    badge: 'Wine Paris 2027',
+    title: 'Ce que cet acheteur recherche à Wine Paris 2027',
+    regions: 'Régions françaises recherchées',
+    products: 'Produits',
+    price: 'Gamme de prix',
+    cultures: 'Cultures',
+    volume: 'Volume annuel',
+    activity: 'Activité',
+    loading: 'Chargement des recherches Wine Paris…',
+    error: 'Les recherches Wine Paris n’ont pas pu être chargées.',
+  },
 };
 
 export const importerProfileEn: typeof importerProfileFr = {
@@ -48,4 +60,16 @@ export const importerProfileEn: typeof importerProfileFr = {
   crmAddedToast: 'Prospect added to your CRM.', crmDuplicateToast: 'This prospect is already in your CRM.',
   crmNoContainerToast: 'Your CRM must be initialized from the CRM page before adding prospects.',
   crmErrorToast: 'Adding to the CRM was rejected. Please try again.',
+  wineParis2027: {
+    badge: 'Wine Paris 2027',
+    title: 'What this buyer is looking for at Wine Paris 2027',
+    regions: 'French regions of interest',
+    products: 'Products',
+    price: 'Price range',
+    cultures: 'Growing practices',
+    volume: 'Annual volume',
+    activity: 'Activity',
+    loading: 'Loading Wine Paris preferences…',
+    error: 'Wine Paris preferences could not be loaded.',
+  },
 };

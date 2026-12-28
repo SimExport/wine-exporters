@@ -1081,6 +1081,38 @@
       "placeholder": "Rechercher une entreprise, une région, un cépage… ex. Bourgogne, Champagne, bio",
       "noResults": "Aucun importateur ne correspond à votre recherche.",
       "coverageHint": "La recherche couvre aussi les descriptions et spécialités des professionnels. Une correspondance textuelle ne garantit pas que l'entreprise achète ces vins."
+    },
+    "wineParis2027": {
+      "filter": "Présents à Wine Paris 2027",
+      "allCountries": "Tous les pays — Wine Paris 2027",
+      "noResults": "Aucun acheteur Wine Paris 2027 ne correspond à ces filtres.",
+      "region": "Région française recherchée",
+      "product": "Produit",
+      "culture": "Culture",
+      "price": "Gamme de prix",
+      "allRegions": "Toutes les régions",
+      "allProducts": "Tous les produits",
+      "allCultures": "Toutes les cultures",
+      "allPrices": "Toutes les gammes",
+      "products": {
+        "stillRed": "Vin tranquille - Rouge",
+        "stillDryWhite": "Vin tranquille - Blanc sec",
+        "stillRose": "Vin tranquille - Rosé",
+        "sparkling": "Vin effervescent"
+      },
+      "cultures": {
+        "organic": "Agriculture biologique",
+        "biodynamic": "Agriculture biodynamique",
+        "conventional": "Agriculture conventionnelle",
+        "sustainable": "Agriculture durable",
+        "plain": "Nature ou naturel"
+      },
+      "prices": {
+        "entry": "Entrée de gamme",
+        "mid": "Milieu de gamme",
+        "premium": "Premium",
+        "superPremium": "Super Premium"
+      }
     }
   },
   "profile": {

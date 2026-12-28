@@ -9,6 +9,7 @@ export interface ImporterContact {
   id: string;
   company_name?: string | null;
   country: string;
+  trade_shows?: string[] | null;
   email?: string | null;
   phone?: string | null;
   website_url?: string | null;

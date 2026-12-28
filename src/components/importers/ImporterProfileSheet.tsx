@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useTranslation } from 'react-i18next';
-import { ExternalLink, Mail, Phone, MapPin, X, Loader2, AlertCircle, Globe, UserPlus, Check } from 'lucide-react';
+import { ExternalLink, Mail, Phone, MapPin, X, Loader2, AlertCircle, Globe, UserPlus, Check, CalendarDays } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { COUNTRIES } from '@/components/importers/country-data';
@@ -10,6 +10,7 @@ import { CountryFlag } from '@/components/CountryFlag';
 import { safeWebsiteUrl } from '@/lib/website-url';
 import { importerProfileRepository, cleanValues, descriptionFor, hasReliableDescription, additionalProfileEmails, type ImporterContact, type ImporterProfileRepository, type ImporterProfileResult } from '@/lib/importer-profile';
 import { splitEmails } from '@/lib/contact-emails';
+import { hasWineParis2027, wineParisPreferencesRepository, type WineParisPreference, type WineParisPreferencesRepository } from '@/lib/wine-paris-2027';
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return <section className="space-y-3 rounded-[22px] border border-border bg-card p-5"><h3 className="font-display text-[22px] font-bold text-primary">{title}</h3>{children}</section>;
@@ -25,17 +26,23 @@ function SourceLink({ url, label }: { url?: string | null; label: string }) {
   return <a href={safe} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-full items-center gap-2 text-sm text-primary underline-offset-4 hover:underline"><ExternalLink className="h-3.5 w-3.5 shrink-0" /><span className="break-all">{label}</span></a>;
 }
 
-export function ImporterProfileSheet({ contact, onClose, repository = importerProfileRepository, crmAction }: {
+export function ImporterProfileSheet({ contact, onClose, repository = importerProfileRepository, crmAction, wineParisRepository = wineParisPreferencesRepository }: {
   contact: ImporterContact | null; onClose: () => void; repository?: ImporterProfileRepository;
   crmAction?: { state: 'idle' | 'adding' | 'added'; onAdd: () => void };
+  wineParisRepository?: WineParisPreferencesRepository;
 }) {
   const { t, i18n } = useTranslation();
   const [result, setResult] = useState<ImporterProfileResult | null>(null);
   const [error, setError] = useState(false);
   const [retry, setRetry] = useState(0);
   const [descExpanded, setDescExpanded] = useState(false);
+  const [wineParisPreferences, setWineParisPreferences] = useState<WineParisPreference[]>([]);
+  const [wineParisLoading, setWineParisLoading] = useState(false);
+  const [wineParisError, setWineParisError] = useState(false);
+  const [wineParisRetry, setWineParisRetry] = useState(0);
   const scrollRef = useRef<HTMLDivElement>(null);
   const contactId = contact?.id;
+  const isWineParis2027 = hasWineParis2027(contact?.trade_shows);
   useEffect(() => {
     setResult(null); setError(false); setDescExpanded(false); scrollRef.current?.scrollTo(0, 0);
     if (!contactId) return;
@@ -45,6 +52,24 @@ export function ImporterProfileSheet({ contact, onClose, repository = importerPr
     }).catch(() => { if (!controller.signal.aborted) setError(true); });
     return () => controller.abort();
   }, [contactId, repository, retry]);
+  useEffect(() => {
+    setWineParisPreferences([]);
+    setWineParisError(false);
+    if (!contactId || !isWineParis2027) {
+      setWineParisLoading(false);
+      return;
+    }
+    const controller = new AbortController();
+    setWineParisLoading(true);
+    wineParisRepository.load(contactId, controller.signal).then(value => {
+      if (!controller.signal.aborted) setWineParisPreferences(value);
+    }).catch(() => {
+      if (!controller.signal.aborted) setWineParisError(true);
+    }).finally(() => {
+      if (!controller.signal.aborted) setWineParisLoading(false);
+    });
+    return () => controller.abort();
+  }, [contactId, isWineParis2027, wineParisRepository, wineParisRetry]);
   const data = result?.status === 'ready' ? result.data : null;
   const enrichment = data?.enrichment ?? null;
   const description = descriptionFor(enrichment, i18n.language);
@@ -69,7 +94,7 @@ export function ImporterProfileSheet({ contact, onClose, repository = importerPr
         <div className="flex shrink-0 items-center justify-between border-b border-border px-5 py-3 sm:px-10"><span className="text-sm font-medium text-muted-foreground">{t('importerProfile.title')}</span><Dialog.Close asChild><Button variant="ghost" size="icon" aria-label={t('importerProfile.close')} title={t('importerProfile.close')}><X /></Button></Dialog.Close></div>
         <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-14 pt-5 sm:px-6 sm:pt-6">
           <header className="mb-5 space-y-5 rounded-[26px] border border-border bg-card p-5 sm:p-6">
-            <div className="space-y-3"><p className="flex items-center gap-2 text-sm text-muted-foreground"><CountryFlag emoji={getCountryFlag(contact?.country)} />{countryLabel}</p><Dialog.Title className="break-words font-display text-3xl font-extrabold leading-tight tracking-tight text-primary sm:text-[40px]">{name}</Dialog.Title>{hasReliableDescription(enrichment) && <Badge variant="outline" className="border-transparent bg-[#EEF9C8] text-[#3E5406]">{t('importerProfile.enriched')}</Badge>}</div>
+            <div className="space-y-3"><p className="flex items-center gap-2 text-sm text-muted-foreground"><CountryFlag emoji={getCountryFlag(contact?.country)} />{countryLabel}</p><Dialog.Title className="break-words font-display text-3xl font-extrabold leading-tight tracking-tight text-primary sm:text-[40px]">{name}</Dialog.Title><div className="flex flex-wrap gap-2">{hasReliableDescription(enrichment) && <Badge variant="outline" className="border-transparent bg-[#EEF9C8] text-[#3E5406]">{t('importerProfile.enriched')}</Badge>}{isWineParis2027 && <Badge variant="outline" className="gap-1.5 border-transparent bg-[#F6EFE4] text-primary"><CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />{t('importerProfile.wineParis2027.badge')}</Badge>}</div></div>
             <dl className="space-y-3 text-base leading-7">
               {contact?.email && <div className="flex items-start gap-3"><dt className="pt-1 text-muted-foreground"><Mail className="h-4 w-4" /><span className="sr-only">{t('importerProfile.email')}</span></dt><dd className="min-w-0 space-y-1 break-all">{splitEmails(contact.email).map(email => <a key={email} className="block text-primary hover:underline" href={`mailto:${email}`}>{email}</a>)}</dd></div>}
               {contact?.phone && <div className="flex items-start gap-3"><dt className="pt-1 text-muted-foreground"><Phone className="h-4 w-4" /><span className="sr-only">{t('importerProfile.phone')}</span></dt><dd><a className="hover:underline" href={`tel:${contact.phone.replace(/[^+\d]/g, '')}`}>{contact.phone}</a></dd></div>}
@@ -88,6 +113,16 @@ export function ImporterProfileSheet({ contact, onClose, repository = importerPr
               </Button>
             </div>}
           </header>
+          {isWineParis2027 && (wineParisLoading || wineParisError || wineParisPreferences.length > 0) && <Section title={t('importerProfile.wineParis2027.title')}>
+            {wineParisLoading ? <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />{t('importerProfile.wineParis2027.loading')}</p> : wineParisError ? <div role="alert" className="space-y-3"><p className="text-sm text-muted-foreground">{t('importerProfile.wineParis2027.error')}</p><Button variant="outline" size="sm" onClick={() => setWineParisRetry(value => value + 1)}>{t('importerProfile.retry')}</Button></div> : <div className="space-y-5">{wineParisPreferences.map((preference, index) => <div key={index} className="space-y-4 border-b border-border pb-5 last:border-b-0 last:pb-0">
+              <Values label={t('importerProfile.wineParis2027.regions')} values={preference.region} />
+              <Values label={t('importerProfile.wineParis2027.products')} values={preference.product} />
+              <Values label={t('importerProfile.wineParis2027.price')} values={preference.price} />
+              <Values label={t('importerProfile.wineParis2027.cultures')} values={preference.culture} />
+              <Values label={t('importerProfile.wineParis2027.volume')} values={preference.volume} />
+              <Values label={t('importerProfile.wineParis2027.activity')} values={preference.activity} />
+            </div>)}</div>}
+          </Section>}
           <div aria-live="polite">
             {!result && !error && <div className="space-y-8"><div role="status" className="flex items-center gap-3 border-t border-border py-8 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />{t('importerProfile.loading')}</div><Section title={t('importerProfile.contacts')}><p role="status" className="text-sm text-muted-foreground">{t('importerProfile.peopleLoading')}</p></Section></div>}
             {error && <div role="alert" className="space-y-3 border-t border-border py-8"><p className="flex items-center gap-2 text-sm text-muted-foreground"><AlertCircle className="h-4 w-4 shrink-0" />{t('importerProfile.error')}</p><Button variant="outline" onClick={() => setRetry(v => v + 1)}>{t('importerProfile.retry')}</Button></div>}

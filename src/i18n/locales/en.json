@@ -1080,6 +1080,38 @@
       "placeholder": "Search a company, region, grape variety… e.g. Burgundy, Champagne, organic",
       "coverageHint": "Search also covers professionals' descriptions and specialties. A text match does not guarantee the company buys these wines.",
       "noResults": "No importer matches your search."
+    },
+    "wineParis2027": {
+      "filter": "At Wine Paris 2027",
+      "allCountries": "All countries — Wine Paris 2027",
+      "noResults": "No Wine Paris 2027 buyer matches these filters.",
+      "region": "French region of interest",
+      "product": "Product",
+      "culture": "Growing practices",
+      "price": "Price range",
+      "allRegions": "All regions",
+      "allProducts": "All products",
+      "allCultures": "All growing practices",
+      "allPrices": "All price ranges",
+      "products": {
+        "stillRed": "Still wine - Red",
+        "stillDryWhite": "Still wine - Dry white",
+        "stillRose": "Still wine - Rosé",
+        "sparkling": "Sparkling wine"
+      },
+      "cultures": {
+        "organic": "Organic agriculture",
+        "biodynamic": "Biodynamic agriculture",
+        "conventional": "Conventional agriculture",
+        "sustainable": "Sustainable agriculture",
+        "plain": "Plain or natural"
+      },
+      "prices": {
+        "entry": "Entry-level",
+        "mid": "Mid-range",
+        "premium": "Premium",
+        "superPremium": "Super Premium"
+      }
     }
   },
   "profile": {

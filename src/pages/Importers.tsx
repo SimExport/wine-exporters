@@ -6,12 +6,13 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
 import { CountrySelector, COUNTRIES as COUNTRY_LIST } from '@/components/importers/CountrySelector';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
-import { ExternalLink, Mail, ChevronLeft, ChevronRight, Target, Loader2, Copy, Check, Download, ChevronDown, Search, Sparkles, UserPlus, Phone, Building2, Eye } from 'lucide-react';
+import { ExternalLink, Mail, ChevronLeft, ChevronRight, Target, Loader2, Copy, Check, Download, ChevronDown, Search, Sparkles, UserPlus, Phone, Building2, Eye, CalendarDays } from 'lucide-react';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { useAddImporterToCrm } from '@/components/importers/use-add-importer-to-crm';
 import { Input } from '@/components/ui/input';
@@ -43,6 +44,7 @@ import { useTranslation } from 'react-i18next';
 import { safeWebsiteUrl } from '@/lib/website-url';
 import { ImporterProfileSheet } from '@/components/importers/ImporterProfileSheet';
 import { EnrichmentActivityCard } from '@/components/importers/EnrichmentActivityCard';
+import { EMPTY_WINE_PARIS_FILTERS, hasWineParis2027, wineParisFilterPayload, type WineParisFilters } from '@/lib/wine-paris-2027';
 const CopyButton = ({ value }: { value: string }) => {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
@@ -66,6 +68,7 @@ interface BuyerContact {
   id: string;
   company_name: string;
   country: string;
+  trade_shows?: string[] | null;
   email: string;
   website_url?: string;
   street?: string;
@@ -92,6 +95,29 @@ const translateCountry = (englishName: string): string => {
   return COUNTRY_EN_TO_FR[englishName] || englishName;
 };
 const COUNTRIES = COUNTRY_LIST;
+const ALL_WINE_PARIS_FILTER = '__all__';
+
+function WineParisFilterSelect({ label, value, allLabel, options, onChange }: {
+  label: string;
+  value: string;
+  allLabel: string;
+  options: Array<{ value: string; label: string }>;
+  onChange: (value: string) => void;
+}) {
+  return <div className="space-y-1.5">
+    <label className="text-sm font-medium text-foreground">{label}</label>
+    <Select value={value || ALL_WINE_PARIS_FILTER} onValueChange={onChange}>
+      <SelectTrigger aria-label={label} className="h-10 bg-background">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value={ALL_WINE_PARIS_FILTER}>{allLabel}</SelectItem>
+        {options.map(option => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
+      </SelectContent>
+    </Select>
+  </div>;
+}
+
 const Importers = () => {
   const { t, i18n } = useTranslation();
   const localeCode = i18n.language.startsWith('en') ? 'en-US' : 'fr-FR';
@@ -106,6 +132,9 @@ const Importers = () => {
   const [itemsPerPage] = useState(10);
   const [searchInput, setSearchInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
+  const [wineParisOnly, setWineParisOnly] = useState(false);
+  const [wineParisFilters, setWineParisFilters] = useState<WineParisFilters>({ ...EMPTY_WINE_PARIS_FILTERS });
+  const wineParisFiltersKey = JSON.stringify(wineParisFilters);
   useEffect(() => {
     const h = setTimeout(() => setSearchQuery(searchInput.trim()), 300);
     return () => clearTimeout(h);
@@ -135,11 +164,11 @@ const Importers = () => {
   const [selecting, setSelecting] = useState(false);
   const operationRef = useRef(false);
   const filterRef = useRef('');
-  filterRef.current = `${selectedCountry}|${searchQuery}`;
+  filterRef.current = `${selectedCountry}|${searchQuery}|${wineParisOnly}|${wineParisFiltersKey}`;
   const capRef = useRef(cap);
   capRef.current = cap;
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-  useEffect(() => { setSelectedIds(new Set()); }, [selectedCountry, searchQuery]);
+  useEffect(() => { setSelectedIds(new Set()); }, [selectedCountry, searchQuery, wineParisOnly, wineParisFiltersKey]);
   useEffect(() => { setSelectedIds(prev => boundedSelection(prev, cap)); }, [cap]);
   const boundedIds = boundedSelection(selectedIds, cap);
   const effectiveSelectionCount = boundedIds.size;
@@ -158,15 +187,16 @@ const Importers = () => {
   const selectFirstContacts = async () => {
     const country = COUNTRIES.find(c => c.code === selectedCountry);
     const count = exportCount(cap, totalCount);
-    if (!country || !count || operationRef.current) return;
+    if ((!country && !wineParisOnly) || !count || operationRef.current) return;
     operationRef.current = true;
     setSelecting(true);
     const filter = filterRef.current;
     try {
       const ids = await firstResultIds(count, async (offset, limit) => {
         if (filterRef.current !== filter) throw new Error('Filters changed');
-        const res = await (supabase.rpc as any)('search_buyer_contacts', {
-          _countries: country.dbAliases, _q: searchQuery || '', _offset: offset, _limit: limit,
+        const res = await (supabase.rpc as any)(wineParisOnly ? 'filter_wp27_contacts' : 'search_buyer_contacts', {
+          _countries: country?.dbAliases ?? [], _q: searchQuery || '', _offset: offset, _limit: limit,
+          ...(wineParisOnly ? { _filters: wineParisFilterPayload(wineParisFilters) } : {}),
         }).select('row_data->>id');
         if (res.error) throw res.error;
         return (res.data ?? []).map((row: {id: string}) => row.id);
@@ -231,7 +261,7 @@ const Importers = () => {
     }
   };
   const fetchContacts = async (countryCode: string, page = 1, limit = 20) => {
-    if (!countryCode) {
+    if (!countryCode && !wineParisOnly) {
       setContacts([]);
       setTotalCount(0);
       return;
@@ -243,7 +273,7 @@ const Importers = () => {
 
       // Find the English name from the country code
       const country = COUNTRIES.find(c => c.code === countryCode);
-      if (!country) {
+      if (!country && !wineParisOnly) {
         setContacts([]);
         setTotalCount(0);
         setLoading(false);
@@ -254,8 +284,9 @@ const Importers = () => {
       let count: number | null = null;
       {
         // Server-side ordering: enriched profiles first, then alphabetical.
-        const res = await (supabase.rpc as any)('search_buyer_contacts', {
-          _countries: country.dbAliases, _q: searchQuery || '', _offset: from, _limit: limit,
+        const res = await (supabase.rpc as any)(wineParisOnly ? 'filter_wp27_contacts' : 'search_buyer_contacts', {
+          _countries: country?.dbAliases ?? [], _q: searchQuery || '', _offset: from, _limit: limit,
+          ...(wineParisOnly ? { _filters: wineParisFilterPayload(wineParisFilters) } : {}),
         });
         error = res.error;
         const rows = (res.data ?? []) as Array<{ row_data: any; total_count: number }>;
@@ -287,7 +318,7 @@ const Importers = () => {
   useEffect(() => {
     setCurrentPage(1);
     fetchContacts(selectedCountry, 1, itemsPerPage);
-  }, [selectedCountry, itemsPerPage, searchQuery]);
+  }, [selectedCountry, itemsPerPage, searchQuery, wineParisOnly, wineParisFiltersKey]);
   useEffect(() => {
     fetchContacts(selectedCountry, currentPage, itemsPerPage);
   }, [currentPage]);
@@ -301,9 +332,9 @@ const Importers = () => {
   }, [selectedCountry]);
   const performExport = async (limit: number, mode: 'country' | 'selection' = 'country', format: 'csv' | 'xlsx' = 'xlsx') => {
     limit = exportCount(exportCredits, Math.min(limit, mode === 'selection' ? boundedIds.size : totalCount));
-    if (!selectedCountry || limit <= 0 || operationRef.current) return;
+    if ((!selectedCountry && !wineParisOnly) || limit <= 0 || operationRef.current) return;
     const country = COUNTRIES.find(c => c.code === selectedCountry);
-    if (!country) return;
+    if (!country && !wineParisOnly) return;
     operationRef.current = true;
     setExporting(true);
     try {
@@ -349,8 +380,9 @@ const Importers = () => {
           const collected: any[] = [];
           let offset = 0;
           while (collected.length < limit) {
-            const res = await (supabase.rpc as any)('search_buyer_contacts', {
-              _countries: country.dbAliases, _q: searchQuery || '', _offset: offset, _limit: Math.min(PAGE, limit - collected.length),
+            const res = await (supabase.rpc as any)(wineParisOnly ? 'filter_wp27_contacts' : 'search_buyer_contacts', {
+              _countries: country?.dbAliases ?? [], _q: searchQuery || '', _offset: offset, _limit: Math.min(PAGE, limit - collected.length),
+              ...(wineParisOnly ? { _filters: wineParisFilterPayload(wineParisFilters) } : {}),
             });
             if (res.error) { error = res.error; break; }
             const pageRows = (res.data ?? []).map((r: any) => r.row_data);
@@ -382,7 +414,7 @@ const Importers = () => {
       }
       data = (data || []).map(c => ({ ...c, ...buildExportEmailColumns(c?.email, enrichmentById.get(c?.id)) }));
       const headers = ['company_name', 'country', 'city', 'email', 'emails_additionnels', 'decideurs', 'emails_decideurs', 'phone', 'website_url', 'street', 'postal_code', 'state'];
-      const fileBase = `contacts_${selectedCountry}_${new Date().toISOString().split('T')[0]}`;
+      const fileBase = `contacts_${selectedCountry || 'wine_paris_2027'}_${new Date().toISOString().split('T')[0]}`;
 
       if (format === 'xlsx') {
         const rows = (data || []).map(contact =>
@@ -470,6 +502,9 @@ const Importers = () => {
   const totalPages = Math.ceil(totalCount / itemsPerPage);
   const startItem = (currentPage - 1) * itemsPerPage + 1;
   const endItem = Math.min(currentPage * itemsPerPage, totalCount);
+  const updateWineParisFilter = (key: keyof WineParisFilters, value: string) => {
+    setWineParisFilters(prev => ({ ...prev, [key]: value === ALL_WINE_PARIS_FILTER ? '' : value }));
+  };
 
   // Show loading state while checking subscription
   if (subscriptionLoading) {
@@ -552,28 +587,92 @@ const Importers = () => {
             className="pl-10 h-12 text-[15px]"
           />
         </div>
+        <div className="flex items-center gap-2 self-center whitespace-nowrap">
+          <Switch
+            id="wine-paris-2027-filter"
+            checked={wineParisOnly}
+            onCheckedChange={setWineParisOnly}
+            aria-label={t('importers.wineParis2027.filter')}
+          />
+          <label htmlFor="wine-paris-2027-filter" className="text-sm font-medium text-foreground">
+            {t('importers.wineParis2027.filter')}
+          </label>
+        </div>
       </div>
-      {!selectedCountry && (
+      {wineParisOnly && (
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <WineParisFilterSelect
+            label={t('importers.wineParis2027.region')}
+            value={wineParisFilters.region}
+            allLabel={t('importers.wineParis2027.allRegions')}
+            options={['Languedoc', 'Roussillon', 'Loire', 'Bordeaux', 'Bourgogne', 'Vallée du Rhône', 'Provence', 'Champagne', 'Alsace', 'Sud Ouest', 'Beaujolais', 'Jura', 'Savoie', 'Corse'].map(value => ({ value, label: value }))}
+            onChange={value => updateWineParisFilter('region', value)}
+          />
+          <WineParisFilterSelect
+            label={t('importers.wineParis2027.product')}
+            value={wineParisFilters.product}
+            allLabel={t('importers.wineParis2027.allProducts')}
+            options={[
+              { value: 'Still wine - Red', label: t('importers.wineParis2027.products.stillRed') },
+              { value: 'Still wine - Dry white', label: t('importers.wineParis2027.products.stillDryWhite') },
+              { value: 'Still wine - Rosé', label: t('importers.wineParis2027.products.stillRose') },
+              { value: 'Sparkling wine', label: t('importers.wineParis2027.products.sparkling') },
+            ]}
+            onChange={value => updateWineParisFilter('product', value)}
+          />
+          <WineParisFilterSelect
+            label={t('importers.wineParis2027.culture')}
+            value={wineParisFilters.culture}
+            allLabel={t('importers.wineParis2027.allCultures')}
+            options={[
+              { value: 'Organic agriculture', label: t('importers.wineParis2027.cultures.organic') },
+              { value: 'Biodynamic agriculture', label: t('importers.wineParis2027.cultures.biodynamic') },
+              { value: 'Conventional agriculture', label: t('importers.wineParis2027.cultures.conventional') },
+              { value: 'Sustainable agriculture', label: t('importers.wineParis2027.cultures.sustainable') },
+              { value: 'Plain or natural', label: t('importers.wineParis2027.cultures.plain') },
+            ]}
+            onChange={value => updateWineParisFilter('culture', value)}
+          />
+          <WineParisFilterSelect
+            label={t('importers.wineParis2027.price')}
+            value={wineParisFilters.price}
+            allLabel={t('importers.wineParis2027.allPrices')}
+            options={[
+              { value: 'Entry-level', label: t('importers.wineParis2027.prices.entry') },
+              { value: 'Mid-range', label: t('importers.wineParis2027.prices.mid') },
+              { value: 'Premium', label: t('importers.wineParis2027.prices.premium') },
+              { value: 'Super Premium', label: t('importers.wineParis2027.prices.superPremium') },
+            ]}
+            onChange={value => updateWineParisFilter('price', value)}
+          />
+        </div>
+      )}
+      {!selectedCountry && !wineParisOnly && (
         <p className="mt-2 text-sm text-muted-foreground">{t('importerProfile.searchDisabledHint')}</p>
       )}
-      {selectedCountry && (
+      {(selectedCountry || wineParisOnly) && (
         <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">{t('importers.search.coverageHint')}</p>
       )}
 
       {/* Selected country info */}
-      {selectedCountry && (
+      {(selectedCountry || wineParisOnly) && (
         <div ref={contactsSectionRef} className="we-importer-market flex items-center justify-between gap-3 mt-5 mb-3 scroll-mt-4 flex-wrap">
           <div className="flex items-center gap-3 flex-wrap">
             <span className="flex items-center gap-2 font-display text-[22px] leading-tight font-bold text-white">
-              <CountryFlag code={COUNTRIES.find(c => c.code === selectedCountry)?.isoA2} />
-              {i18n.language.startsWith('en') ? COUNTRIES.find(c => c.code === selectedCountry)?.englishName : COUNTRIES.find(c => c.code === selectedCountry)?.name}
+              {selectedCountry ? <>
+                <CountryFlag code={COUNTRIES.find(c => c.code === selectedCountry)?.isoA2} />
+                {i18n.language.startsWith('en') ? COUNTRIES.find(c => c.code === selectedCountry)?.englishName : COUNTRIES.find(c => c.code === selectedCountry)?.name}
+              </> : <>
+                <CalendarDays className="h-5 w-5" aria-hidden="true" />
+                {t('importers.wineParis2027.allCountries')}
+              </>}
             </span>
             <span className="rounded-full bg-[#6E252C] px-3 py-1.5 text-[13px] font-semibold text-white">
               {t('importers.selected.contactsCount', { count: totalCount })}
             </span>
-            <Button variant="ghost" size="sm" onClick={() => setSelectedCountry('')} className="text-[12px] h-8 px-2 text-white hover:bg-[#6E252C] hover:text-white">
+            {selectedCountry && <Button variant="ghost" size="sm" onClick={() => setSelectedCountry('')} className="text-[12px] h-8 px-2 text-white hover:bg-[#6E252C] hover:text-white">
               {t('importers.selected.clearFilter')}
-            </Button>
+            </Button>}
           </div>
           {hasPaidAccess && contacts.length > 0 && (
             <div className="flex items-center gap-3 flex-wrap">
@@ -623,10 +722,10 @@ const Importers = () => {
 
       {/* Main Content */}
       <Card className="we-importer-list overflow-hidden">
-        {!selectedCountry ? <div className="p-12 text-center text-muted-foreground">
+        {!selectedCountry && !wineParisOnly ? <div className="p-12 text-center text-muted-foreground">
             {t('importers.table.selectMarketHint')}
           </div> : loading ? <BrandLoading compact label={t('importers.loadingProtected')} /> : contacts.length === 0 ? <div className="p-12 text-center text-muted-foreground">
-            {searchQuery ? t('importers.search.noResults') : t('importers.table.noResultsForCountry')}
+            {searchQuery ? t('importers.search.noResults') : wineParisOnly ? t('importers.wineParis2027.noResults') : t('importers.table.noResultsForCountry')}
           </div> : <>
             {/* Selection banner */}
             {hasPaidAccess && (
@@ -690,6 +789,12 @@ const Importers = () => {
                             <span className="mt-2 flex w-fit items-center gap-1.5 rounded-full bg-[#EEF9C8] px-2.5 py-1 text-[12px] font-bold text-[#3E5406]">
                               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                               {t('importerProfile.enrichedBadge')}
+                            </span>
+                          )}
+                          {hasWineParis2027(contact.trade_shows) && (
+                            <span className="mt-2 flex w-fit items-center gap-1.5 rounded-full bg-[#F6EFE4] px-2.5 py-1 text-[12px] font-semibold text-primary">
+                              <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+                              {t('importerProfile.wineParis2027.badge')}
                             </span>
                           )}
                         </div></div></TableCell>
