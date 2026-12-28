@@ -621,6 +621,7 @@ export type Database = {
           source_record_id: string | null
           state: string | null
           street: string | null
+          trade_shows: string[]
           updated_at: string
           vat_number: string | null
           website_url: string | null
@@ -647,6 +648,7 @@ export type Database = {
           source_record_id?: string | null
           state?: string | null
           street?: string | null
+          trade_shows?: string[]
           updated_at?: string
           vat_number?: string | null
           website_url?: string | null
@@ -672,6 +674,7 @@ export type Database = {
           source_record_id?: string | null
           state?: string | null
           street?: string | null
+          trade_shows?: string[]
           updated_at?: string
           vat_number?: string | null
           website_url?: string | null
@@ -2015,6 +2018,25 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      mail_smtp_limits: {
+        Row: {
+          attempts: number
+          started: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          started?: string
+          user_id: string
+        }
+        Update: {
+          attempts?: number
+          started?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       media: {
         Row: {
@@ -3613,6 +3635,160 @@ export type Database = {
         }
         Relationships: []
       }
+      wine_paris_2027_buyers: {
+        Row: {
+          about: string | null
+          allow_meeting: boolean | null
+          bottles: string | null
+          buyer_contact_id: string | null
+          company_name: string | null
+          company_size: string | null
+          country: string | null
+          created_contact: boolean
+          cultures: string | null
+          department: string | null
+          domain: string | null
+          facebook: string | null
+          first_name: string | null
+          fr_regions: string | null
+          ingested_at: string
+          instagram: string | null
+          interests: string | null
+          job_function: string | null
+          last_name: string | null
+          linkedin: string | null
+          main_activity: string | null
+          match_method: string | null
+          matchmaking_message: string | null
+          packaging: string | null
+          phone: string | null
+          position: string | null
+          price_ranges: string | null
+          products: string | null
+          profile_url: string | null
+          raw: Json | null
+          regions_of_interest: string | null
+          twitter: string | null
+          website: string | null
+          wp_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          about?: string | null
+          allow_meeting?: boolean | null
+          bottles?: string | null
+          buyer_contact_id?: string | null
+          company_name?: string | null
+          company_size?: string | null
+          country?: string | null
+          created_contact?: boolean
+          cultures?: string | null
+          department?: string | null
+          domain?: string | null
+          facebook?: string | null
+          first_name?: string | null
+          fr_regions?: string | null
+          ingested_at?: string
+          instagram?: string | null
+          interests?: string | null
+          job_function?: string | null
+          last_name?: string | null
+          linkedin?: string | null
+          main_activity?: string | null
+          match_method?: string | null
+          matchmaking_message?: string | null
+          packaging?: string | null
+          phone?: string | null
+          position?: string | null
+          price_ranges?: string | null
+          products?: string | null
+          profile_url?: never
+          raw?: Json | null
+          regions_of_interest?: string | null
+          twitter?: string | null
+          website?: string | null
+          wp_id: number
+        }
+        Update: {
+          about?: string | null
+          allow_meeting?: boolean | null
+          bottles?: string | null
+          buyer_contact_id?: string | null
+          company_name?: string | null
+          company_size?: string | null
+          country?: string | null
+          created_contact?: boolean
+          cultures?: string | null
+          department?: string | null
+          domain?: string | null
+          facebook?: string | null
+          first_name?: string | null
+          fr_regions?: string | null
+          ingested_at?: string
+          instagram?: string | null
+          interests?: string | null
+          job_function?: string | null
+          last_name?: string | null
+          linkedin?: string | null
+          main_activity?: string | null
+          match_method?: string | null
+          matchmaking_message?: string | null
+          packaging?: string | null
+          phone?: string | null
+          position?: string | null
+          price_ranges?: string | null
+          products?: string | null
+          profile_url?: never
+          raw?: Json | null
+          regions_of_interest?: string | null
+          twitter?: string | null
+          website?: string | null
+          wp_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wine_paris_2027_buyers_buyer_contact_id_fkey"
+            columns: ["buyer_contact_id"]
+            isOneToOne: false
+            referencedRelation: "buyer_contacts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wine_paris_2027_matches: {
+        Row: {
+          buyer_contact_id: string
+          how: string
+          wp_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          buyer_contact_id: string
+          how: string
+          wp_id: number
+        }
+        Update: {
+          buyer_contact_id?: string
+          how?: string
+          wp_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wine_paris_2027_matches_buyer_contact_id_fkey"
+            columns: ["buyer_contact_id"]
+            isOneToOne: false
+            referencedRelation: "buyer_contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wine_paris_2027_matches_wp_id_fkey"
+            columns: ["wp_id"]
+            isOneToOne: false
+            referencedRelation: "wine_paris_2027_buyers"
+            referencedColumns: ["wp_id"]
+          },
+        ]
+      }
       wines: {
         Row: {
           appellation: string | null
@@ -3955,6 +4131,19 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      filter_wp27_contacts: {
+        Args: {
+          _countries: string[]
+          _filters: Json
+          _limit: number
+          _offset: number
+          _q: string
+        }
+        Returns: {
+          row_data: Json
+          total_count: number
+        }[]
+      }
       finalize_campaign_contact_quality: {
         Args: { _campaign_id: string; _minimum_score?: number }
         Returns: {
@@ -4130,6 +4319,11 @@ export type Database = {
       }
       is_exportvins_trial_user: { Args: { _user_id: string }; Returns: boolean }
       is_test_campaign: { Args: { _id: string }; Returns: boolean }
+      mail_smtp_attempt: { Args: { _uid: string }; Returns: boolean }
+      mail_smtp_connect: {
+        Args: { _cipher: string; _email: string; _uid: string }
+        Returns: boolean
+      }
       normalize_campaign_market_country: {
         Args: { _country: string }
         Returns: string
@@ -4304,6 +4498,18 @@ export type Database = {
           total_count: number
         }[]
       }
+      search_wine_paris_2027_contacts: {
+        Args: {
+          _countries: string[]
+          _limit: number
+          _offset: number
+          _q: string
+        }
+        Returns: {
+          row_data: Json
+          total_count: number
+        }[]
+      }
       start_opportunity_notification: {
         Args: { _admin: string; _emails: string[] }
         Returns: string
@@ -4449,6 +4655,10 @@ export type Database = {
         Args: { _operation: string; _request: Json }
         Returns: Json
       }
+      wp27_dom: { Args: { t: string }; Returns: string }
+      wp27_nct: { Args: { t: string }; Returns: string }
+      wp27_nname: { Args: { t: string }; Returns: string }
+      wp27_preferences: { Args: { _contact: string }; Returns: Json }
       wx_arr_union: { Args: { a: string[]; b: string[] }; Returns: string[] }
       wx_claim_deep: {
         Args: { p_batch: string; p_limit?: number; p_top_markets?: number }
