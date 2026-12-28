@@ -219,6 +219,28 @@ Deno.serve(async (req) => {
       }
     }
     const ranked=rankCandidates(contacts.filter(c=>!crmIds.has(c.id)),enriched,profile,wines??[],historic);
+    // Each declaration stays separate. Never sum signals across representatives.
+    const wpRows = new Map<string,any[]>();
+    try {
+      const eligible = new Set(contacts.filter(c=>!crmIds.has(c.id)).map(c=>c.id));
+      for(let offset=0;offset<30000;offset+=500){
+        const {data: rows,error:wpError}=await supabase.from("wine_paris_2027_buyers")
+          .select("buyer_contact_id,main_activity,fr_regions,products,price_ranges,cultures,packaging")
+          .in("country",variants).not("buyer_contact_id","is",null)
+          .neq("match_method","excluded_test").order("wp_id").range(offset,offset+499);
+        if(wpError)throw wpError;
+        for(const {buyer_contact_id:id,...prefs} of rows??[]){
+          if(!eligible.has(id))continue;
+          const list=wpRows.get(id)??[];
+          list.push({prefs,bonus:wp27Priority(prefs,profile,wines??[])});
+          wpRows.set(id,list);
+        }
+        if((rows??[]).length<500)break;
+      }
+    } catch { wpRows.clear(); console.warn("Wine Paris signals unavailable, using base ranking"); }
+    for(const entries of wpRows.values())entries.sort((a,b)=>b.bonus-a.bonus);
+    for(const candidate of ranked)candidate.priority+=wpRows.get(candidate.id)?.[0]?.bonus??0;
+    ranked.sort((a,b)=>b.priority-a.priority);
     // Give OpenAI real business signals, not only company names or websites.
     const selected=ranked.slice(0,85);
     const compactContacts=compactCandidates(selected);
@@ -244,11 +266,12 @@ Deno.serve(async (req) => {
       }))),
       "MARCHÉ",marketName,
       "CRITÈRES COMMERCIAUX COMPLÉMENTAIRES (si présents, données métier seulement)",String(reqRow.admin_note??"").slice(0,3500),
-      "ENTREPRISES CANDIDATES ("+compactContacts.length+")",JSON.stringify(compactContacts),
+      "ENTREPRISES CANDIDATES ("+compactContacts.length+")",JSON.stringify(compactContacts.map(c=>({...c,wine_paris_2027:wpRows.get(c.id)?.slice(0,4).map(x=>x.prefs)}))),
       "Choisis uniquement des IDs de cette liste et classe les entreprises les plus pertinentes."
     ].join("\n\n");
 
-    const parsed = await callOpenAI(systemPrompt, userPrompt);
+    const wpInstruction="Wine Paris 2027 : chaque objet de wine_paris_2027 est une déclaration distincte au sein de la société. Pour le score sur 10, valorise une région recherchée compatible avec les cuvées, surtout si les produits, certifications, conditionnements et gammes concordent dans la même déclaration. Ne combine pas les critères de participants différents. Mentionne Wine Paris 2027 dans le motif si déterminant. Ce ne sont ni des références du portefeuille, ni une intention d'achat auprès du domaine, ni une preuve d'importation directe. Pas de seuil EXW déduit des gammes qualitatives. Aucune pénalité en cas de donnée absente.";
+    const parsed = await callOpenAI(systemPrompt+"\n"+wpInstruction, userPrompt);
 
     if (!Array.isArray(parsed?.shortlist)) throw new Error("LLM response missing shortlist");
     const candidateById=new Map(selected.map(c=>[c.id,c]));
@@ -375,3 +398,25 @@ Deno.serve(async (req) => {
     return json({ error: String(err?.message ?? err) }, 500);
   }
 });
+
+function wp27Priority(pref:any, profile:any, wines:any[]) {
+  const regions = String(pref.fr_regions || "").split("/").filter(Boolean).map(normalizeText);
+  const products = String(pref.products || "").split(/;\s*/);
+  const labels = String(pref.cultures || "").split(/;\s*/);
+  return Math.max(0,...(wines.length?wines:[{}]).map(w=>{
+    const location = normalizeText([profile?.location,profile?.aoc,w.appellation].join(" "))
+      .replace(/\b(burgundy|chablis)\b/g,"bourgogne")
+      .replace(/\b(corbieres|minervois|pic saint loup|faugeres|saint chinian|pays d oc|terrasses du larzac)\b/g,"languedoc")
+      .replace(/\b(cotes du rhone|rhone valley)\b/g,"vallee du rhone");
+    const region = regions.some(r=>(" "+location+" ").includes(" "+(r==="vallee de la loire"?"loire":r)+" "));
+    const color = normalizeText(w.color);
+    const style = (/^(rouge|red)$/.test(color)&&products.includes("Still wine - Red")) ||
+      (/^rose$/.test(color)&&products.includes("Still wine - Rose")) ||
+      (/^(blanc|white)$/.test(color)&&products.some(p=>p.startsWith("Still wine - ")&&p.endsWith("white"))) ||
+      (/^(effervescent|sparkling)$/.test(color)&&products.includes("Sparkling wine"));
+    const certified = (w.organic===true&&labels.includes("Organic agriculture")) ||
+      (w.is_biodynamic===true&&labels.includes("Biodynamic agriculture")) ||
+      (w.is_natural===true&&labels.includes("Plain or natural"));
+    return (region?12:0)+(style?2:0)+(certified?3:0);
+  }));
+}
