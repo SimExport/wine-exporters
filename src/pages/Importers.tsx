@@ -80,6 +80,7 @@ interface BuyerContact {
   created_at: string;
   updated_at: string;
   profile_highlights?: string[];
+  trade_shows?: string[];
 }
 
 
@@ -96,6 +97,13 @@ const Importers = () => {
   const { t, i18n } = useTranslation();
   const localeCode = i18n.language.startsWith('en') ? 'en-US' : 'fr-FR';
   const [selectedCountry, setSelectedCountry] = useState<string>('');
+  const [wineParis, setWineParis] = useState(false);
+  const searchRpc = wineParis ? 'search_wine_paris_2027_contacts' : 'search_buyer_contacts';
+  const hasMarket = Boolean(selectedCountry) || wineParis;
+  const resolveMarket = (code: string) => !code && wineParis
+    ? { dbAliases: [] as string[] }
+    : COUNTRIES.find(c => c.code === code);
+  const requestId = useRef(0);
   const contactsSectionRef = useRef<HTMLDivElement>(null);
   const [totalDbContacts, setTotalDbContacts] = useState<number>(0);
   const [contacts, setContacts] = useState<BuyerContact[]>([]);
@@ -135,11 +143,11 @@ const Importers = () => {
   const [selecting, setSelecting] = useState(false);
   const operationRef = useRef(false);
   const filterRef = useRef('');
-  filterRef.current = `${selectedCountry}|${searchQuery}`;
+  filterRef.current = `${wineParis}|${selectedCountry}|${searchQuery}`;
   const capRef = useRef(cap);
   capRef.current = cap;
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-  useEffect(() => { setSelectedIds(new Set()); }, [selectedCountry, searchQuery]);
+  useEffect(() => { setSelectedIds(new Set()); }, [selectedCountry, searchQuery, wineParis]);
   useEffect(() => { setSelectedIds(prev => boundedSelection(prev, cap)); }, [cap]);
   const boundedIds = boundedSelection(selectedIds, cap);
   const effectiveSelectionCount = boundedIds.size;
@@ -156,7 +164,7 @@ const Importers = () => {
   };
   const clearSelection = () => setSelectedIds(new Set());
   const selectFirstContacts = async () => {
-    const country = COUNTRIES.find(c => c.code === selectedCountry);
+    const country = resolveMarket(selectedCountry);
     const count = exportCount(cap, totalCount);
     if (!country || !count || operationRef.current) return;
     operationRef.current = true;
@@ -165,7 +173,7 @@ const Importers = () => {
     try {
       const ids = await firstResultIds(count, async (offset, limit) => {
         if (filterRef.current !== filter) throw new Error('Filters changed');
-        const res = await (supabase.rpc as any)('search_buyer_contacts', {
+        const res = await (supabase.rpc as any)(searchRpc, {
           _countries: country.dbAliases, _q: searchQuery || '', _offset: offset, _limit: limit,
         }).select('row_data->>id');
         if (res.error) throw res.error;
@@ -231,7 +239,9 @@ const Importers = () => {
     }
   };
   const fetchContacts = async (countryCode: string, page = 1, limit = 20) => {
-    if (!countryCode) {
+    const request = ++requestId.current;
+    if (!countryCode && !wineParis) {
+      setLoading(false);
       setContacts([]);
       setTotalCount(0);
       return;
@@ -242,7 +252,7 @@ const Importers = () => {
       const to = from + limit - 1;
 
       // Find the English name from the country code
-      const country = COUNTRIES.find(c => c.code === countryCode);
+      const country = resolveMarket(countryCode);
       if (!country) {
         setContacts([]);
         setTotalCount(0);
@@ -254,7 +264,7 @@ const Importers = () => {
       let count: number | null = null;
       {
         // Server-side ordering: enriched profiles first, then alphabetical.
-        const res = await (supabase.rpc as any)('search_buyer_contacts', {
+        const res = await (supabase.rpc as any)(searchRpc, {
           _countries: country.dbAliases, _q: searchQuery || '', _offset: from, _limit: limit,
         });
         error = res.error;
@@ -262,7 +272,10 @@ const Importers = () => {
         data = rows.map(r => r.row_data);
         count = rows[0]?.total_count ?? 0;
       }
+      if (request !== requestId.current) return;
       if (error) {
+        setContacts([]);
+        setTotalCount(0);
         console.error('Error fetching contacts:', error);
         toast({
           title: t('common.error'),
@@ -274,35 +287,33 @@ const Importers = () => {
       setContacts(data || []);
       setTotalCount(count || 0);
     } catch (error) {
-      console.error('Error:', error);
-      toast({
-        title: t('common.error'),
-        description: t('importers.genericError'),
-        variant: 'destructive'
-      });
+      if (request !== requestId.current) return;
+      setContacts([]);
+      setTotalCount(0);
+      toast({ title: t('common.error'), description: t('importers.genericError'), variant: 'destructive' });
     } finally {
-      setLoading(false);
+      if (request === requestId.current) setLoading(false);
     }
   };
   useEffect(() => {
     setCurrentPage(1);
     fetchContacts(selectedCountry, 1, itemsPerPage);
-  }, [selectedCountry, itemsPerPage, searchQuery]);
+  }, [selectedCountry, itemsPerPage, searchQuery, wineParis]);
   useEffect(() => {
     fetchContacts(selectedCountry, currentPage, itemsPerPage);
   }, [currentPage]);
   useEffect(() => {
-    if (selectedCountry && contactsSectionRef.current) {
+    if (hasMarket && contactsSectionRef.current) {
       // Defer to next frame so the section is rendered before scrolling.
       requestAnimationFrame(() => {
         contactsSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     }
-  }, [selectedCountry]);
+  }, [selectedCountry, wineParis]);
   const performExport = async (limit: number, mode: 'country' | 'selection' = 'country', format: 'csv' | 'xlsx' = 'xlsx') => {
     limit = exportCount(exportCredits, Math.min(limit, mode === 'selection' ? boundedIds.size : totalCount));
-    if (!selectedCountry || limit <= 0 || operationRef.current) return;
-    const country = COUNTRIES.find(c => c.code === selectedCountry);
+    if (!hasMarket || limit <= 0 || operationRef.current) return;
+    const country = resolveMarket(selectedCountry);
     if (!country) return;
     operationRef.current = true;
     setExporting(true);
@@ -349,7 +360,7 @@ const Importers = () => {
           const collected: any[] = [];
           let offset = 0;
           while (collected.length < limit) {
-            const res = await (supabase.rpc as any)('search_buyer_contacts', {
+            const res = await (supabase.rpc as any)(searchRpc, {
               _countries: country.dbAliases, _q: searchQuery || '', _offset: offset, _limit: Math.min(PAGE, limit - collected.length),
             });
             if (res.error) { error = res.error; break; }
@@ -382,7 +393,7 @@ const Importers = () => {
       }
       data = (data || []).map(c => ({ ...c, ...buildExportEmailColumns(c?.email, enrichmentById.get(c?.id)) }));
       const headers = ['company_name', 'country', 'city', 'email', 'emails_additionnels', 'decideurs', 'emails_decideurs', 'phone', 'website_url', 'street', 'postal_code', 'state'];
-      const fileBase = `contacts_${selectedCountry}_${new Date().toISOString().split('T')[0]}`;
+      const fileBase = `contacts_${wineParis ? "WP2027_" : ""}${selectedCountry || "world"}_${new Date().toISOString().split('T')[0]}`;
 
       if (format === 'xlsx') {
         const rows = (data || []).map(contact =>
@@ -541,6 +552,13 @@ const Importers = () => {
       {/* Compact market picker + search first */}
       <div className="we-filter-panel we-importer-search flex flex-col gap-3 sm:flex-row sm:items-center">
         <ImporterCountryPicker value={selectedCountry} onChange={setSelectedCountry} />
+        <Button type="button" aria-pressed={wineParis}
+          variant={wineParis ? 'default' : 'outline'}
+          disabled={exporting || selecting}
+          className="shrink-0 h-12 gap-2"
+          onClick={() => { setCurrentPage(1); setSelectedIds(new Set()); setContacts([]); setTotalCount(0); setWineParis(value => !value); }}>
+          {wineParis && <Check className="h-4 w-4" aria-hidden="true" />} Wine Paris 2027
+        </Button>
         <div className="relative flex-1 min-w-0 w-full">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
           <Input
@@ -548,30 +566,30 @@ const Importers = () => {
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder={t('importers.search.placeholder')}
             aria-label={t('importers.search.placeholder')}
-            disabled={!selectedCountry}
+            disabled={!hasMarket}
             className="pl-10 h-12 text-[15px]"
           />
         </div>
       </div>
-      {!selectedCountry && (
+      {!hasMarket && (
         <p className="mt-2 text-sm text-muted-foreground">{t('importerProfile.searchDisabledHint')}</p>
       )}
-      {selectedCountry && (
+      {hasMarket && (
         <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">{t('importers.search.coverageHint')}</p>
       )}
 
       {/* Selected country info */}
-      {selectedCountry && (
+      {hasMarket && (
         <div ref={contactsSectionRef} className="we-importer-market flex items-center justify-between gap-3 mt-5 mb-3 scroll-mt-4 flex-wrap">
           <div className="flex items-center gap-3 flex-wrap">
             <span className="flex items-center gap-2 font-display text-[22px] leading-tight font-bold text-white">
-              <CountryFlag code={COUNTRIES.find(c => c.code === selectedCountry)?.isoA2} />
-              {i18n.language.startsWith('en') ? COUNTRIES.find(c => c.code === selectedCountry)?.englishName : COUNTRIES.find(c => c.code === selectedCountry)?.name}
+              {selectedCountry && <CountryFlag code={COUNTRIES.find(c => c.code === selectedCountry)?.isoA2} />}
+              {!selectedCountry ? (i18n.language.startsWith('en') ? 'All markets' : 'Tous les marchés') : i18n.language.startsWith('en') ? COUNTRIES.find(c => c.code === selectedCountry)?.englishName : COUNTRIES.find(c => c.code === selectedCountry)?.name}
             </span>
             <span className="rounded-full bg-[#6E252C] px-3 py-1.5 text-[13px] font-semibold text-white">
               {t('importers.selected.contactsCount', { count: totalCount })}
             </span>
-            <Button variant="ghost" size="sm" onClick={() => setSelectedCountry('')} className="text-[12px] h-8 px-2 text-white hover:bg-[#6E252C] hover:text-white">
+            <Button variant="ghost" size="sm" onClick={() => { setSelectedCountry(''); setWineParis(false); setSearchInput(''); setSearchQuery(''); }} className="text-[12px] h-8 px-2 text-white hover:bg-[#6E252C] hover:text-white">
               {t('importers.selected.clearFilter')}
             </Button>
           </div>
@@ -623,7 +641,7 @@ const Importers = () => {
 
       {/* Main Content */}
       <Card className="we-importer-list overflow-hidden">
-        {!selectedCountry ? <div className="p-12 text-center text-muted-foreground">
+        {!hasMarket ? <div className="p-12 text-center text-muted-foreground">
             {t('importers.table.selectMarketHint')}
           </div> : loading ? <BrandLoading compact label={t('importers.loadingProtected')} /> : contacts.length === 0 ? <div className="p-12 text-center text-muted-foreground">
             {searchQuery ? t('importers.search.noResults') : t('importers.table.noResultsForCountry')}
@@ -685,6 +703,9 @@ const Importers = () => {
                           <Button variant="link" className="h-auto max-w-full justify-start whitespace-normal p-0 text-left font-display text-[18px] leading-tight font-bold break-words" onClick={() => setActiveContact(contact)} aria-label={t('importerProfile.open', { name: contact.company_name || t('importerProfile.unnamed') })}>
                             {contact.company_name || t('importerProfile.unnamed')}
                           </Button>
+                          {contact.trade_shows?.includes('wine_paris_2027') && (
+                            <Badge variant="outline" className="mt-1.5 flex w-fit border-primary/30 text-primary">Wine Paris 2027</Badge>
+                          )}
                           {contact.profile_highlights?.length ? <p className="mt-1.5 text-[13px] leading-relaxed font-normal text-muted-foreground break-words" title={contact.profile_highlights.slice(0,3).join(' · ')}>{contact.profile_highlights.slice(0,3).join(' · ')}</p> : null}
                           {(contact as any).is_enriched && (
                             <span className="mt-2 flex w-fit items-center gap-1.5 rounded-full bg-[#EEF9C8] px-2.5 py-1 text-[12px] font-bold text-[#3E5406]">
