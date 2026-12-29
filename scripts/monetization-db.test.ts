@@ -162,6 +162,14 @@ async function phaseTwoFixture() {
   INSERT INTO public.buyer_contacts VALUES('${B1}'),('${B2}'),('${B3}');
   CREATE TABLE wine_mcp_private.contact_unlocks(user_id uuid,buyer_contact_id uuid,cycle_end date,unlocked_at timestamptz);
   INSERT INTO wine_mcp_private.contact_unlocks VALUES('${U}','${B1}',current_date-30,now()-interval '2 months');`);
+  await db.exec(`CREATE FUNCTION public.billing_sync(_user_id uuid,_s jsonb) RETURNS void LANGUAGE plpgsql AS $$
+ DECLARE st text := _s->>'status';
+ BEGIN
+  IF st IN ('active','trialing','past_due','unpaid') AND _s->>'current_period_end' IS NOT NULL THEN
+    UPDATE user_credits SET next_reset_date = ((_s->>'current_period_end')::timestamptz AT TIME ZONE 'Europe/Paris')::date
+     WHERE user_id = _user_id;
+  END IF;
+ END $$;`);
   await db.exec(await readFile(new URL('../supabase/migrations/20261229133311_credit_packs_annual_p2_foundation.sql',import.meta.url),'utf8'));
   return db;
  } catch (e) { await db.close(); throw e; }
@@ -233,5 +241,17 @@ test('P2 importer registry: insufficient credit never grants; cross-account acce
   assert.equal(await scalar(db,`SELECT count(*) FROM billing_private.importer_unlocks WHERE user_id='${U}' AND buyer_contact_id='${B2}'`),0);
   await db.exec(`SELECT public.sync_billing_account('${V}','cus_v','sub_v','month',19900,'active',now()+interval '1 month');`);
   assert.equal((await scalar(db,`SELECT billing_private.charge_importer_unlocks('${V}',ARRAY['${B1}'::uuid],'mcp')`)).credits_used,1);
+ }finally{await db.close();}
+});
+
+test('Annual invoice snapshots preserve the monthly importer reset, monthly snapshots retain Stripe dates',async()=>{
+ const db=await phaseTwoFixture();try{
+  const snapshot=(interval:string)=>`SELECT public.billing_sync('${U}',jsonb_build_object('status','active','billing_interval','${interval}','current_period_end',current_date+365))`;
+  await db.exec(`UPDATE public.user_credits SET next_reset_date=current_date+8 WHERE user_id='${U}';`+snapshot('year'));
+  assert.equal(await scalar(db,`SELECT next_reset_date-current_date FROM public.user_credits WHERE user_id='${U}'`),8);
+  await db.exec(snapshot('month'));
+  assert.equal(await scalar(db,`SELECT next_reset_date-current_date FROM public.user_credits WHERE user_id='${U}'`),365);
+  await db.exec(snapshot('year'));
+  assert.equal(await scalar(db,`SELECT next_reset_date=(current_date+interval '1 month')::date FROM public.user_credits WHERE user_id='${U}'`),true);
  }finally{await db.close();}
 });

@@ -217,3 +217,19 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $$
 $$;
 REVOKE ALL ON FUNCTION public.annual_checkout_ready() FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.annual_checkout_ready() TO service_role;
+
+-- Annual invoicing does not move the monthly contact allowance to next year.
+DO $guard$
+DECLARE body text; prev text := $prev$IF st IN ('active','trialing','past_due','unpaid') AND _s->>'current_period_end' IS NOT NULL THEN
+    UPDATE user_credits SET next_reset_date = ((_s->>'current_period_end')::timestamptz AT TIME ZONE 'Europe/Paris')::date
+     WHERE user_id = _user_id;$prev$;
+BEGIN
+ SELECT pg_get_functiondef('public.billing_sync(uuid,jsonb)'::regprocedure) INTO body;
+ IF position(prev in body)=0 THEN RAISE EXCEPTION 'Review billing_sync before changing the renewal date'; END IF;
+ EXECUTE replace(body,prev,$new$IF _s->>'billing_interval' = 'year' THEN
+    UPDATE user_credits SET next_reset_date=(current_date+interval '1 month')::date
+    WHERE user_id=_user_id AND (next_reset_date IS NULL OR next_reset_date > current_date + interval '1 month');
+  ELSIF st IN ('active','trialing','past_due','unpaid') AND _s->>'current_period_end' IS NOT NULL THEN
+    UPDATE user_credits SET next_reset_date = ((_s->>'current_period_end')::timestamptz AT TIME ZONE 'Europe/Paris')::date
+     WHERE user_id = _user_id;$new$);
+END $guard$;

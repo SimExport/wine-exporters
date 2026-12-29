@@ -34,6 +34,7 @@ export async function snapshot(stripe: any, sub: any) {
   const s: Record<string, unknown> = {
     customer: idOf(sub.customer), subscription: sub.id, status: sub.status,
     price_id: idOf(item?.price), unit_amount: item?.price?.unit_amount ?? null, currency: item?.price?.currency ?? null,
+    billing_interval: item?.price?.recurring?.interval ?? null,
     current_period_end: iso(item?.current_period_end ?? sub.current_period_end),
     cancel_at_period_end: Boolean(sub.cancel_at_period_end),
   };
