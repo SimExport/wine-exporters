@@ -55,8 +55,10 @@ export function createCheckoutHandler({
         const ready = await admin.rpc("annual_checkout_ready");
         if (ready.error || ready.data !== true) return json({error: "annual_unavailable"}, 503);
       }
-      // Extraction is phase 2 until shared unlock semantics are reviewed.
-      if (pack?.kind === "export") return json({ error: "phase_two" }, 409);
+      if (pack?.kind === "export") {
+        const ready = await admin.rpc("importer_credit_ready");
+        if (ready.error || ready.data !== true) return json({error: "importer_credits_unavailable"}, 409);
+      }
       const stripe = new Stripe(env("STRIPE_SECRET_KEY")!);
       if (
         env("MONETIZATION_ALLOW_LIVE") !== "true" &&

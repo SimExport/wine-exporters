@@ -66,7 +66,7 @@ function endpointFixture({founding=false,active=true,enabled=true,live=false}={}
   select:()=>({eq:()=>({single:async()=>({data:{stripe_customer_id:'cus_u'}}),maybeSingle:async()=>({data:{founding}})})}),
   insert:async(data:any)=>{calls.push(['order',data]);return {};},update:()=>({eq:async()=>({})}),
  })};
- const env=(key:string)=>({MONETIZATION_ENABLED:String(enabled),STRIPE_SECRET_KEY:live?'sk_live_placeholder':'sk_test_placeholder',STRIPE_PORTAL_STANDARD:'bpc_standard',STRIPE_PORTAL_FOUNDING:'bpc_founding',STRIPE_PRICE_STANDARD_ANNUAL:'price_standard',STRIPE_PRICE_FOUNDING_ANNUAL:'price_founding',STRIPE_PRICE_SEARCH_1:'price_search'} as Record<string,string>)[key];
+ const env=(key:string)=>({MONETIZATION_ENABLED:String(enabled),STRIPE_SECRET_KEY:live?'sk_live_placeholder':'sk_test_placeholder',STRIPE_PORTAL_STANDARD:'bpc_standard',STRIPE_PORTAL_FOUNDING:'bpc_founding',STRIPE_PRICE_STANDARD_ANNUAL:'price_standard',STRIPE_PRICE_FOUNDING_ANNUAL:'price_founding',STRIPE_PRICE_SEARCH_1:'price_search',STRIPE_PRICE_EXPORT_100:'price_100',STRIPE_PRICE_EXPORT_500:'price_500',STRIPE_PRICE_EXPORT_1000:'price_1000'} as Record<string,string>)[key];
  const stripe:any={customers:{retrieve:async()=>({email:'user@example.com'})},subscriptions:{list:async()=>({data:active?[activeSub]:[],has_more:false})},
  prices:{retrieve:async(id:string)=>({active:true,currency:'eur',unit_amount:id==='price_search'?3900:id==='price_founding'?99000:199000,recurring:id==='price_search'?null:{interval:'year',interval_count:1}})},
  checkout:{sessions:{create:async(data:any,options:any)=>{calls.push(['checkout',data,options]);return {id:'cs_u',url:'https://checkout.stripe.com/test'};}}},
@@ -118,4 +118,15 @@ test('annual checkout remains closed until annual allowances are enabled',async(
  const f=endpointFixture(); f.admin.rpc=async()=>({data:false});
  assert.equal((await f.invoke({sku:'annual'})).status,503);
  assert.equal(f.calls.length,0);
+});
+
+test('Importer packs require the ledger and use server prices and quantities',async()=>{
+ for(const [units,amount] of [[100,1900],[500,4900],[1000,7900]]){
+  const f=endpointFixture();
+  f.admin.rpc=async(name:string)=>({data:name==='importer_credit_ready'});
+  f.stripe.prices.retrieve=async(id:string)=>{assert.equal(id,'price_'+units);return {active:true,currency:'eur',unit_amount:amount,recurring:null};};
+  assert.equal((await f.invoke({sku:'export_'+units,units:99999,amount:0})).status,200);
+  const order=f.calls.find(c=>c[0]==='order')[1];
+  assert.deepEqual([order.units,order.amount,order.kind],[units,amount,'export']);
+ }
 });

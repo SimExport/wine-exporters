@@ -12,7 +12,7 @@ Cette branche reprend #9 et #10 sur la facturation du 24 décembre. Le document 
 
 ## Références Stripe de production
 
-Identifiants publics des objets préparés, hors clés privées. Les packs export sont bloqués côté serveur.
+Identifiants publics des objets préparés, hors clés privées. Les packs export nécessitent le registre partagé actif.
 
 ```
 STRIPE_PRICE_EXPORT_1000=price_1Us0QhK7E7uiZKC0wdrt3nll
@@ -32,3 +32,7 @@ STRIPE_PRICE_STANDARD_MONTHLY=price_1T17dgK7E7uiZKC0kOXpLP7Y
 STRIPE_PORTAL_STANDARD=bpc_1Us0TKK7E7uiZKC0BMxl0z0M
 STRIPE_PORTAL_FOUNDING=bpc_1Us0TOK7E7uiZKC07bvyn8Ti
 ```
+
+## Exports et IA
+
+Appliquer la troisième migration après les deux premières. La consultation, les filtres et le CRM restent gratuits. Tester la reprise des contacts MCP, les exports CSV et Excel et la lecture à solde nul. Les anciens exports par quantité ne permettent pas de reconstituer les identifiants. Lors du déploiement coordonné, activer persistent_importer_unlocks et VITE_IMPORTER_CREDITS_ENABLED avec la monétisation. Les anciens clients ouverts doivent être rechargés. Les lots sont débités uniquement après épuisement des crédits inclus. Conserver le registre actif après la première vente.

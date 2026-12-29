@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
-import { billingCopy, monetizationEnabled, PACKS, type CreditKind } from '@/lib/monetization';
+import { billingCopy, monetizationEnabled, sharedImporterCredits, PACKS, type CreditKind } from '@/lib/monetization';
 export function useBillingCopy() {
  const { i18n } = useTranslation();
  return billingCopy[i18n.language.startsWith('fr') ? 'fr' : 'en'];
@@ -25,8 +25,8 @@ export function CreditPacks({ kind }: { kind: CreditKind }) {
   <DialogContent><DialogHeader><DialogTitle>{text.add[kind]}</DialogTitle></DialogHeader>
    <p className="text-sm text-muted-foreground">{text.terms}</p>
    <div className="grid gap-3">{Object.entries(PACKS).filter(([,p]) => p.kind === kind).map(([sku,p]) =>
-    <Button key={sku} variant="outline" disabled={busy || kind === 'export'} onClick={() => checkout(sku)}>
-     {p.units} {p.units === 1 ? text.one[kind] : text.units[kind]} — {p.amount/100} € {text.tax} {kind === 'export' ? `· ${text.phaseTwo}` : ''}
+    <Button key={sku} variant="outline" disabled={busy || (kind === 'export' && !sharedImporterCredits)} onClick={() => checkout(sku)}>
+     {p.units} {p.units === 1 ? text.one[kind] : text.units[kind]} — {p.amount/100} € {text.tax} {kind === 'export' && !sharedImporterCredits ? `· ${text.phaseTwo}` : ''}
     </Button>)}</div>
   </DialogContent></Dialog>;
 }

@@ -267,3 +267,75 @@ test('Importer credit billing rejects in-app profile views at positive and zero 
   }
  }finally{await db.close();}
 });
+
+test('Export and MCP share paid IDs, including zero balance, unavailable contacts, retry and rollback',async()=>{
+ const db=await phaseTwoFixture();try{
+ await db.exec(`CREATE TABLE public.billing_accounts(user_id uuid,stripe_customer_id text,stripe_subscription_id text,unit_amount int,status text,current_period_end timestamptz,access_closed_at timestamptz,price_id text);
+ CREATE TABLE wine_mcp_private.contact_unlock_requests(user_id uuid,request_id uuid,cycle_end date,buyer_ids uuid[]);
+ CREATE FUNCTION wine_mcp_private.contact_payload(id uuid) RETURNS jsonb LANGUAGE sql AS $$ SELECT CASE WHEN id<>'${B3}'::uuid THEN jsonb_build_object('id',id) END $$;
+ CREATE OR REPLACE FUNCTION wine_mcp_private.discovery(uid uuid,op text,args jsonb) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $body$
+declare result jsonb; payload jsonb; row_data jsonb; contacts jsonb:='[]'; b_id uuid; ids uuid[]; rid uuid; req wine_mcp_private.contact_unlock_requests; replay boolean:=false;
+ balance integer; reset_date date; cost integer:=0; n integer; off integer; q text; market_filter text; wanted_id uuid; exists_unlock boolean; deadline_state text;
+begin
+ if uid is null or jsonb_typeof(args) is distinct from 'object' then raise exception 'invalid request'; end if;
+ if op='get_account_credits' or op='unlock_importer_contacts' then
+  perform billing_private.refresh_month(uid);
+  select export_credits,next_reset_date into balance,reset_date from public.user_credits where user_id=uid for update;
+  if op='get_account_credits' then return jsonb_build_object('export_credits',balance,'next_reset_date',reset_date,'credit_rule','One credit per newly unlocked importer with usable contact information per cycle. Search and profile consultation are free.'); end if;
+  if args->'confirm_credit_spend' is distinct from 'true'::jsonb then raise exception 'confirmation required'; end if;
+  rid:=(args->>'request_id')::uuid;
+  if rid is null or jsonb_typeof(args->'ids') is distinct from 'array' or jsonb_array_length(args->'ids') not between 1 and 10 then raise exception 'invalid unlock request'; end if;
+  select array_agg(distinct v::uuid order by v::uuid) into ids from jsonb_array_elements_text(args->'ids') v;
+  if ids is null or array_position(ids,null) is not null then raise exception 'invalid importer IDs'; end if;
+  select * into req from wine_mcp_private.contact_unlock_requests where user_id=uid and request_id=rid;
+  if found then
+   if req.buyer_ids<>ids or req.cycle_end<>reset_date then raise exception 'request id conflict or expired cycle'; end if;
+   replay:=true;
+  end if;
+  -- All grants for this user serialize on the same credit row. Deduplication is account-wide for MCP.
+  foreach b_id in array ids loop
+   if not exists(select 1 from public.buyer_contacts where id=b_id) then raise exception 'importer unavailable'; end if;
+   exists_unlock:=exists(select 1 from wine_mcp_private.contact_unlocks where user_id=uid and buyer_contact_id=b_id and cycle_end=reset_date);
+   row_data:=wine_mcp_private.contact_payload(b_id);
+   if row_data is null or (replay and not exists_unlock) then
+    contacts:=contacts||jsonb_build_array(jsonb_build_object('id',b_id,'contact_available',false,'credits_used',0));
+   else
+    if not exists_unlock then
+     insert into wine_mcp_private.contact_unlocks(user_id,buyer_contact_id,cycle_end) values(uid,b_id,reset_date);
+     cost:=cost+1;
+    end if;
+    contacts:=contacts||jsonb_build_array(row_data||jsonb_build_object('contact_available',true,'credits_used',case when exists_unlock then 0 else 1 end));
+   end if;
+  end loop;
+  if balance<cost then raise exception 'insufficient credits'; end if;
+  if cost>0 then
+   update public.user_credits set export_credits=export_credits-cost,updated_at=now() where user_id=uid;
+   balance:=balance-cost;
+  end if;
+  if not replay then insert into wine_mcp_private.contact_unlock_requests(user_id,request_id,cycle_end,buyer_ids) values(uid,rid,reset_date,ids); end if;
+  return jsonb_build_object('contacts',contacts,'credits_used',cost,'credits_remaining',balance,'next_reset_date',reset_date,'replayed',replay);
+ end if;
+
+ return null; end $body$;`);
+ await db.exec(await readFile(new URL('../supabase/migrations/20261229133312_credit_packs_annual_importers.sql',import.meta.url),'utf8'));
+ const exp=(id:string)=>`SELECT public.charge_importer_export(ARRAY['${id}'::uuid])`;
+ const mcp=(id:string)=>`SELECT wine_mcp_private.discovery('${U}','unlock_importer_contacts','{"confirm_credit_spend":true,"request_id":"${id}","ids":["${id}"]}')`;
+ await assert.rejects(db.exec(exp(B2)),/export unavailable/);
+ await db.exec(`DELETE FROM billing_private.importer_unlocks; UPDATE billing_private.phase2_settings SET persistent_importer_unlocks=true;
+ UPDATE public.user_credits SET export_credits=1 WHERE user_id='${U}';
+ INSERT INTO public.credit_orders(id,user_id,customer_id,session_id,price_id,sku,kind,units,amount)
+ VALUES('${R}','${U}','cus_u','session','p','export_100','export',100,1900);
+ SELECT public.fulfill_credit_order('${R}','session','payment',now());
+ UPDATE public.credit_purchases SET remaining=1;
+ SET ROLE authenticated;`);
+ assert.equal((await scalar(db,exp(B1))).credits_remaining,1);
+ await db.exec('RESET ROLE');
+ assert.equal((await scalar(db,mcp(B1))).credits_used,0);
+ assert.equal((await scalar(db,mcp(B3))).credits_used,0);
+ assert.equal((await scalar(db,mcp(B2))).credits_remaining,0);
+ assert.equal((await scalar(db,mcp(B2))).credits_used,0);
+ assert.equal((await scalar(db,exp(B2))).credits_used,0);
+ await assert.rejects(db.exec(exp(B3)),/insufficient credits/);
+ assert.equal(await scalar(db,'SELECT count(*)::int FROM billing_private.importer_unlocks'),2);
+ }finally{await db.close();}
+});
