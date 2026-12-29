@@ -1,3 +1,7 @@
+import { AnnualBilling } from '@/components/billing/AnnualBilling';
+import { WalletSummary } from '@/components/billing/WalletSummary';
+import { useBillingCopy } from '@/components/billing/CreditPacks';
+import { monetizationEnabled } from '@/lib/monetization';
 import { BrandLoading } from '@/components/BrandLoading';
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -17,6 +21,7 @@ import { toast } from 'sonner';
 
 const Billing = () => {
   const { t, i18n } = useTranslation();
+  const billingText = useBillingCopy();
   const { user } = useAuth();
   const { hasPaidAccess, loading: subscriptionLoading } = useSubscription();
   const { credits, loading: creditsLoading, campaignCredits, searchCredits, exportCredits, resetDateLabel } = useCredits();
@@ -25,6 +30,8 @@ const Billing = () => {
   const [portalLoading, setPortalLoading] = useState(false);
   const [subscriptionData, setSubscriptionData] = useState<{
     subscribed: boolean;
+    billing_interval?: string;
+    amount?: number;
     subscription_plan: string | null;
     subscription_end: string | null;
     status: string | null;
@@ -37,6 +44,7 @@ const Billing = () => {
 
   // Check for success/cancel params
   useEffect(() => {
+    if (searchParams.get('credits') === 'true' || searchParams.get('subscription_pending') === 'true') { toast.info(billingText.processing); checkSubscription(); }
     if (searchParams.get('success') === 'true') {
       toast.success(t('billing.successToast'));
       checkSubscription();
@@ -199,6 +207,8 @@ const Billing = () => {
 
       <Separator />
 
+      <WalletSummary history />
+      {subscriptionData?.billing_interval !== 'year' && <AnnualBilling subscribed={Boolean(isSubscribed)} />}
       {unpaid && (
         <Card className="border-orange-300 bg-orange-50">
           <CardContent className="p-6 flex flex-col sm:flex-row sm:items-center gap-4">
@@ -231,7 +241,7 @@ const Billing = () => {
           <CardContent className="space-y-4">
             <div>
               <p className="we-stat-number text-foreground">
-                {t('billing.premium.price')} <span className="text-base font-normal text-muted-foreground">{t('billing.premium.priceUnit')}</span>
+                {subscriptionData?.amount ? `${subscriptionData.amount / 100} € ${billingText.tax}` : t('billing.premium.price')} <span className="text-base font-normal text-muted-foreground">{subscriptionData?.billing_interval === 'year' ? billingText.annual : t('billing.premium.priceUnit')}</span>
               </p>
             </div>
             <ul className="space-y-2 text-sm text-muted-foreground">
@@ -240,7 +250,7 @@ const Billing = () => {
               <li>{t('billing.premium.feature3')}</li>
               <li>{t('billing.premium.feature4')}</li>
             </ul>
-            <Button 
+            <Button
               onClick={handleCheckout} 
               disabled={checkoutLoading}
               className="w-full"
@@ -278,7 +288,7 @@ const Billing = () => {
                 <p className="text-2xl font-bold text-foreground">{t('billing.subscription.planName')}</p>
                 {subscriptionData?.unit_amount != null && (
                   <p className="we-stat-number mt-1 text-primary">
-                    {formatAmount(subscriptionData.unit_amount, subscriptionData.currency)} <span className="text-base font-normal text-muted-foreground">{t('billing.premium.priceUnit')}</span>
+                    {formatAmount(subscriptionData.unit_amount, subscriptionData.currency)} <span className="text-base font-normal text-muted-foreground">{subscriptionData.billing_interval === "year" ? billingText.annual : t('billing.premium.priceUnit')}</span>
                   </p>
                 )}
               </div>
@@ -290,8 +300,8 @@ const Billing = () => {
 
               {hasStripe && (
                 <div className="space-y-2">
-                  <Button 
-                    variant="outline" 
+                  <Button
+                    variant="outline"
                     className="w-full"
                     onClick={handleManageSubscription}
                     disabled={portalLoading}
@@ -316,8 +326,8 @@ const Billing = () => {
             </CardContent>
           </Card>
 
-          {/* Carte Utilisation du forfait */}
-          <Card>
+          {/* The wallet replaces legacy profile counters when monetization is enabled. */}
+          {!monetizationEnabled && <Card>
             <CardHeader>
               <CardTitle className="text-lg">{t('billing.usage.title')}</CardTitle>
               <CardDescription>{t('billing.usage.subtitle')}</CardDescription>
@@ -346,7 +356,7 @@ const Billing = () => {
                 </p>
               </div>
             </CardContent>
-          </Card>
+          </Card>}
         </div>
       )}
 

@@ -1,3 +1,5 @@
+import { sharedImporterCredits } from '@/lib/monetization';
+import { CreditPacks, useBillingCopy } from '@/components/billing/CreditPacks';
 import { CountryFlag } from '@/components/CountryFlag';
 import { getCountryFlag } from '@/lib/country-flag';
 import { BrandLoading } from '@/components/BrandLoading';
@@ -120,6 +122,7 @@ function WineParisFilterSelect({ label, value, allLabel, options, onChange }: {
 
 const Importers = () => {
   const { t, i18n } = useTranslation();
+  const billingCopy = useBillingCopy();
   const localeCode = i18n.language.startsWith('en') ? 'en-US' : 'fr-FR';
   const [selectedCountry, setSelectedCountry] = useState<string>('');
   const contactsSectionRef = useRef<HTMLDivElement>(null);
@@ -155,10 +158,11 @@ const Importers = () => {
     noCreditsMessage,
     exportCredits,
     consumeExportCredits,
+    refetch: refreshCredits,
     resetDateLabel,
   } = useCredits();
 
-  const cap = exportCap(exportCredits);
+  const cap = sharedImporterCredits ? 500 : exportCap(exportCredits);
   const [partialOpen, setPartialOpen] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [selecting, setSelecting] = useState(false);
@@ -331,24 +335,13 @@ const Importers = () => {
     }
   }, [selectedCountry]);
   const performExport = async (limit: number, mode: 'country' | 'selection' = 'country', format: 'csv' | 'xlsx' = 'xlsx') => {
-    limit = exportCount(exportCredits, Math.min(limit, mode === 'selection' ? boundedIds.size : totalCount));
+    limit = exportCount(cap, Math.min(limit, mode === 'selection' ? boundedIds.size : totalCount));
     if ((!selectedCountry && !wineParisOnly) || limit <= 0 || operationRef.current) return;
     const country = COUNTRIES.find(c => c.code === selectedCountry);
     if (!country && !wineParisOnly) return;
     operationRef.current = true;
     setExporting(true);
     try {
-      // Consume credits FIRST (atomic, server-side)
-      const consume = await consumeExportCredits(limit);
-      if (!consume.ok) {
-        toast({
-          title: t('common.error'),
-          description: t('importers.exportCredits.quotaExhausted', { date: resetDateLabel }),
-          variant: 'destructive',
-        });
-        return;
-      }
-
       let data: any[] | null = null;
       if (mode === 'selection') {
         // Fetch only selected ids (cap to `limit` after sort for partial case)
@@ -401,7 +394,8 @@ const Importers = () => {
       }
 
       // One batch RPC (max 500 ids per call) for enrichment emails; never per-contact profile calls.
-      const exportIds = (data || []).map(c => c?.id).filter(isUuid);
+      const exportIds = Array.from(new Set<string>((data || []).map(c => c?.id).filter(isUuid)));
+      if (!exportIds.length || exportIds.length !== data?.length) throw Error('Invalid export rows');
       const enrichmentById = new Map<string, any>();
       for (let i = 0; i < exportIds.length; i += 500) {
         const { data: extra, error: extraError } = await (supabase.rpc as any)('get_importer_export_contacts', { _ids: exportIds.slice(i, i + 500) });
@@ -416,6 +410,7 @@ const Importers = () => {
       const headers = ['company_name', 'country', 'city', 'email', 'emails_additionnels', 'decideurs', 'emails_decideurs', 'phone', 'website_url', 'street', 'postal_code', 'state'];
       const fileBase = `contacts_${selectedCountry || 'wine_paris_2027'}_${new Date().toISOString().split('T')[0]}`;
 
+      let blob: Blob;
       if (format === 'xlsx') {
         const rows = (data || []).map(contact =>
           headers.map(header => ((contact as any)[header] ?? '').toString())
@@ -424,7 +419,7 @@ const Importers = () => {
         worksheet['!cols'] = headers.map(h => ({ wch: Math.max(h.length + 2, 18) }));
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, 'Contacts');
-        XLSX.writeFile(workbook, `${fileBase}.xlsx`);
+        blob = new Blob([XLSX.write(workbook, {type: 'array', bookType: 'xlsx'})], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
       } else {
         const DELIM = ';';
         const csvContent = [
@@ -438,22 +433,42 @@ const Importers = () => {
           ),
         ].join('\r\n');
 
-        const blob = new Blob(['﻿' + csvContent], { type: 'text/csv;charset=utf-8;' });
-        const link = document.createElement('a');
-        const url = URL.createObjectURL(blob);
-        link.setAttribute('href', url);
-        link.setAttribute('download', `${fileBase}.csv`);
-        link.style.visibility = 'hidden';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+        blob = new Blob(['﻿' + csvContent], { type: 'text/csv;charset=utf-8;' });
       }
+
+      // Prepare the entire file before billing. A retry of the same IDs is free on the shared ledger.
+      let remaining: number;
+      if (sharedImporterCredits) {
+        const {data: receipt, error} = await (supabase.rpc as any)('charge_importer_export', {_ids: exportIds});
+        if (error?.message?.includes('insufficient credits')) {
+          toast({ title: t('common.error'), description: i18n.language.startsWith('fr')
+            ? 'Solde insuffisant pour les nouveaux contacts. Réduisez la sélection ou rechargez vos crédits.'
+            : 'Not enough credits for new contacts. Select fewer contacts or add credits.', variant:'destructive' });
+          return;
+        }
+        if (error || !Number.isInteger(receipt?.credits_remaining)) throw error ?? Error('Missing receipt');
+        remaining = receipt.credits_remaining;
+        void refreshCredits();
+      } else {
+        const consume = await consumeExportCredits(exportIds.length);
+        if (!consume.ok) {
+          toast({ title: t('common.error'), description: t('importers.exportCredits.quotaExhausted', {date:resetDateLabel}), variant:'destructive' });
+          return;
+        }
+        remaining = consume.remaining;
+      }
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      link.href = url;
+      link.download = `${fileBase}.${format}`;
+      document.body.appendChild(link);
+      try { link.click(); } finally { link.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000); }
 
       toast({
         title: t('common.success'),
         description: t('importers.exportCredits.successWithRemaining', {
           exported: data?.length ?? limit,
-          remaining: consume.remaining,
+          remaining,
         }),
       });
       clearSelection();
@@ -474,7 +489,7 @@ const Importers = () => {
       toast({ title: t('common.error'), description: t('importers.exportCredits.paidOnly'), variant: 'destructive' });
       return;
     }
-    if (exportCredits <= 0) {
+    if (!sharedImporterCredits && exportCredits <= 0) {
       toast({
         title: t('common.error'),
         description: t('importers.exportCredits.quotaExhausted', { date: resetDateLabel }),
@@ -553,8 +568,9 @@ const Importers = () => {
                 </div>
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">{t('importers.sourcing.creditRemaining')}</span>
+      <CreditPacks kind="search" />
                   <Badge variant={searchCredits > 0 ? 'default' : 'secondary'}>
-                    {searchCredits} / 1
+                    {searchCredits}
                   </Badge>
                 </div>
                 {searchCredits <= 0 && (
@@ -655,6 +671,7 @@ const Importers = () => {
       )}
 
       {/* Selected country info */}
+      {(selectedCountry || wineParisOnly) && hasPaidAccess && <p className="mt-4 text-sm text-muted-foreground">{billingCopy.importerUsage}</p>}
       {(selectedCountry || wineParisOnly) && (
         <div ref={contactsSectionRef} className="we-importer-market flex items-center justify-between gap-3 mt-5 mb-3 scroll-mt-4 flex-wrap">
           <div className="flex items-center gap-3 flex-wrap">
@@ -677,7 +694,7 @@ const Importers = () => {
           {hasPaidAccess && contacts.length > 0 && (
             <div className="flex items-center gap-3 flex-wrap">
               <span className="text-[12px] font-medium text-white">
-                {t('importers.exportCredits.balance', { remaining: cap })}
+                {t('importers.exportCredits.balance', { remaining: exportCredits })}
               </span>
               <div className="flex items-center">
                 <Button
@@ -685,7 +702,7 @@ const Importers = () => {
                   size="sm"
                   onClick={handleDownloadClick}
                   disabled={exporting || selecting || cap <= 0}
-                  title={exportCredits <= 0 ? t('importers.exportCredits.quotaExhausted', { date: resetDateLabel }) : undefined}
+                  title={!sharedImporterCredits && exportCredits <= 0 ? t('importers.exportCredits.quotaExhausted', { date: resetDateLabel }) : undefined}
                   className="rounded-r-none bg-white text-primary"
                 >
                   {exporting ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Download className="h-4 w-4 mr-2" />}
@@ -908,7 +925,7 @@ const Importers = () => {
           <AlertDialogHeader>
             <AlertDialogTitle>{t('importers.exportCredits.partialTitle')}</AlertDialogTitle>
             <AlertDialogDescription>
-              {effectiveSelectionCount > 0
+              {sharedImporterCredits ? (i18n.language.startsWith('fr') ? 'Limite de 500 lignes par fichier. Seuls les nouveaux contacts seront décomptés.' : 'Up to 500 rows per file. Only new contacts will be charged.') : effectiveSelectionCount > 0
                 ? t('importers.exportCredits.partialDescriptionSelection', { total: effectiveSelectionCount, remaining: cap })
                 : t('importers.exportCredits.partialDescription', { total: totalCount, remaining: cap })}
             </AlertDialogDescription>

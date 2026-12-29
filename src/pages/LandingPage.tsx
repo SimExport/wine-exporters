@@ -1,3 +1,5 @@
+import { monetizationEnabled } from '@/lib/monetization';
+import { useBillingCopy } from '@/components/billing/CreditPacks';
 import { Link } from "react-router-dom";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useInView } from "framer-motion";
@@ -293,6 +295,8 @@ const LandingPage = () => {
     return () => observer.disconnect();
   }, []);
   const freeSteps = t("landing.free.steps", { returnObjects: true }) as Array<{ title: string; text: string }>;
+  const billingText = useBillingCopy();
+  const [annualPrice, setAnnualPrice] = useState(false);
   const inclusions = t("landing.pricing.inclusions", { returnObjects: true }) as string[];
   const faqs = t("landing.faq.items", { returnObjects: true }) as Array<{ q: string; a: string }>;
   const [petitjean, rouanet, ...otherTestimonials] = landingTestimonials;
@@ -591,10 +595,15 @@ const LandingPage = () => {
                 <div className="text-center mb-8">
                   <h3 className="text-2xl font-bold mb-2">{t("landing.pricing.planName")}</h3>
                   <div className="flex flex-wrap items-baseline justify-center gap-1">
-                    <span className="font-display text-5xl font-extrabold text-primary">199&nbsp;€</span>
-                    <span className="text-muted-foreground text-lg">{t("landing.pricing.priceSuffix")}</span>
+                    <span className="font-display text-5xl font-extrabold text-primary">{annualPrice ? '1 990€' : '199€'}</span>
+                    <span className="text-muted-foreground text-lg">{annualPrice ? `${billingText.tax} / ${billingText.annual.toLowerCase()}` : t("landing.pricing.priceSuffix")}</span>
                   </div>
-                  <Badge variant="secondary" className="mt-3">{t("landing.pricing.commitment")}</Badge>
+                  {monetizationEnabled && <div className="flex justify-center gap-2 my-3">
+                    <Button variant={!annualPrice ? 'default' : 'outline'} aria-pressed={!annualPrice} onClick={() => setAnnualPrice(false)}>{billingText.monthly}</Button>
+                    <Button variant={annualPrice ? 'default' : 'outline'} aria-pressed={annualPrice} onClick={() => setAnnualPrice(true)}>{billingText.annual}</Button>
+                  </div>}
+                  <Badge variant="secondary" className="mt-3">{annualPrice ? billingText.standard : t("landing.pricing.commitment")}</Badge>
+                  {annualPrice && <p className="text-sm text-muted-foreground mt-3">{billingText.annualTerms}</p>}
                 </div>
                 <ul className="space-y-4 mb-10">
                   {inclusions.map((item) => <li key={item} className="flex items-start gap-3">
