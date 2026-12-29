@@ -293,7 +293,7 @@ BEGIN
  RETURN NEW;
 END $$;
 REVOKE ALL ON FUNCTION billing_private.guard_profile_billing() FROM PUBLIC,anon,authenticated;
-CREATE TRIGGER profiles_billing_guard BEFORE INSERT OR UPDATE ON public.profiles FOR EACH ROW EXECUTE FUNCTION billing_private.guard_profile_billing();
+CREATE TRIGGER wallet_profiles_billing_guard BEFORE INSERT OR UPDATE ON public.profiles FOR EACH ROW EXECUTE FUNCTION billing_private.guard_profile_billing();
 -- One subscription Checkout identity per account across tabs and transport retries.
 CREATE TABLE billing_private.subscription_checkouts (
  user_id uuid PRIMARY KEY REFERENCES auth.users(id), id uuid NOT NULL, expires_at timestamptz NOT NULL

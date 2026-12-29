@@ -1,3 +1,4 @@
+import { billingEnv } from "../_shared/billing-config.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
@@ -17,7 +18,7 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
-  if (Deno.env.get('MONETIZATION_ENABLED') === 'true') {
+  if (billingEnv('MONETIZATION_ENABLED') === 'true') {
     return await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/monetization-checkout`, {
       method: 'POST', headers: { Authorization: req.headers.get('Authorization') ?? '', apikey: Deno.env.get('SUPABASE_ANON_KEY') ?? '', 'Content-Type': 'application/json' },
       body: JSON.stringify({ sku: 'monthly' }),

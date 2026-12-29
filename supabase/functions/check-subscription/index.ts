@@ -1,3 +1,4 @@
+import { billingEnv } from "../_shared/billing-config.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { isWineSub, LIVE, syncUser } from "../_shared/billing-sync.ts";
@@ -44,7 +45,7 @@ Deno.serve(async (req) => {
     }
     // Accounts billed outside Stripe have no row: their access is left untouched.
     const subscribed = Boolean(row && LIVE.includes(row.status) && !row.access_closed_at);
-    const annual = !!row?.price_id && ["STRIPE_PRICE_STANDARD_ANNUAL","STRIPE_PRICE_FOUNDING_ANNUAL"].some(k => Deno.env.get(k) === row.price_id);
+    const annual = !!row?.price_id && ["STRIPE_PRICE_STANDARD_ANNUAL","STRIPE_PRICE_FOUNDING_ANNUAL"].some(k => billingEnv(k) === row.price_id);
     return json(200, {
       billing_interval: annual ? "year" : "month",
       subscribed, subscription_plan: subscribed ? (annual ? "annual" : "monthly") : null, subscription_end: row?.current_period_end ?? null,

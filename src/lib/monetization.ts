@@ -1,8 +1,9 @@
 // Presentation catalogue only. Checkout revalidates the server-owned price and eligibility.
 export { PACKS } from '../../supabase/functions/_shared/monetization';
 export type { CreditKind, PackId } from '../../supabase/functions/_shared/monetization';
-export const monetizationEnabled = import.meta.env.VITE_MONETIZATION_ENABLED === 'true';
-export const sharedImporterCredits = monetizationEnabled && import.meta.env.VITE_IMPORTER_CREDITS_ENABLED === 'true';
+const liveDomain = typeof window !== 'undefined' && ['wine-exporters.com','www.wine-exporters.com','wine-exporters.lovable.app'].includes(window.location.hostname);
+export const monetizationEnabled = (import.meta.env.VITE_MONETIZATION_ENABLED ?? String(liveDomain)) === 'true';
+export const sharedImporterCredits = monetizationEnabled && (import.meta.env.VITE_IMPORTER_CREDITS_ENABLED ?? String(liveDomain)) === 'true';
 export const billingCopy = {
  fr: {
   importerUsage: 'Consulter les fiches sur WineExporters reste gratuit, même à zéro crédit. Seuls les exports et les contacts obtenus via l’IA consomment des crédits importateurs.',

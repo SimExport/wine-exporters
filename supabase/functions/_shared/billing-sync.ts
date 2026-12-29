@@ -1,3 +1,4 @@
+import { billingEnv } from "./billing-config.ts";
 // Stripe -> database snapshot, shared by the webhook, the daily job and check-subscription.
 // No SDK import: Stripe and Supabase clients are injected, so the flow is testable with mocks.
 export const WINE_PRICES = new Set([
@@ -7,7 +8,7 @@ export const WINE_PRICES = new Set([
 ]);
 if (typeof Deno !== "undefined") {
   for (const key of ["STRIPE_PRICE_STANDARD_ANNUAL","STRIPE_PRICE_FOUNDING_ANNUAL"]) {
-    const id = Deno.env.get(key);
+    const id = billingEnv(key);
     if (id?.startsWith("price_")) WINE_PRICES.add(id);
   }
 }
