@@ -50,6 +50,7 @@ export function WalletSummary({ history = false }: { history?: boolean }) {
    <h3 className="font-medium capitalize">{text.units[kind]}</h3>
    <p>{credits.annual && kind !== 'export' ? `${text.annualIncluded}: ${credits.annual[kind]}` : `${text.included}: ${credits.monthly?.[kind] ?? 0}`}</p>
    <p>{text.purchased}: {credits.purchased?.[kind] ?? 0}</p>
+   {kind === 'export' && <p className="text-sm text-muted-foreground">{text.importerUsage}</p>}
    <CreditPacks kind={kind} />
   </div>)}</div>
   <p className="text-sm text-muted-foreground">{text.renewal}: {credits.next_reset_date ? new Date(`${credits.next_reset_date}T12:00:00`).toLocaleDateString(i18n.language) : '—'}</p>

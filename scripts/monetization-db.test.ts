@@ -255,3 +255,15 @@ test('Annual invoice snapshots preserve the monthly importer reset, monthly snap
   assert.equal(await scalar(db,`SELECT next_reset_date=(current_date+interval '1 month')::date FROM public.user_credits WHERE user_id='${U}'`),true);
  }finally{await db.close();}
 });
+
+test('Importer credit billing rejects in-app profile views at positive and zero balance',async()=>{
+ const db=await phaseTwoFixture();try{
+  await db.exec('UPDATE billing_private.phase2_settings SET persistent_importer_unlocks=true');
+  for(const balance of [500,0]){
+   await db.exec(`UPDATE public.user_credits SET export_credits=${balance} WHERE user_id='${U}'`);
+   await assert.rejects(db.exec(`SELECT billing_private.charge_importer_unlocks('${U}',ARRAY['${B2}'::uuid],'view')`),/invalid unlock/);
+   assert.equal(await scalar(db,`SELECT export_credits FROM public.user_credits WHERE user_id='${U}'`),balance);
+   assert.equal(await scalar(db,`SELECT count(*) FROM billing_private.importer_unlocks WHERE user_id='${U}' AND buyer_contact_id='${B2}'`),0);
+  }
+ }finally{await db.close();}
+});

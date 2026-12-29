@@ -1,4 +1,4 @@
-import { CreditPacks } from '@/components/billing/CreditPacks';
+import { CreditPacks, useBillingCopy } from '@/components/billing/CreditPacks';
 import { WineParisFilters, type Criteria } from '@/components/importers/WineParisPreferences';
 import { CountryFlag } from '@/components/CountryFlag';
 import { getCountryFlag } from '@/lib/country-flag';
@@ -97,6 +97,7 @@ const translateCountry = (englishName: string): string => {
 const COUNTRIES = COUNTRY_LIST;
 const Importers = () => {
   const { t, i18n } = useTranslation();
+  const billingCopy = useBillingCopy();
   const localeCode = i18n.language.startsWith('en') ? 'en-US' : 'fr-FR';
   const [selectedCountry, setSelectedCountry] = useState<string>('');
   const [wineParis, setWineParis] = useState(false);
@@ -586,6 +587,7 @@ const Importers = () => {
       )}
 
       {/* Selected country info */}
+      {hasMarket && hasPaidAccess && <p className="mt-4 text-sm text-muted-foreground">{billingCopy.importerUsage}</p>}
       {hasMarket && (
         <div ref={contactsSectionRef} className="we-importer-market flex items-center justify-between gap-3 mt-5 mb-3 scroll-mt-4 flex-wrap">
           <div className="flex items-center gap-3 flex-wrap">
