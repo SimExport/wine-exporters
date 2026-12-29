@@ -1,10 +1,14 @@
 // This module has no runtime SDK imports so the payment flow can be tested with mocks.
 import { sendExistingAccountCode, sendInviteCode } from "../_shared/auth-code.ts";
-export const WINEEXPORTERS_PRICES = new Set([
-  "price_1TI7IsK7E7uiZKC0vIcHojGh",
-  "price_1SjHFEK7E7uiZKC06cBOE57l",
-  "price_1T17dgK7E7uiZKC0kOXpLP7Y",
-]);
+import { LEGACY_WINE_PRICES } from '../_shared/monetization.ts';
+export const WINEEXPORTERS_PRICES = new Set(LEGACY_WINE_PRICES);
+// Only explicitly configured subscription prices join the existing product allowlist.
+if (typeof Deno !== 'undefined') {
+  for (const key of ['STRIPE_PRICE_STANDARD_ANNUAL', 'STRIPE_PRICE_FOUNDING_ANNUAL', 'STRIPE_PRICE_STANDARD_MONTHLY', 'STRIPE_PRICE_FOUNDING_MONTHLY']) {
+    const price = Deno.env.get(key);
+    if (price?.startsWith('price_')) WINEEXPORTERS_PRICES.add(price);
+  }
+}
 export const PAYMENT_REDIRECT = "https://wine-exporters.com/set-password";
 const SENDING = "notification_in_flight:";
 const UNCERTAIN = "notification_outcome_unknown:";

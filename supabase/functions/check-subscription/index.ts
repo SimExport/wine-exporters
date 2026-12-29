@@ -44,8 +44,10 @@ Deno.serve(async (req) => {
     }
     // Accounts billed outside Stripe have no row: their access is left untouched.
     const subscribed = Boolean(row && LIVE.includes(row.status) && !row.access_closed_at);
+    const annual = !!row?.price_id && ["STRIPE_PRICE_STANDARD_ANNUAL","STRIPE_PRICE_FOUNDING_ANNUAL"].some(k => Deno.env.get(k) === row.price_id);
     return json(200, {
-      subscribed, subscription_plan: subscribed ? "monthly" : null, subscription_end: row?.current_period_end ?? null,
+      billing_interval: annual ? "year" : "month",
+      subscribed, subscription_plan: subscribed ? (annual ? "annual" : "monthly") : null, subscription_end: row?.current_period_end ?? null,
       status: row?.status ?? null, unit_amount: row?.unit_amount ?? null, currency: row?.currency ?? null,
       cancel_at_period_end: row?.cancel_at_period_end ?? false, access_until: row?.access_until ?? null,
       access_closed: Boolean(row?.access_closed_at),

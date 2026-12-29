@@ -5,6 +5,12 @@ export const WINE_PRICES = new Set([
   "price_1T17dgK7E7uiZKC0kOXpLP7Y", // 199
   "price_1SjHFEK7E7uiZKC06cBOE57l", // 149
 ]);
+if (typeof Deno !== "undefined") {
+  for (const key of ["STRIPE_PRICE_STANDARD_ANNUAL","STRIPE_PRICE_FOUNDING_ANNUAL"]) {
+    const id = Deno.env.get(key);
+    if (id?.startsWith("price_")) WINE_PRICES.add(id);
+  }
+}
 // Agency offer that includes platform access: synced once linked, never auto-activated.
 export const AGENCY_PRICE = "price_1Sq9gaK7E7uiZKC0BGj4MIjI";
 export const LIVE = ["active", "trialing", "past_due", "unpaid"];

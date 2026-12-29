@@ -1,3 +1,4 @@
+import { WalletSummary } from '@/components/billing/WalletSummary';
 import { useEffect, useState } from 'react';
 import { BrandLoading } from '@/components/BrandLoading';
 import { useAuth } from '@/hooks/useAuth';
@@ -228,7 +229,8 @@ const Dashboard = () => {
 
         <div className={`grid grid-cols-1 gap-4 items-start ${!profileError && !isProfileIncomplete && Object.values(steps).every(step => step === true) ? "" : "xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"}`}>
           <PriorityActions actions={priorityActions} />
-          <GettingStartedCard done={{ profile: profileError ? null : !isProfileIncomplete, ...steps }} />
+          <WalletSummary />
+      <GettingStartedCard done={{ profile: profileError ? null : !isProfileIncomplete, ...steps }} />
         </div>
 
         <WeeklyImporterRecommendations profileIncomplete={isProfileIncomplete} />

@@ -17,6 +17,13 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  if (Deno.env.get('MONETIZATION_ENABLED') === 'true') {
+    return await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/monetization-checkout`, {
+      method: 'POST', headers: { Authorization: req.headers.get('Authorization') ?? '', apikey: Deno.env.get('SUPABASE_ANON_KEY') ?? '', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sku: 'monthly' }),
+    });
+  }
+
   const supabaseClient = createClient(
     Deno.env.get("SUPABASE_URL") ?? "",
     Deno.env.get("SUPABASE_ANON_KEY") ?? ""

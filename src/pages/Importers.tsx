@@ -1,3 +1,4 @@
+import { CreditPacks } from '@/components/billing/CreditPacks';
 import { WineParisFilters, type Criteria } from '@/components/importers/WineParisPreferences';
 import { CountryFlag } from '@/components/CountryFlag';
 import { getCountryFlag } from '@/lib/country-flag';
@@ -531,8 +532,9 @@ const Importers = () => {
                 </div>
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">{t('importers.sourcing.creditRemaining')}</span>
+      <CreditPacks kind="search" />
                   <Badge variant={searchCredits > 0 ? 'default' : 'secondary'}>
-                    {searchCredits} / 1
+                    {searchCredits}
                   </Badge>
                 </div>
                 {searchCredits <= 0 && (
