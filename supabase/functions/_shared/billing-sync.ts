@@ -1,3 +1,4 @@
+import { billingEnv } from "./billing-config.ts";
 // Stripe -> database snapshot, shared by the webhook, the daily job and check-subscription.
 // No SDK import: Stripe and Supabase clients are injected, so the flow is testable with mocks.
 export const WINE_PRICES = new Set([
@@ -5,6 +6,12 @@ export const WINE_PRICES = new Set([
   "price_1T17dgK7E7uiZKC0kOXpLP7Y", // 199
   "price_1SjHFEK7E7uiZKC06cBOE57l", // 149
 ]);
+if (typeof Deno !== "undefined") {
+  for (const key of ["STRIPE_PRICE_STANDARD_ANNUAL","STRIPE_PRICE_FOUNDING_ANNUAL"]) {
+    const id = billingEnv(key);
+    if (id?.startsWith("price_")) WINE_PRICES.add(id);
+  }
+}
 // Agency offer that includes platform access: synced once linked, never auto-activated.
 export const AGENCY_PRICE = "price_1Sq9gaK7E7uiZKC0BGj4MIjI";
 export const LIVE = ["active", "trialing", "past_due", "unpaid"];
@@ -28,6 +35,7 @@ export async function snapshot(stripe: any, sub: any) {
   const s: Record<string, unknown> = {
     customer: idOf(sub.customer), subscription: sub.id, status: sub.status,
     price_id: idOf(item?.price), unit_amount: item?.price?.unit_amount ?? null, currency: item?.price?.currency ?? null,
+    billing_interval: item?.price?.recurring?.interval ?? null,
     current_period_end: iso(item?.current_period_end ?? sub.current_period_end),
     cancel_at_period_end: Boolean(sub.cancel_at_period_end),
   };
