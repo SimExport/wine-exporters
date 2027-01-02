@@ -1,9 +1,13 @@
+import { billingEnv } from "../_shared/billing-config.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { handleBillingEvent } from "../_shared/billing-sync.ts";
 import { activatePaidAccess, paidWineSubscription, processFirstPayment } from "./first-payment.ts";
+
+import { fulfillCreditCheckout, refundCreditPurchase } from '../_shared/monetization.ts';
+import { syncBillingAccount } from './billing-sync.ts';
 
 const logStep = (step: string, details?: any) => {
   const detailsStr = details ? ` - ${JSON.stringify(details)}` : '';
@@ -44,9 +48,12 @@ serve(async (req) => {
 
     logStep("Event received", { type: event.type, id: event.id });
 
+    const walletEnabled = billingEnv("MONETIZATION_ENABLED") === "true";
     switch (event.type) {
+      case "checkout.session.async_payment_succeeded":
       case "checkout.session.completed": {
         const session = event.data.object as Stripe.Checkout.Session;
+        if (await fulfillCreditCheckout(stripe, supabaseAdmin, session, event.created)) break;
         const userId = session.metadata?.user_id || session.client_reference_id;
         const customerId = session.customer as string;
 
@@ -62,12 +69,25 @@ serve(async (req) => {
         if (paidInvoice.customer !== customerId || !await paidWineSubscription(stripe, paidInvoice)) break;
         if (paidInvoice.billing_reason === "subscription_create") {
           await processFirstPayment(stripe, supabaseAdmin, paidInvoice);
+          if (walletEnabled) await syncBillingAccount(stripe, supabaseAdmin, customerId);
           break;
         }
         await activatePaidAccess(supabaseAdmin, userId, customerId);
+        if (walletEnabled) await syncBillingAccount(stripe, supabaseAdmin, customerId);
         break;
       }
 
+      case "charge.refunded": {
+        // Retry fulfillment first if the refund overtakes the checkout webhook.
+        const charge = event.data.object as any;
+        const payment = typeof charge.payment_intent === 'string' ? charge.payment_intent : charge.payment_intent?.id;
+        if (payment) {
+          const sessions = await stripe.checkout.sessions.list({ payment_intent: payment, limit: 1 });
+          for (const session of sessions.data) await fulfillCreditCheckout(stripe, supabaseAdmin, session, event.created);
+        }
+        await refundCreditPurchase(supabaseAdmin, charge);
+        break;
+      }
       case "invoice.payment_succeeded": {
         const invoice = event.data.object as Stripe.Invoice;
         if (invoice.billing_reason === "subscription_create") {
@@ -75,6 +95,8 @@ serve(async (req) => {
           logStep("First payment", { invoiceId: invoice.id, result });
         }
         logStep("Billing", { type: event.type, invoiceId: invoice.id, result: await handleBillingEvent(stripe, supabaseAdmin, event) });
+        const customer = typeof invoice.customer === "string" ? invoice.customer : invoice.customer?.id;
+        if (walletEnabled && customer) await syncBillingAccount(stripe, supabaseAdmin, customer);
         break;
       }
 
@@ -88,6 +110,9 @@ serve(async (req) => {
       case "customer.subscription.deleted": {
         logStep("Billing", { type: event.type, objectId: (event.data.object as { id?: string }).id,
           result: await handleBillingEvent(stripe, supabaseAdmin, event) });
+        const object = event.data.object as any;
+        const customer = typeof object.customer === "string" ? object.customer : object.customer?.id;
+        if (walletEnabled && customer) await syncBillingAccount(stripe, supabaseAdmin, customer);
         break;
       }
 

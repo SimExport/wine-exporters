@@ -19,15 +19,15 @@ export function AnnualBilling({ subscribed }: { subscribed: boolean }) {
   return () => { active = false; };
  }, [user]);
  if (!monetizationEnabled) return null;
- return <div className="rounded-xl border p-4 space-y-3">
-  <p className="font-semibold">{user && standardAccount === user.id ? text.standard : text.annual}</p>
-  <p className="text-sm text-muted-foreground">{text.annualTerms}</p>
-  {subscribed && <p className="text-sm text-muted-foreground">{text.changeTerms}</p>}
-  <Button disabled={busy} onClick={async () => {
+ return <div className="rounded-2xl bg-[#51191f] p-6 text-white flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+  <div className="space-y-2"><p className="text-xl font-bold">{user && standardAccount === user.id ? text.standard : text.annual}</p>
+  <p className="text-sm text-white/85">{text.annualTerms}</p>
+  {subscribed && <p className="text-sm text-white/85">{text.changeTerms}</p>}
+  </div><Button className="shrink-0" disabled={busy} onClick={async () => {
    setBusy(true);
    try {
     const { data, error } = await supabase.functions.invoke('monetization-checkout', { body: { sku: 'annual' } });
-    if (error || !data?.url) throw Error();
+    if (error || !data?.url || !['https://checkout.stripe.com','https://billing.stripe.com'].includes(new URL(data.url).origin)) throw Error();
     window.location.assign(data.url);
    } catch { toast.error(text.error); } finally { setBusy(false); }
   }}>{subscribed ? text.changeAnnual : text.chooseAnnual}</Button>

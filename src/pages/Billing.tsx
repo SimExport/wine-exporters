@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { Separator } from '@/components/ui/separator';
+
 import { AlertTriangle, Settings2, Crown, Loader2, RefreshCw } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -198,13 +198,13 @@ const Billing = () => {
     <div className="we-page-shell space-y-6">
       {/* En-tête de page */}
       <div>
-        <h1 className="we-page-title text-foreground">{t('billing.title')}</h1>
+        <h1 className="we-page-title text-foreground">{locale === 'fr-FR' ? 'Crédits & abonnement' : 'Credits & subscription'}</h1>
         <p className="text-muted-foreground mt-2">
-          {t('billing.subtitle')}
+          {locale === 'fr-FR' ? 'Choisissez une quantité, puis confirmez votre achat sur Stripe.' : 'Select a quantity and confirm your purchase on Stripe.'}
         </p>
       </div>
 
-      <Separator />
+
 
       <WalletSummary history />
       {subscriptionData?.billing_interval !== 'year' && <AnnualBilling subscribed={Boolean(isSubscribed)} />}
