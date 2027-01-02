@@ -6,7 +6,7 @@ export type PremiumFeature = 'opportunities' | 'importers' | 'campaigns' | 'sour
 
 const ICONS = { opportunities: Briefcase, importers: Database, campaigns: Mail, sourcing: Search };
 
-const PremiumFeaturePreview = ({ feature, discountEligible }: { feature: PremiumFeature; discountEligible: boolean }) => {
+const PremiumFeaturePreview = ({ feature }: { feature: PremiumFeature; discountEligible: boolean }) => {
   const { t } = useTranslation();
   const Icon = ICONS[feature];
   const benefits = t(`trial.features.${feature}.benefits`, { returnObjects: true }) as string[];
@@ -34,15 +34,7 @@ const PremiumFeaturePreview = ({ feature, discountEligible }: { feature: Premium
           ))}
         </ul>
         <div className="rounded-xl bg-secondary/50 border border-border p-6 space-y-4">
-          {discountEligible ? (
-            <p className="text-foreground">
-              <span className="font-semibold">{t('trial.offerPrice')}</span>{' '}
-              <span className="text-muted-foreground line-through">{t('trial.standardPrice')}</span>
-              <span className="block text-sm text-muted-foreground mt-1">{t('trial.offerNote')}</span>
-            </p>
-          ) : (
-            <p className="text-foreground">{t('trial.subscribeNote')}</p>
-          )}
+          <p className="text-foreground">{t('trial.subscribeNote')}</p>
           <Button asChild><a href="https://cal.com/exportvins/mail45" target="_blank" rel="noopener noreferrer">{t('trial.bookCall')}</a></Button>
           {/* Secondary 'Souscrire directement' intentionally hidden until Stripe link flow is verified */}
         </div>

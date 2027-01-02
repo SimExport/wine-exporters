@@ -187,7 +187,7 @@ export default function ExportVinsInviteForm({ buildRedirect, onDone }: { buildR
       </div>
       <label className="flex items-center gap-2 text-sm">
         <Checkbox checked={discount} onCheckedChange={(v) => setDiscount(v === true)} />
-        Tarif privilégié WineExporters 99 € HT/mois
+        Appliquer les conditions commerciales convenues avec le domaine
       </label>
       <p className="text-xs text-muted-foreground">CRM offert 30 jours à partir de la première connexion du client. Aucun abonnement ni statut payant n'est attribué.</p>
 

@@ -31,7 +31,6 @@ const Billing = () => {
   const [subscriptionData, setSubscriptionData] = useState<{
     subscribed: boolean;
     billing_interval?: string;
-    amount?: number;
     subscription_plan: string | null;
     subscription_end: string | null;
     status: string | null;
@@ -241,7 +240,7 @@ const Billing = () => {
           <CardContent className="space-y-4">
             <div>
               <p className="we-stat-number text-foreground">
-                {subscriptionData?.amount ? `${subscriptionData.amount / 100} € ${billingText.tax}` : t('billing.premium.price')} <span className="text-base font-normal text-muted-foreground">{subscriptionData?.billing_interval === 'year' ? billingText.annual : t('billing.premium.priceUnit')}</span>
+                {t('billing.premium.price')} <span className="text-base font-normal text-muted-foreground">{subscriptionData?.billing_interval === 'year' ? billingText.annual : t('billing.premium.priceUnit')}</span>
               </p>
             </div>
             <ul className="space-y-2 text-sm text-muted-foreground">
@@ -286,7 +285,7 @@ const Billing = () => {
             <CardContent className="space-y-4">
               <div>
                 <p className="text-2xl font-bold text-foreground">{t('billing.subscription.planName')}</p>
-                {subscriptionData?.unit_amount != null && (
+                {subscriptionData?.unit_amount != null && [14900, 19900, 50000, 199000].includes(subscriptionData.unit_amount) && (
                   <p className="we-stat-number mt-1 text-primary">
                     {formatAmount(subscriptionData.unit_amount, subscriptionData.currency)} <span className="text-base font-normal text-muted-foreground">{subscriptionData.billing_interval === "year" ? billingText.annual : t('billing.premium.priceUnit')}</span>
                   </p>

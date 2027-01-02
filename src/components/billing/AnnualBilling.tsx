@@ -8,15 +8,19 @@ import { useBillingCopy } from './CreditPacks';
 export function AnnualBilling({ subscribed }: { subscribed: boolean }) {
  const { user } = useAuth();
  const text = useBillingCopy();
- const [founding, setFounding] = useState(false);
+ const [standardAccount, setStandardAccount] = useState<string | null>(null);
  const [busy, setBusy] = useState(false);
  useEffect(() => {
   if (!user || !monetizationEnabled) return;
-  supabase.from('billing_eligibility' as never).select('founding').eq('user_id', user.id).maybeSingle().then(({data}) => setFounding((data as {founding?: boolean} | null)?.founding === true));
+  let active = true;
+  supabase.from('billing_eligibility' as never).select('user_id').eq('user_id', user.id).maybeSingle().then(({data,error}) => {
+   if (active) setStandardAccount(!error && !data ? user.id : null);
+  });
+  return () => { active = false; };
  }, [user]);
  if (!monetizationEnabled) return null;
  return <div className="rounded-xl border p-4 space-y-3">
-  <p className="font-semibold">{founding ? text.founding : text.standard}</p>
+  <p className="font-semibold">{user && standardAccount === user.id ? text.standard : text.annual}</p>
   <p className="text-sm text-muted-foreground">{text.annualTerms}</p>
   {subscribed && <p className="text-sm text-muted-foreground">{text.changeTerms}</p>}
   <Button disabled={busy} onClick={async () => {
